@@ -1015,7 +1015,7 @@ async function rvAdd() {
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error(r.status === 503 ? 'Saving isn’t set up yet (see supabase/new_items.sql)' : (j.error || 'Could not save')); }
+    if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error((j.error || 'Could not save')); }
     const it = j.item; it.h = hay(it); ITEMS.unshift(it); rvSave();
     rvBusy(false); rvEnd(); render(); window.scrollTo({ top: 0 });
     rvToast('Added to your closet', ti + ' is now in My Closet.');
