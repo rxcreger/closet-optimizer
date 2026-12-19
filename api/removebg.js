@@ -25,6 +25,8 @@ const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-flash-latest';
 const list = (a, n) => (Array.isArray(a) ? a : []).map(String).slice(0, n);
 
 async function suggest(body, gkey, res) {
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
+  if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
   const o = body.options || {};
   const subs = (Array.isArray(o.subcategories) ? o.subcategories : []).slice(0, 200).map(x => `${x.g} > ${x.s}`);
   const prompt = `You are a wardrobe cataloguer. Look at the single main piece in this photo and fill in its details. Choose ONLY from these lists, using the exact spelling.
