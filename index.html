@@ -913,7 +913,7 @@ function rvPanelBody() {
   const k = rvedit, b = $('rvpb');
   if (k === 'ti') { b.innerHTML = `<input class="rv-ti" id="rvti" type="text" maxlength="80" value="${esc(rvTitle())}" aria-label="Title" placeholder="Name this piece"><p class="rv-hint">Suggested from the color, fabric and subcategory. Edit it to whatever you like.</p>`; return; }
   if (k === 's') {
-    b.innerHTML = Object.keys(SUBS).map(g => `<div class="rv-grp">${esc(LABEL[g])}</div><div class="rv-chips">${SUBS[g].map(s => `<button type="button" class="chip${rvd.g === g && rvd.s === s ? ' on' : ''}" data-g="${g}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`).join(''); return;
+    b.innerHTML = CAT_IDS.map(g => `<div class="grp" role="presentation">${LABEL[g]}</div>` + SUBS[g].map(sb => `<button type="button" class="opt" data-g="${g}" data-s="${esc(sb)}" aria-pressed="${g === rvd.g && sb === rvd.s}"><span>${esc(sb)}</span>${CHECK}</button>`).join('')).join(''); return;
   }
   const mine = rvd[k], all = [...mine, ...rvOpts(k).filter(x => !mine.includes(x))];
   b.innerHTML = `<div class="rv-find"><input type="search" id="rvq" placeholder="Search or add" aria-label="Search or add"></div><div class="rv-chips" id="rvlist">${all.map(v => rvOne(k, '', v, mine.includes(v))).join('')}</div>`;
@@ -959,31 +959,49 @@ async function rvKeyOut(src) {
 }
 function rvShowImg() { $('rvimg').src = rvd.bgOn && rvd.cut ? rvd.cut.url : rvd.url; $('rvbg').setAttribute('aria-checked', String(!!rvd.bgOn)); }
 function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvd.s; }
+async function rvApi(path, payload) {
+  const key = editKey(); if (!key) throw new Error('Sign in first');
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(payload) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); const e = new Error(r.status === 503 ? 'Not set up yet' : (j.error || 'Something went wrong')); e.status = r.status; throw e; }
+  return j;
+}
+async function rvRemoveBg() {
+  const d = rvd; if (!d || d.cut) return;
+  try { const j = await rvApi('/api/removebg', { image: d.small }); d.cut = await rvKeyOut(j.image); d.bgOn = true; }
+  catch (e) { d.bgOn = false; if (rvd === d) rvToast('Background not removed', e.status === 503 ? 'Background removal isn’t set up yet' : e.message, true); }
+}
+async function rvSuggest() {
+  const d = rvd; if (!d) return;
+  const subcategories = Object.keys(SUBS).flatMap(g => SUBS[g].map(s => ({ g, s })));
+  try {
+    const { suggestion: s } = await rvApi('/api/removebg', { image: d.small, options: { subcategories, colors: PALETTE.map(x => x[0]), tags: rvOpts('t'), moods: rvOpts('m'), occasions: rvOpts('o'), fabrics: rvOpts('f') } });
+    if (rvd !== d) return;
+    if (!d.s && s.s) { d.g = s.g; d.s = s.s; }
+    [['c', s.colors], ['t', (s.tags || []).map(cleanTag)], ['m', s.mood], ['o', s.occasion], ['f', s.fabric]].forEach(([k, v]) => { if (!d[k].length) d[k] = (v || []).filter(Boolean); });
+    rvRender();
+  } catch (e) { /* suggestions are optional: leave the fields empty */ }
+}
 async function rvToggleBg() {
   if (!rvd || rvd.busy) return;
   if (rvd.bgOn) { rvd.bgOn = false; rvShowImg(); return; }
   if (rvd.cut) { rvd.bgOn = true; rvShowImg(); return; }
-  const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
-  rvBusy(true, 'Removing background…');
-  try {
-    const r = await fetch('/api/removebg', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ image: rvd.small }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error(r.status === 503 ? 'Background removal isn’t set up yet' : (j.error || 'Could not remove the background')); }
-    rvd.cut = await rvKeyOut(j.image); rvd.bgOn = true;
-  } catch (e) { rvToast('Background not removed', e.message); }
-  rvBusy(false); rvShowImg();
+  rvBusy(true, 'Removing background…'); await rvRemoveBg(); rvBusy(false); rvShowImg();
 }
 async function rvStart(file) {
   if (!owner || !file) return;
-  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', busy: true };
+  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', busy: true, bgOn: true };
   rvEl.hidden = false; document.body.style.overflow = 'hidden'; $('rvimg').removeAttribute('src');
-  $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', 'false');
+  $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', 'true');
   rvRender();
   try {
     const ph = await rvLoad(file); Object.assign(rvd, ph);
     rvd.id = 'w' + (Math.max(0, ...ITEMS.map(i => parseInt(String(i.id).slice(1), 10) || 0)) + 1);
-    rvShowImg(); rvBusy(false); $('rvx').focus({ preventScroll: true });
-  } catch (e) { rvEnd(); rvToast('Could not open the photo', e.message); }
+    const d = rvd; d.url0 = d.url; $('rvimg').src = d.url; $('rvx').focus({ preventScroll: true });
+    rvBusy(true, 'Removing background…');
+    await Promise.all([rvRemoveBg(), rvSuggest()]);
+    if (rvd === d) { rvBusy(false); rvShowImg(); rvRender(); }
+  } catch (e) { rvEnd(); rvToast('Could not open the photo', e.message, true); }
 }
 function rvEnd() { rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
 function rvNow() { const d = new Date(), p = n => String(n).padStart(2, '0'), o = -d.getTimezoneOffset(), a = Math.abs(o); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o >= 0 ? '+' : '-'}${p(a / 60 | 0)}:${p(a % 60)}`; }
