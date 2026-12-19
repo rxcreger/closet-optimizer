@@ -980,7 +980,7 @@ async function rvSuggest() {
     if (!d.s && s.s) { d.g = s.g; d.s = s.s; }
     [['c', s.colors], ['t', (s.tags || []).map(cleanTag)], ['m', s.mood], ['o', s.occasion], ['f', s.fabric]].forEach(([k, v]) => { if (!d[k].length) d[k] = (v || []).filter(Boolean); });
     rvRender();
-  } catch (e) { /* suggestions are optional: leave the fields empty */ }
+  } catch (e) { if (rvd === d && e.status !== 503) rvToast('Couldn’t auto-fill', 'Fill in the details yourself, or try again.', true); }
 }
 async function rvToggleBg() {
   if (!rvd || rvd.busy) return;
