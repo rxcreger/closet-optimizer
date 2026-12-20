@@ -1011,7 +1011,7 @@ async function rvAdd() {
   const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
   rvClosePanel(); rvBusy(true, 'Adding to your closet…');
   const useCut = rvd.bgOn && rvd.cut, ti = rvTitle();
-  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: 1 };
+  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
