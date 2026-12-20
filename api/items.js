@@ -60,16 +60,16 @@ module.exports = async (req, res) => {
       const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
       const path = `${id}-${Date.now().toString(36)}.${ext}`;
       const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': `image/${m[1]}`, 'x-upsert': 'true' }, body: bytes });
-      if (!up.ok) throw new Error(`Storage ${up.status}: ${await up.text()}`);
+      if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
       const item = clean(raw, id, `${root}/storage/v1/object/public/${BUCKET}/${path}`);
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
-      if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
+      if (!r.ok) throw new Error(`Saving the piece said ${r.status}: ${(await r.text()).slice(0, 160)}`);
       return res.status(200).json({ ok: true, item });
     }
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ ok: false, error: 'Use GET or POST' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ ok: false, error: 'Server error' });
+    return res.status(500).json({ ok: false, error: String(e && e.message || 'Server error').slice(0, 200) });
   }
 };
