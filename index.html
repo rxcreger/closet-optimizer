@@ -51,7 +51,7 @@ html:not(.owner) .owner-only{display:none!important}
 .wx::after{content:"";position:absolute;inset:-6px -2px}
 .wx:active{background:var(--tint)}
 .wx.loading{background:var(--card);border-color:var(--line);color:var(--ink2)}
-.wxpop{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:240px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.wxpop{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:240px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .wxpop[hidden]{display:none}
 .wxpop b{display:block;font:400 28px/1.2 var(--serif);color:var(--ink)}
 .wxpop p{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink2)}
@@ -157,10 +157,10 @@ button.chip{font-family:var(--sans);cursor:pointer}
 <div class="app">
 <header>
 <div class="topnav">
-<button type="button" class="avbtn" id="me" aria-haspopup="dialog" aria-label="Sign in to edit"><img class="avatar" src="icons/avatar.jpg" alt="" width="36" height="36" decoding="async"></button>
-<div class="greet"><span class="who" id="hi">Hello, Becca</span></div>
 <div class="wxwrap"><button type="button" class="wx" id="wx" aria-label="Show local weather" aria-expanded="false" aria-controls="wxpop"><span id="wxi"></span><span id="wxt">Weather</span></button>
 <div class="wxpop" id="wxpop" role="dialog" aria-label="Today's forecast" hidden><p class="wxplace" id="wxplace" hidden></p><b id="wxbig"></b><p id="wxcond"></p><p id="wxrange"></p><p id="wxrain"></p><p class="tiny" id="wxnote"></p><button type="button" class="wxuse owner-only" id="wxuse" hidden>Use my location</button></div></div>
+<div class="greet"><span class="who" id="hi">Hello, Becca</span></div>
+<button type="button" class="avbtn" id="me" aria-haspopup="dialog" aria-label="Sign in to edit"><img class="avatar" src="icons/avatar.jpg" alt="" width="36" height="36" decoding="async"></button>
 </div>
 <div class="titlebar"><h1>My Closet</h1>
 <div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
