@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Closet</title>
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#EFECE5">
 <meta name="app-version" content="1.2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,8 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--page:light-dark(#FFFFFF,#141211);--card:light-dark(#FFFFFF,#1E1B19);--photo:light-dark(#E9E6DC,#1C1917);--surface-page:light-dark(#EFECE5,#141211);--ink:light-dark(#262626,#F3EEE8);--ink2:light-dark(#575757,#B5ADA5);--muted:light-dark(#6E6E6E,#8E867F);--line:light-dark(#DAD7CB,#2E2A27);--strong:light-dark(#8F867C,#6E665F);--pri:light-dark(#000000,#E2A8A1);--onpri:light-dark(#FFFFFF,#2A1513);--tint:light-dark(#E6E6E6,#3A2321);--sec:light-dark(#786F45,#B7AE84);--onsec:light-dark(#FFFFFF,#1E1B19);--serif:Lora,Georgia,serif;--sans:Outfit,system-ui,-apple-system,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--page:light-dark(#EFECE5,#141211);--card:light-dark(#FFFFFF,#1E1B19);--photo:light-dark(#E9E6DC,#1C1917);--surface-page:light-dark(#FFFFFF,#141211);--nav:light-dark(#EFECE5,#1E1B19);--ink:light-dark(#262626,#F3EEE8);--ink2:light-dark(#575757,#B5ADA5);--muted:light-dark(#6E6E6E,#8E867F);--line:light-dark(#DAD7CB,#2E2A27);--strong:light-dark(#8F867C,#6E665F);--pri:light-dark(#000000,#F3EEE8);--onpri:light-dark(#FFFFFF,#141211);--tint:light-dark(#E6E6E6,#2E2A27);--sec:light-dark(#786F45,#B7AE84);--onsec:light-dark(#FFFFFF,#1E1B19);--serif:Lora,Georgia,serif;--sans:Outfit,system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--page)}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -32,7 +31,7 @@ button{font:inherit;color:inherit}
 <style>
 .app{max-width:1240px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{padding:12px 16px 12px}
-.topnav{display:flex;align-items:center;gap:10px;height:56px;margin:-12px 0 0}
+.topnav{display:flex;align-items:center;gap:10px;height:56px;margin:-12px -16px 12px;padding:0 16px;background:var(--nav)}
 .avatar{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--photo);box-shadow:inset 0 0 0 1px var(--line);outline:1px solid var(--line);outline-offset:-1px}
 .avbtn{position:relative;flex:none;display:block;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
 .avbtn::before{content:"";position:absolute;inset:-4px}
@@ -47,10 +46,10 @@ html:not(.owner) .owner-only{display:none!important}
 .greet .hi{font-size:12px;line-height:16px;color:var(--ink2)}
 .greet .who{font-size:14px;line-height:20px;font-weight:500;color:var(--ink)}
 .wxwrap{position:relative;flex:none}
-.wx{position:relative;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 10px;border:1px solid var(--pri);border-radius:999px;background:var(--card);color:var(--pri);font:500 14px/20px var(--sans);letter-spacing:.01em;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wx{position:relative;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 10px;border:1px solid var(--pri);border-radius:999px;background:transparent;color:var(--pri);font:500 14px/20px var(--sans);letter-spacing:.01em;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wx::after{content:"";position:absolute;inset:-6px -2px}
 .wx:active{background:var(--tint)}
-.wx.loading{background:var(--card);border-color:var(--line);color:var(--ink2)}
+.wx.loading{background:transparent;border-color:var(--line);color:var(--ink2)}
 .wxpop{position:absolute;left:0;top:calc(100% + 8px);z-index:10;width:240px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .wxpop[hidden]{display:none}
 .wxpop b{display:block;font:400 28px/1.2 var(--serif);color:var(--ink)}
@@ -77,9 +76,9 @@ html[data-tab=stats] .cats,html[data-tab=stats] .srow,html[data-tab=stats] main{
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;cursor:pointer}
-.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink2);transition:background .15s,color .15s,border-color .15s}
-.lbl{font-size:12px;line-height:16px;color:var(--ink2)}
-.cat[aria-pressed=true] .ring{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--pri);background:transparent;color:var(--pri);transition:background .15s,color .15s,border-color .15s}
+.lbl{font-size:12px;line-height:16px;font-weight:500;color:var(--ink2)}
+.cat[aria-pressed=true] .ring{background:var(--line);border-color:var(--pri);color:var(--pri)}
 .cat[aria-pressed=true] .lbl{color:var(--ink);font-weight:600}
 .search{display:flex;align-items:center;gap:8px;margin-top:12px;height:44px;padding:0 12px;border-radius:0;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 .search input{flex:1;height:100%;border:0;background:none;outline:none;font:16px var(--sans);color:var(--ink)}
