@@ -76,7 +76,7 @@ html[data-tab=stats] .cats,html[data-tab=stats] .srow,html[data-tab=stats] main{
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;cursor:pointer}
-.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--pri);background:var(--card);color:var(--pri);transition:background .15s,color .15s,border-color .15s}
+.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--pri);background:transparent;color:var(--pri);transition:background .15s,color .15s,border-color .15s}
 .lbl{font-size:12px;line-height:16px;font-weight:500;color:var(--ink2)}
 .cat[aria-pressed=true] .ring{background:var(--line);border-color:var(--pri);color:var(--pri)}
 .cat[aria-pressed=true] .lbl{color:var(--ink);font-weight:600}
