@@ -76,3 +76,7 @@ create table if not exists public.item_moods (
 -- No policies: only the server (service role key, in /api/occasions and /api/moods) can read or write them.
 alter table public.item_occasions enable row level security;
 alter table public.item_moods enable row level security;
+
+-- If deleting or editing does not sync (403 / "permission denied"), run this once. Newer Supabase projects do not give the service role access to tables made in the SQL editor.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;

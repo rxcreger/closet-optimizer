@@ -39,13 +39,15 @@ module.exports = async (req, res) => {
       let body;
       try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
       const id = String(body.id || '');
-      if (!/^w\d{1,4}$/.test(id)) return res.status(400).json({ ok: false, error: 'Unknown item' });
+      if (!/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Unknown item' });
       const r = await fetch(`${rest}?on_conflict=item_id`, {
         method: 'POST',
         headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ item_id: id, deleted_at: new Date().toISOString() }),
       });
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
+      // A piece uploaded through the Review step also lives in new_items: remove that row so it can't come back.
+      await fetch(`${url.replace(/\/$/, '')}/rest/v1/new_items?item_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers }).catch(() => {});
       return res.status(200).json({ ok: true });
     }
 
