@@ -1609,7 +1609,7 @@ function load() {
   navigator.geolocation.getCurrentPosition(p => {
     ls.set('wd-wx-on', '1');
     const { latitude: lat, longitude: lon } = p.coords;
-    Promise.all([fetchWx(lat, lon, '', 'device'), placeOf(lat, lon)]).then(([ place]) => { wx.place = place; ls.set('wd-wx', JSON.stringify(wx)); paint(); })
+    Promise.all([fetchWx(lat, lon, '', 'device'), placeOf(lat, lon)]).then(([, place]) => { wx.place = place; ls.set('wd-wx', JSON.stringify(wx)); paint(); })
       .catch(() => { paint(); if (!wx) { $('wxt').textContent = 'Retry'; } });
   }, () => { if (wx && wx.mode === 'sf') paint(); else loadSF(); $('wxnote').textContent = 'Allow location for Closet in Settings to see local weather.'; }, { maximumAge: 30 * 60 * 1000, timeout: 15000 });
 }
@@ -1617,7 +1617,7 @@ function start() {
   wx = null;
   try { const c = JSON.parse(ls.get('wd-wx')); if (c && Date.now() - c.at < 3 * 3600 * 1000 && c.mode === (isOwner() ? 'device' : 'sf')) wx = c; } catch (e) {}
   paint();
-  const stale = !wx || Date.now() - wx.at > 30 * 60 * 1000;
+  const stale = !wx || Date.now() - wx.at > 30 * 60 * 1000 || (wx.mode === 'device' && !wx.place);
   if (!stale) return;
   if (!isOwner()) loadSF();
   else if (ls.get('wd-wx-on') === '1') load();
