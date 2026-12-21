@@ -1055,7 +1055,7 @@ addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
 function pullItems() {
   fetch('/api/items', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     let changed = false;
-    (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = x.t || []; x.f = x.f || []; x.o = x.o || []; x.m = x.m || []; x.h = hay(x); ITEMS.unshift(x); changed = true; } });
+    (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = x.t || []; x.f = x.f || []; x.o = x.o || []; x.m = x.m || []; x.h = hay(x); ITEMS.unshift(x); changed = true; } });
     if (changed) { rvSave(); render(); }
   }).catch(() => {});
 }
