@@ -1025,12 +1025,14 @@ function renderStats() {
   const add = (k, i) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); };
   ITEMS.forEach(i => { add(i.a || IMPORT_AT, i); if (i.wa) add('wish ' + i.wa, i); }); // "wa": it was on the wishlist first
   WISH.forEach(w => add('wish ' + (w.a || IMPORT_AT), w));
-  const rows = [...groups].map(([k, list]) => [new Date(k.replace('wish ', '')), k, list.sort((a, b) => addedAt(a) - addedAt(b))]).sort((a, b) => b[0] - a[0]);
+  OUTFITS.forEach(o => add('outfit ' + (o.a || IMPORT_AT), o));
+  const when = k => k.replace(/^(wish|outfit) /, '');
+  const rows = [...groups].map(([k, list]) => [new Date(when(k)), k, list.sort((a, b) => addedAt(a) - addedAt(b))]).sort((a, b) => b[0] - a[0]);
   $('stlog').innerHTML = rows.length ? rows.map(([d, k, list]) => {
     const all = logOpen.has(k) || list.length <= LOG_SHOW + 1, shown = all ? list : list.slice(0, LOG_SHOW);
-    const wl = k.startsWith('wish ');
-    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(k.replace('wish ', ''))}">${fmtDay(d)}</time><span class="st-n">${wl ? list.length + (list.length === 1 ? ' item' : ' items') : pieces(list.length)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
-      + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${i.id}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
+    const wl = k.startsWith('wish '), of = k.startsWith('outfit '), n = list.length;
+    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(when(k))}">${fmtDay(d)}</time><span class="st-n">${wl || of ? n + (wl ? ' item' : ' outfit') + (n === 1 ? '' : 's') : pieces(n)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : of ? 'Outfit created · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
+      + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${esc(i.id)}"><img src="${esc(imgOf(i))}"${i.p ? ' class="full"' : ''} alt="${esc(wl || of ? i.ti || '' : nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
       + `${all ? '' : `<button type="button" class="st-more" data-k="${esc(k)}" aria-label="Show ${list.length - shown.length} more">+${list.length - shown.length}</button>`}</div></li>`;
   }).join('') : '<li class="st-empty">No uploads yet.</li>';
 }
