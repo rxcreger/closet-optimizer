@@ -1907,7 +1907,7 @@ function pullOutfits(list, v) {
   const next = list.filter(o => o && o.id && o.u && !ODEL.includes(o.id));
   if (JSON.stringify(next) !== JSON.stringify(OUTFITS)) {
     OUTFITS = next; saveOutfits();
-    if (tab === 'outfits') render();
+    if (tab === 'outfits' || tab === 'stats') render(); // Stats counts outfits
     if ($('detail').hidden) { if (location.hash) route(); }
     else if (cur && cur.outfit) { const o = OUTFITS.find(x => x.id === cur.id); if (o) { cur = { ...o, outfit: true }; $('dimg').src = o.u; fillRows(cur); } else { cur = null; location.hash = ''; route(); } }
   }
