@@ -2181,7 +2181,7 @@ async function openCanvas(o) {
     if (ocd !== mine) return;
     P = l.filter(p => pics.has(p.i)).map(p => ({ l: 0, ...p }));
     if (P.length < l.length) rvToast('Some photos didn’t load', 'Close the canvas and try again.', true);
-    ocd.names = localIdeas().names; ocd.nk = -1; ocDraw(); ocMeta();
+    ocd.names = localIdeas().names; ocd.quick = true; ocd.nk = -1; ocDraw(); ocMeta();
   }
   // a restored draft still counts as unsaved work
   ocBase = d && o === d ? '' : ocState();
