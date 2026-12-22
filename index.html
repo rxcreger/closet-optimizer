@@ -82,6 +82,8 @@ html[data-tab=outfits] header .cats,html[data-tab=wishlist] header .cats,html[da
 .cat[aria-pressed=true] .ring{background:var(--medium);border-color:var(--pri);color:var(--pri)}
 .cat[aria-pressed=true] .lbl{color:var(--ink);font-weight:600}
 .search{display:flex;align-items:center;gap:8px;margin-top:12px;height:44px;padding:0 12px;border-radius:0;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+/* no built-in blue clear button in search fields */
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .search input{flex:1;height:100%;border:0;background:none;outline:none;font:16px var(--sans);color:var(--ink)}
 .search input::placeholder{color:var(--muted)}
 .clear{border:0;background:none;width:32px;height:32px;margin-right:-6px;border-radius:50%;cursor:pointer;color:var(--muted);display:none}
