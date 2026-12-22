@@ -19,6 +19,9 @@ Open the site in Safari, then tap Share → **Add to Home Screen**. It opens ful
 ## Wishlist
 The Wishlist tab is public and read-only; adding, editing and removing items needs the edit key. Items are saved by `/api/items` in the same `new_items` table and `closet-photos` bucket as new closet pieces (`supabase/new_items.sql`), with ids that start with `x`.
 
+## Outfits
+Add > Create Outfit opens the canvas. Outfits are public and read-only; making, editing and deleting them needs the edit key. They are saved by `/api/items` in the same `new_items` table and `closet-photos` bucket, with ids that start with `o`: the name and tags, where each piece sits on the canvas, and a picture of it. Suggested names and tags come from the pieces' own tags, and from Gemini (`/api/removebg` with `outfit`) when `GEMINI_API_KEY` is set.
+
 ## Category, color, fabric, occasion, mood, tag, brand and size changes on every device
 Changing an item's category, colors, fabric, occasions, moods, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/fabrics`, `/api/occasions`, `/api/moods`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.
 

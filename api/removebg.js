@@ -24,6 +24,32 @@ const PROMPT = 'Isolate the main clothing item, shoe, bag or accessory in this p
 const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-flash-latest';
 const list = (a, n) => (Array.isArray(a) ? a : []).map(String).slice(0, n);
 
+// { outfit: [{ title, colors, occasions, moods, tags }], options: { o, m, sn, t } } -> { ok, suggestion: { names, o, m, sn, t } }
+// Text only: Gemini names an outfit made of those pieces and picks its occasion, mood, season and style tags from options.
+async function suggestOutfit(body, gkey, res) {
+  const o = body.options || {}, pieces = body.outfit.slice(0, 30).map(p => ({ title: String(p.title || '').slice(0, 80), colors: list(p.colors, 6), occasions: list(p.occasions, 8), moods: list(p.moods, 6), tags: list(p.tags, 10) }));
+  if (!pieces.length) return res.status(400).json({ ok: false, error: 'Send at least one piece' });
+  const prompt = `You are a personal stylist. A person put these pieces from their closet together as one outfit:
+${JSON.stringify(pieces)}
+Suggest 5 different names for the outfit. Each is 2 to 4 words in sentence case, specific to these pieces or where the outfit would be worn, easy to recognize in a list later (like "Camel coat workday", "Toile corset brunch" or "Gold and leather night out"), reading as a natural phrase rather than a list of garments, with no puns, emoji or quotation marks and without the word "outfit" or "ensemble". Most should pair the standout piece with where or when the outfit would be worn, and the first name is the best one.
+Then tag the outfit as a whole, not piece by piece. Choose ONLY from these lists, using the exact spelling.
+o, occasion (1 to 3): ${JSON.stringify(list(o.o, 40))}
+m, mood (1 to 2): ${JSON.stringify(list(o.m, 30))}
+sn, season it can be worn in (1 to 4): ${JSON.stringify(list(o.sn, 4))}
+t, style (0 to 2): ${JSON.stringify(list(o.t, 60))}
+Reply with JSON only: {"names":[],"o":[],"m":[],"sn":[],"t":[]}`;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8, thinkingConfig: { thinkingBudget: 0 } } }),
+  });
+  if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ ok: false, error: 'The suggestion service said no' }); }
+  const txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+  let s; try { s = JSON.parse(txt.replace(/^```(?:json)?|```$/g, '').trim()); } catch { return res.status(502).json({ ok: false, error: 'Could not read the suggestion' }); }
+  const keep = (k, n) => list(s[k], 12).filter(v => list(o[k], 60).includes(v)).slice(0, n);
+  const names = [...new Set(list(s.names, 5).map(v => v.replace(/["“”]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean))];
+  return res.status(200).json({ ok: true, suggestion: { names, o: keep('o', 3), m: keep('m', 2), sn: keep('sn', 4), t: keep('t', 2) } });
+}
+
 async function suggest(body, gkey, res) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
   if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
@@ -64,6 +90,7 @@ module.exports = async (req, res) => {
   if (!keyMatches(req.headers.authorization, editKey)) return res.status(401).json({ ok: false, error: 'Wrong edit key' });
   try {
     let body; try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
+    if (Array.isArray(body.outfit)) return suggestOutfit(body, gkey, res);
     if (body.options) return suggest(body, gkey, res);
     const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
     if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
