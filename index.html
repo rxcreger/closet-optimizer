@@ -2091,20 +2091,26 @@ stage.addEventListener('keydown', e => {
 /* suggested name and tags: worked out here from the pieces, then improved by the server's AI when it's set up */
 const BASE_COLOR = c => c !== 'Multicolor' && c !== 'No color';
 function topOf(vals, n, min) { const m = new Map(); vals.forEach(v => m.set(v, (m.get(v) || 0) + 1)); return [...m].filter(x => x[1] >= min).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]); }
+const WHEN = { Work: 'workday', Professional: 'workday', Casual: 'day out', Everyday: 'everyday look', Party: 'party', 'Beach/swim': 'beach day', Festival: 'festival look', Club: 'club night', Dance: 'dance night', Gym: 'gym day', Lounge: 'lounge day', Formal: 'formal night', 'Semi formal': 'semi formal night', 'Black tie': 'black tie night', Brunch: 'brunch', 'Date night': 'date night', 'Date day': 'date day', 'Night out': 'night out' };
+const heroRank = i => { const k = ['dresses', 'jumpsuits', 'outerwear', 'tops', 'bottoms', 'swimwear', 'shoes', 'bags'].indexOf(i.g); return k < 0 ? 9 : k; };
+function shortTitle(i) { // up to three words, in sentence case
+  const w = titleOf(i).split(/\s+/).map((x, k) => k && /^[A-Z][a-z-]+$/.test(x) ? x.toLowerCase() : x);
+  return (w.length > 3 ? [w[0], ...w.slice(-2)] : w).join(' ');
+}
 function localIdeas() {
   const l = P.map(p => itemOf(p.i)).filter(Boolean), min = l.length > 2 ? 2 : 1, all = k => l.flatMap(i => i[k] || []);
   const pickTop = (vals, n) => { const a = topOf(vals, n, min); return a.length ? a : topOf(vals, 1, 1); };
   const o = pickTop(all('o').filter(x => !SEASONS.includes(x)), 2), m = pickTop(all('m'), 2), sn = pickTop(all('o').filter(x => SEASONS.includes(x)), 2), t = pickTop(all('t').filter(x => STYLE.includes(x)), 2);
-  const low = s => s.charAt(0).toLowerCase() + s.slice(1), up = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const cs = topOf(all('c').filter(BASE_COLOR), 2, 1), color = cs.length > 1 ? cs[0] + ' and ' + low(cs[1]) : cs[0] || '';
-  const look = o[0] ? (/^(brunch|date night|date day|night out)$/i.test(o[0]) ? low(o[0]) : low(o[0].split('/')[0]) + ' look') : 'look';
-  const hero = l.find(i => ['dresses', 'jumpsuits'].includes(i.g)) || l.find(i => i.g === 'outerwear') || l[0];
-  const names = [color && `${color} ${look}`, m[0] && `${m[0]} ${look}`, hero && `${subTitle(hero)} ${look}`, sn[0] && `${sn[0]} ${look}`, t[0] && `${t[0]} ${look}`].filter(Boolean).map(up);
+  const up = s => s.charAt(0).toUpperCase() + s.slice(1);
+  // the piece you'd describe the look by comes first: "Camel coat workday"
+  const heroes = [...l].sort((a, b) => heroRank(a) - heroRank(b)), when = o.length ? o.map(x => WHEN[x] || x.toLowerCase() + ' look') : ['look'];
+  const [a, b] = heroes.map(shortTitle), cs = topOf(all('c').filter(BASE_COLOR), 2, 1);
+  const names = [a && `${a} ${when[0]}`, a && when[1] && `${a} ${when[1]}`, b && `${b} ${when[0]}`, cs.length > 1 && `${cs[0]} and ${cs[1].toLowerCase()} ${when[0]}`, m[0] && `${m[0]} ${when[0]}`].filter(Boolean).map(up);
   return { names: [...new Set(names)], o, m, sn, t };
 }
 function useIdeas(s) {
   ocd.names = s.names || []; ocd.nk = 0;
-  if (!ocd.named) { ocd.ti = ocd.names[0] || ''; $('ocn').value = ocd.ti; }
+  if (!ocd.named && document.activeElement !== $('ocn')) { ocd.ti = ocd.names[0] || ''; $('ocn').value = ocd.ti; }
   if (!ocd.tagged) for (const k of ['o', 'm', 'sn', 't']) ocd[k] = (s[k] || []).slice();
   ocMeta(); keep();
 }
@@ -2129,8 +2135,8 @@ let askN = 0;
 async function suggestOutfit() {
   const n = ++askN, d = ocd; nameAsk = 0;
   if (!P.length) { useIdeas({}); return; }
-  if (d.named && d.tagged) { d.names = localIdeas().names; d.nk = -1; ocMeta(); return; }
-  const mine = localIdeas(), was = d.names;
+  if (d.named && d.tagged) { d.names = localIdeas().names; d.quick = true; d.nk = -1; ocMeta(); return; }
+  const mine = localIdeas(); d.quick = false;
   useIdeas(mine); if (!editKey()) return;
   if (!d.named) { d.ti = $('ocn').value = ''; nameAsk = 1; ocMeta(); } // wait a moment for a better name
   const waited = setTimeout(() => { if (n === askN && ocd === d) { nameAsk = 0; useIdeas(mine); } }, 5000);
@@ -2145,6 +2151,12 @@ async function suggestOutfit() {
 }
 $('ocn').addEventListener('input', e => { ocd.ti = e.target.value; ocd.named = !!e.target.value.trim(); nameAsk = 0; keep(); });
 $('ocn').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+// left blank: suggest one
+$('ocn').addEventListener('blur', () => {
+  if (oc.hidden || !ocd || !P.length || $('ocn').value.trim()) return;
+  ocd.named = false; if (!ocd.names.length || ocd.quick) { suggestOutfit(); return; }
+  ocd.nk = 0; ocd.ti = $('ocn').value = ocd.names[0]; keep();
+});
 $('ocre').addEventListener('click', () => { const l = ocd.names; ocd.nk = (ocd.nk + 1) % l.length; if (l[ocd.nk] === ocd.ti) ocd.nk = (ocd.nk + 1) % l.length; ocd.ti = $('ocn').value = l[ocd.nk]; ocd.named = true; keep(); });
 
 /* open, close, save */
@@ -2193,7 +2205,7 @@ function drawOutfit() {
 $('ocsave').addEventListener('click', async () => {
   if (!P.length || !ocd || !$('ocscr').hidden) return;
   const ideas = localIdeas(), d = ocd, isNew = !d.id;
-  const item = { id: d.id || 'o' + Date.now().toString(36), a: d.a || rvNow(), ti: cleanName(d.ti) || ideas.names[0] || 'New outfit', o: d.o, m: d.m, sn: d.sn, t: d.t, c: [...new Set(P.flatMap(p => itemOf(p.i).c))], lay: layOf() };
+  const item = { id: d.id || 'o' + Date.now().toString(36), a: d.a || rvNow(), ti: cleanName(d.ti) || d.names[0] || ideas.names[0] || 'New outfit', o: d.o, m: d.m, sn: d.sn, t: d.t, c: [...new Set(P.flatMap(p => itemOf(p.i).c))], lay: layOf() };
   await ocBusy('Saving your outfit…', async () => {
     try {
       const j = await rvApi('/api/items', { item, image: drawOutfit() });

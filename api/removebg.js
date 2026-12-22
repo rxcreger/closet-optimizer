@@ -31,7 +31,7 @@ async function suggestOutfit(body, gkey, res) {
   if (!pieces.length) return res.status(400).json({ ok: false, error: 'Send at least one piece' });
   const prompt = `You are a personal stylist. A person put these pieces from their closet together as one outfit:
 ${JSON.stringify(pieces)}
-Suggest 5 different names for the outfit. Each is 2 to 4 words in sentence case, specific to these pieces or where the outfit would be worn, easy to recognize in a list later (like "Gold and leather night out" or "Rainy day office denim"), reading as a natural phrase rather than a list of garments, with no puns, emoji or quotation marks and without the word "outfit" or "ensemble".
+Suggest 5 different names for the outfit. Each is 2 to 4 words in sentence case, specific to these pieces or where the outfit would be worn, easy to recognize in a list later (like "Camel coat workday", "Toile corset brunch" or "Gold and leather night out"), reading as a natural phrase rather than a list of garments, with no puns, emoji or quotation marks and without the word "outfit" or "ensemble". Most should pair the standout piece with where or when the outfit would be worn, and the first name is the best one.
 Then tag the outfit as a whole, not piece by piece. Choose ONLY from these lists, using the exact spelling.
 o, occasion (1 to 3): ${JSON.stringify(list(o.o, 40))}
 m, mood (1 to 2): ${JSON.stringify(list(o.m, 30))}
