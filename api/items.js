@@ -1,7 +1,7 @@
-// Vercel function: /api/items  (new pieces added through the Review item step, and the wishlist)
-// GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ] }   (public, like the rest of the closet)
-// Wishlist pieces share the new_items table; their ids start with "x", closet pieces with "w".
-// POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one. Same header as below.
+// Vercel function: /api/items  (new pieces added through the Review item step, the wishlist, and outfits)
+// GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ], outfits: [ ... ] }   (public, like the rest of the closet)
+// Wishlist pieces and outfits share the new_items table; their ids start with "x" and "o", closet pieces with "w".
+// POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
@@ -41,6 +41,19 @@ function cleanWish(raw, id, photoUrl) {
   return { id, a: str(raw.a, 40) || new Date().toISOString(), ti: str(raw.ti, 80) || 'Untitled item', b: str(raw.b, 60), link: webLink(raw.link), z: str(raw.z, 4), pr: Number.isFinite(n) && n >= 0 ? String(n) : '', r: Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)), p: raw.p ? 1 : 0, u: photoUrl };
 }
 
+// An outfit: its name and tags, the picture of the canvas, and where each piece sits on it (see "outfits" in index.html)
+const isOutfit = id => /^o[a-z0-9]{1,12}$/.test(id);
+const LOOKS = ['c', 't', 'o', 'm', 'sn'];
+const num = (v, lo, hi, d) => Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d;
+function cleanOutfit(raw, id, photoUrl) {
+  const it = { id, a: str(raw.a, 40) || new Date().toISOString(), ti: str(raw.ti, 80) || 'New outfit' };
+  for (const k of LOOKS) it[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => str(x, 40)).filter(Boolean).slice(0, 40);
+  it.lay = (Array.isArray(raw.lay) ? raw.lay : []).filter(p => p && /^w\d{1,5}$/.test(p.i)).slice(0, 40)
+    .map(p => ({ i: p.i, x: num(p.x, 0, 1, .5), y: num(p.y, 0, 1, .5), w: num(p.w, .02, 2, .4), ...(p.l ? { l: 1 } : {}) }));
+  it.p = 1; it.u = photoUrl;
+  return it;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: service, CLOSET_EDIT_KEY: editKey } = process.env;
@@ -53,8 +66,8 @@ module.exports = async (req, res) => {
       const r = await fetch(`${rest}?select=item_id,data&order=created_at.desc`, { headers });
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       const rows = (await r.json()).filter(x => x.data);
-      const pick = wish => rows.filter(x => isWish(x.item_id) === wish).map(x => x.data);
-      return res.status(200).json({ ok: true, items: pick(false), wishlist: pick(true) });
+      const pick = is => rows.filter(x => is(x.item_id)).map(x => x.data);
+      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id)), wishlist: pick(isWish), outfits: pick(isOutfit) });
     }
     if (req.method === 'POST') {
       if (!editKey) return res.status(503).json({ ok: false, error: 'Not set up yet: add CLOSET_EDIT_KEY in Vercel' });
@@ -69,7 +82,7 @@ module.exports = async (req, res) => {
       };
       if (body.remove !== undefined) {
         const gone = String(body.remove);
-        if (!isWish(gone)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+        if (!isWish(gone) && !isOutfit(gone)) return res.status(400).json({ ok: false, error: 'Bad item id' });
         const old = await stored(gone);
         const r = await fetch(`${rest}?item_id=eq.${gone}`, { method: 'DELETE', headers });
         if (!r.ok) throw new Error(`Removing it said ${r.status}: ${(await r.text()).slice(0, 160)}`);
@@ -78,7 +91,7 @@ module.exports = async (req, res) => {
       }
       const raw = body.item || {};
       const id = String(raw.id || '');
-      const wish = isWish(id);
+      const wish = isWish(id), outfit = isOutfit(id);
       if (wish && !body.image) {
         const old = await stored(id);
         if (!old) return res.status(404).json({ ok: false, error: 'That item is no longer on the wishlist' });
@@ -87,7 +100,9 @@ module.exports = async (req, res) => {
         if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true, item });
       }
-      if (!wish && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+      if (!wish && !outfit && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+      if (outfit && !(Array.isArray(raw.lay) && raw.lay.length)) return res.status(400).json({ ok: false, error: 'Add at least one item first' });
+      const before = outfit ? await stored(id) : null; // saving an outfit again replaces its picture
       const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
       if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
       const bytes = Buffer.from(m[2], 'base64');
@@ -96,9 +111,11 @@ module.exports = async (req, res) => {
       const path = `${id}-${Date.now().toString(36)}.${ext}`;
       const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': `image/${m[1]}`, 'x-upsert': 'true' }, body: bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
-      const item = (wish ? cleanWish : clean)(raw, id, photos + path);
+      const item = (wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
+      if (before && before.a) item.a = before.a;
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
-      if (!r.ok) throw new Error(`Saving the piece said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+      if (!r.ok) throw new Error(`Saving the ${outfit ? 'outfit' : 'piece'} said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+      if (before && String(before.u).startsWith(photos + id + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${before.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
       return res.status(200).json({ ok: true, item });
     }
     res.setHeader('Allow', 'GET, POST');
