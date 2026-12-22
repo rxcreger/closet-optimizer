@@ -459,6 +459,21 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 /* tags sheet and "discard" dialog sit above the canvas; the filters menu sits above the select screen */
 .ocopen #fbg,.ocopen #ogbg{z-index:48}.ocopen .fpanel,.ocopen #ogs{z-index:49}
 .oc-col .ov-foot{padding-top:4px}
+.oc-l{flex:1;min-height:0;display:flex;flex-direction:column}
+.oc-r{flex:none;min-width:0}
+#ocrows{display:none}
+.oc-pt{display:block;width:100%;padding:0;border:0;cursor:pointer}
+.oc-pt[aria-pressed=true]{box-shadow:0 0 0 2px var(--pri)}
+/* bigger screens: the item page's two columns, canvas on the left and details on the right */
+.desk .oc-col{max-width:1120px;display:grid;grid-template-columns:min(560px,calc((100dvh - 164px) * 3 / 4)) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);column-gap:48px;padding:24px 32px}
+.desk .oc-box{margin:1px}
+.desk .oc-tools{padding:12px 0 0}
+.desk .oc-r{min-height:0;display:flex;flex-direction:column}
+.desk .oc-name{margin:0}
+.desk .oc-name input{font-size:24px;line-height:29px}
+.desk .oc-tags{display:none}
+.desk #ocrows{display:block;flex:0 1 auto;min-height:0;overflow-y:auto;margin:0;border-top:0}
+.desk .oc-r .ov-foot{padding:24px 0 0}
 #ocdbg{z-index:50}#ocdlg{z-index:51}#ocdbg[hidden]{display:none}
 .og-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 16px}
 .og-body .grp{position:static;border-top:0;padding:12px 20px 8px}
@@ -598,7 +613,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <section class="ovl" id="oc" role="dialog" aria-modal="true" aria-labelledby="oct" hidden>
 <div class="ov-head"><button type="button" class="rv-ib" id="ocx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="oct">Create Outfit</h2></div>
 <div class="oc-col">
-<div class="oc-box"><div class="oc-stage" id="ocs" role="group" aria-label="Canvas"><div class="oc-empty" id="oce"><b>Your canvas is empty</b>Add items from your closet to start.</div><div class="oc-sel" id="ocsel" hidden><i data-h></i><i data-h></i><i data-h></i><i data-h></i></div></div></div>
+<div class="oc-l"><div class="oc-box"><div class="oc-stage" id="ocs" role="group" aria-label="Canvas"><div class="oc-empty" id="oce"><b>Your canvas is empty</b>Add items from your closet to start.</div><div class="oc-sel" id="ocsel" hidden><i data-h></i><i data-h></i><i data-h></i><i data-h></i></div></div></div>
 <div class="oc-tools" role="toolbar" aria-label="Edit the selected item" id="octools">
 <button type="button" class="oc-t" data-t="del" aria-label="Remove item" title="Remove item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l.8 13h9.4l.8-13M10.2 10v6M13.8 10v6"/></svg></button>
 <button type="button" class="oc-t" data-t="lock" aria-label="Lock item" aria-pressed="false" title="Lock item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 10.5h13v9h-13zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14v2"/></svg></button>
@@ -608,9 +623,12 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <button type="button" class="oc-t" data-t="down" aria-label="Send backward" title="Send backward"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5h11v11h-11z"/><path d="M5.5 8.5h-1v11h11v-1M14 7.5v5M11.8 10.5l2.2 2.2 2.2-2.2"/></svg></button>
 <button type="button" class="oc-t" data-t="undo" aria-label="Undo" title="Undo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4.5 8.5 8 12M4.5 8.5h9.5a5 5 0 0 1 0 10H9"/></svg></button>
 </div>
-<div class="oc-name"><input id="ocn" type="text" maxlength="80" placeholder="Name this outfit" aria-label="Outfit name" autocomplete="off" enterkeyhint="done"><button type="button" class="rv-ib" id="ocre" aria-label="Suggest another name" title="Suggest another name" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></button></div>
+</div>
+<div class="oc-r"><div class="oc-name"><input id="ocn" type="text" maxlength="80" placeholder="Name this outfit" aria-label="Outfit name" autocomplete="off" enterkeyhint="done"><button type="button" class="rv-ib" id="ocre" aria-label="Suggest another name" title="Suggest another name" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></button></div>
 <div class="oc-tags" id="octags"></div>
+<dl class="rows" id="ocrows"></dl>
 <div class="ov-foot"><button type="button" class="wbtn" id="ocadd">Add items</button><button type="button" class="wbtn pri" id="ocsave" disabled>Save</button></div>
+</div>
 </div>
 <div class="oc-scr" id="ocscr" role="status" hidden><div class="rv-spin"></div><div id="ocscrt">Saving your outfit…</div></div>
 </section>
@@ -1985,6 +2003,7 @@ function ocDraw() {
   have.forEach(e => e.remove());
   const b = $('ocsel'); b.hidden = !sel;
   if (sel) { b.style.cssText = `left:${sel.x * 100}%;top:${sel.y * 100}%;width:${sel.w * 100}%;height:${hOf(sel) * 100}%;z-index:999`; b.classList.toggle('locked', !!sel.l); }
+  $('ocrows').querySelectorAll('.oc-pt').forEach(t => t.setAttribute('aria-pressed', String(!!sel && sel.i === t.dataset.i)));
   $('oce').hidden = P.length > 0;
   $('ocsave').disabled = !P.length;
   const k = P.indexOf(sel), off = { del: !sel || sel.l, lock: !sel, out: !sel || sel.l || sel.w <= WMIN, in: !sel || sel.l || sel.w >= WMAX, up: !sel || sel.l || k === P.length - 1, down: !sel || sel.l || k === 0, undo: !undo.length };
@@ -2094,7 +2113,18 @@ function ocMeta() {
   $('ocre').hidden = !(ocd.names && ocd.names.length > 1);
   const all = ['o', 'm', 'sn', 't'].flatMap(k => ocd[k]);
   $('octags').innerHTML = `<button type="button" class="oc-tagb" id="octe" aria-haspopup="dialog">${all.length ? rvPen + 'Edit tags' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add tags'}</button>` + all.map(v => `<span class="chip">${esc(v)}</span>`).join('');
+  ocRows();
 }
+// Bigger screens: rows like the item page's. The pieces also pick themselves out on the canvas.
+function ocRows() {
+  const l = P.map(p => itemOf(p.i)).filter(Boolean), pickRow = ([k, label]) => `<div class="row pick"><dt id="ocr-${k}l">${label}</dt><dd><button type="button" class="catbtn" id="ocr-${k}" data-og="${k}" aria-haspopup="dialog" aria-labelledby="ocr-${k}l ocr-${k}v"><span class="colv" id="ocr-${k}v">${ocd[k].length ? chips(ocd[k]) : '<span class="add">Not added</span>'}</span>${CHEV}</button></dd></div>`;
+  $('ocrows').innerHTML = `<div class="row"><dt>Pieces</dt><dd class="op-dd${l.length ? '' : ' none'}">${l.length ? `<div class="op-th">${l.map(i => `<button type="button" class="st-t oc-pt" data-i="${i.id}" aria-pressed="${!!sel && sel.i === i.id}" aria-label="Select ${esc(titleOf(i))}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></button>`).join('')}</div>` : 'Not added'}</dd></div>`
+    + row('Colors', chips([...new Set(l.flatMap(i => i.c))], true)) + OLISTS.map(pickRow).join('');
+}
+$('ocrows').addEventListener('click', e => {
+  const t = e.target.closest('.oc-pt'), k = e.target.closest('[data-og]');
+  if (t) { sel = P.find(p => p.i === t.dataset.i) || null; ocDraw(); } else if (k) openOgs(k.dataset.og);
+});
 let askN = 0;
 async function suggestOutfit() {
   const n = ++askN, d = ocd; nameAsk = 0;
@@ -2181,32 +2211,35 @@ addEventListener('keydown', e => {
 }, true);
 $('a-outfit').addEventListener('click', () => { closeAdd(false); openCanvas(); });
 
-/* tags sheet: occasion, mood, season and style tags in one place */
-const ogs = $('ogs'), ogbg = $('ogbg'); let ogd = null, ogc = 0;
+/* tags sheet: all four lists together from Edit tags, or just one from its row on bigger screens */
+const ogs = $('ogs'), ogbg = $('ogbg'); let ogd = null, ogc = 0, ogk = '';
+const ogLists = () => OLISTS.filter(x => !ogk || x[0] === ogk);
 function ogRender() {
   const raw = $('ogq').value, qq = raw.trim().toLowerCase(); let known = false;
-  let html = OLISTS.map(([k, l, all]) => {
+  let html = ogLists().map(([k, l, all]) => {
     const list = [...new Set([...all(), ...ogd[k]])]; if (list.some(v => v.toLowerCase() === qq)) known = true;
     const show = list.filter(v => !qq || v.toLowerCase().includes(qq));
-    return show.length ? `<div class="grp">${l}</div><div class="og-chips" role="group" aria-label="${l}">${show.map(v => `<button type="button" class="cp-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ogd[k].includes(v)}">${esc(v)}</button>`).join('')}</div>` : '';
+    return show.length ? `${ogk ? '<div style="height:12px"></div>' : `<div class="grp">${l}</div>`}<div class="og-chips" role="group" aria-label="${l}">${show.map(v => `<button type="button" class="cp-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ogd[k].includes(v)}">${esc(v)}</button>`).join('')}</div>` : '';
   }).join('');
-  if (qq && !known) html = `<div class="og-chips" style="padding-top:12px"><button type="button" class="cp-chip add-chip" data-add="1">Add “${esc(cleanTag(raw))}”</button></div>` + html;
+  if (qq && !known && ogk !== 'sn') html = `<div class="og-chips" style="padding-top:12px"><button type="button" class="cp-chip add-chip" data-add="1">Add “${esc(cleanTag(raw))}”</button></div>` + html;
   $('ogb').innerHTML = html; ogCount();
 }
-function ogCount() { const n = ['o', 'm', 'sn', 't'].reduce((s, k) => s + ogd[k].length, 0); $('ogapply').textContent = n ? `Apply (${n})` : 'Apply'; }
+function ogCount() { const n = ogLists().reduce((s, [k]) => s + ogd[k].length, 0); $('ogapply').textContent = n ? `Apply (${n})` : 'Apply'; }
 function ogAdd() {
-  const v = cleanTag($('ogq').value); if (!v) return;
-  const f = OLISTS.map(([k, , all]) => [k, [...all(), ...ogd[k]].find(x => x.toLowerCase() === v.toLowerCase())]).find(x => x[1]) || ['t', v];
+  const v = cleanTag($('ogq').value); if (!v || (ogk === 'sn' && !SEASONS.some(x => x.toLowerCase() === v.toLowerCase()))) return;
+  const f = ogLists().map(([k, , all]) => [k, [...all(), ...ogd[k]].find(x => x.toLowerCase() === v.toLowerCase())]).find(x => x[1]) || [ogk || 't', v];
   if (!ogd[f[0]].includes(f[1])) ogd[f[0]].push(f[1]); $('ogq').value = ''; ogRender();
 }
-$('octags').addEventListener('click', e => {
-  if (!e.target.closest('#octe')) return;
+$('octags').addEventListener('click', e => { if (e.target.closest('#octe')) openOgs(''); });
+function openOgs(k) {
+  ogk = k; $('ogt').textContent = k ? OLISTS.find(x => x[0] === k)[1] : 'Tags';
+  const ph = { o: 'Search or add an occasion', m: 'Search or add a mood', sn: 'Search seasons' }[k] || 'Search or add a tag'; $('ogq').placeholder = ph; $('ogq').setAttribute('aria-label', ph);
   clearTimeout(ogc); ogd = Object.fromEntries(['o', 'm', 'sn', 't'].map(k => [k, ocd[k].slice()])); $('ogq').value = ''; ogRender();
   ogs.hidden = ogbg.hidden = false; void ogs.offsetHeight; ogs.classList.add('open'); ogbg.classList.add('open'); $('ogx').focus({ preventScroll: true });
-});
-function closeOgs() { if (ogs.hidden) return; ogs.classList.remove('open'); ogbg.classList.remove('open'); ogc = setTimeout(() => { ogs.hidden = ogbg.hidden = true; }, 300); const b = $('octe'); if (b) b.focus({ preventScroll: true }); }
+}
+function closeOgs() { if (ogs.hidden) return; ogs.classList.remove('open'); ogbg.classList.remove('open'); ogc = setTimeout(() => { ogs.hidden = ogbg.hidden = true; }, 300); const b = $(ogk ? 'ocr-' + ogk : 'octe'); if (b) b.focus({ preventScroll: true }); }
 $('ogx').addEventListener('click', closeOgs); ogbg.addEventListener('click', closeOgs);
-$('ogreset').addEventListener('click', () => { for (const k in ogd) ogd[k] = []; ogRender(); });
+$('ogreset').addEventListener('click', () => { ogLists().forEach(([k]) => { ogd[k] = []; }); ogRender(); });
 $('ogq').addEventListener('input', ogRender);
 $('ogq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ogAdd(); } });
 $('ogb').addEventListener('click', e => {
