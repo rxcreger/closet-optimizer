@@ -193,7 +193,7 @@ main{padding:4px 16px 40px}
 .empty{text-align:center;color:var(--ink2);padding:56px 16px}
 .empty button{margin-top:12px;height:44px;padding:0 18px;border-radius:0;border:1px solid var(--pri);background:var(--card);cursor:pointer;font-weight:500;letter-spacing:.03em}
 </style>
-<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p id="emptyp">No pieces match that.</p><button type="button" id="reset">Show everything</button></div></main>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p id="emptyp">No pieces match that.</p><button type="button" id="reset">Reset Filters</button></div></main>
 <section class="stpage" id="stats" role="tabpanel" aria-labelledby="t-stats" hidden><dl class="stats" id="stkpi"></dl><h2 class="st-h">Activity</h2><ol class="st-log" id="stlog"></ol></section>
 <style>
 .stpage{padding:20px 16px 40px}
@@ -669,7 +669,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="pk-body" id="pkbody"><div class="pk-in">
 <div class="cats" id="pkcats" role="group" aria-label="Filter by category"></div>
 <div class="srow"><label class="search" id="pksbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="pkq" type="search" placeholder="Search by type, color or style" autocomplete="off" enterkeyhint="search" aria-label="Search your closet"><button type="button" class="clear" id="pkqx" aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label><button type="button" class="fbtn" id="pkf" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false"></button></div>
-<div class="grid" id="pkg"></div><div class="empty" id="pke" hidden><p>No pieces match that.</p><button type="button" id="pkr">Show everything</button></div>
+<div class="grid" id="pkg"></div><div class="empty" id="pke" hidden><p>No pieces match that.</p><button type="button" id="pkr">Reset Filters</button></div>
 </div></div>
 <div class="ov-foot pk-foot"><button type="button" class="wbtn pri" id="pkadd" disabled>Add to outfit</button></div>
 </section>
@@ -914,7 +914,7 @@ function render() {
   const list = sortItems(ITEMS.filter(i => (group === 'all' || i.g === group) && words.every(w => i.h.includes(w)) && passFilters(i, F)), F.sort);
   paintFilterButton();
   $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span></a>`).join('');
-  $('empty').hidden = list.length > 0; $('emptyp').textContent = 'No pieces match that.'; $('reset').textContent = 'Show everything'; $('reset').hidden = false;
+  $('empty').hidden = list.length > 0; $('emptyp').textContent = 'No pieces match that.'; $('reset').textContent = 'Reset Filters'; $('reset').hidden = false;
   if (tab === 'stats') renderStats();
 }
 document.querySelector('.cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; group = b.dataset.g; try { localStorage.setItem('wd-group', group); } catch (er) {} render(); window.scrollTo({ top: 0 }); });
@@ -2053,7 +2053,7 @@ function renderOutfits() {
   const narrowed = !!q || nSel({ ...OF, sort: 'new' }) > 0;
   $('empty').hidden = list.length > 0;
   $('emptyp').textContent = OUTFITS.length ? 'No outfits match that.' : 'No outfits yet.';
-  $('reset').textContent = OUTFITS.length && narrowed ? 'Show everything' : 'Create outfit'; $('reset').hidden = !(OUTFITS.length && narrowed) && !owner;
+  $('reset').textContent = OUTFITS.length && narrowed ? 'Reset Filters' : 'Create outfit'; $('reset').hidden = !(OUTFITS.length && narrowed) && !owner;
 }
 function outfitRows(o) {
   $('dn').textContent = o.ti; $('dn').className = 'dttl';
