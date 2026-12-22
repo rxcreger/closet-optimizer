@@ -219,21 +219,23 @@ main{padding:4px 16px 40px}
 .detail[hidden]{display:none}
 .dw{max-width:640px;margin:0 auto;padding:0 16px 40px}
 .bar{display:flex;align-items:center;height:52px;margin:0 -8px}
-.back{display:flex;align-items:center;gap:2px;height:44px;padding:0 8px;border:0;background:none;color:var(--pri);font-size:17px;cursor:pointer}
+.back{display:flex;align-items:center;gap:2px;height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+.back:active{background:var(--line)}
+.back:focus-visible{outline:none;background:var(--line)}
 .hero{aspect-ratio:3/4;width:min(100%,calc(72dvh * 3 / 4));margin:0 auto;border-radius:0;background:var(--surface-page);display:grid;place-items:center;overflow:hidden}
 .hero{position:relative}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:16px}
 .hero img.full{padding:0}
 h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dttl{font:400 24px/29px var(--serif);margin:16px 0 0}
-.desk .dttl{margin:0 0 4px}
+.desk .dttl{margin:0 0 32px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .hero + #dn + .rows,.hero + #dn + .ptabs{margin-top:16px}
 .ptabs ~ .rows{border-top:0;margin-top:0}
 .rows[hidden]{display:none}
 #dstats .row{grid-template-columns:130px minmax(0,1fr)}
 .rows{border-top:1px solid var(--line);margin-top:12px}
-.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 0;line-height:22px;border-bottom:1px solid var(--line);align-items:start}
 .row dt{font-weight:500}
 .row dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;color:var(--ink2)}
 .row dd.none{color:var(--muted)}
@@ -366,6 +368,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .desk .detail.wish .hero{grid-row:2/6}
 .detail.wish .dtabs{display:none}
 .detail.wish #dn + .dtabs + .rows{border-top:1px solid var(--line);margin-top:16px}
+.desk .detail.wish #dn + .dtabs + .rows{margin-top:0}
 .wrow{align-items:center}
 .wrow dd{flex-wrap:nowrap;align-items:center}
 .wrow label{font-weight:500}
