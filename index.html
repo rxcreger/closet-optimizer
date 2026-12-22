@@ -261,11 +261,11 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .opt[aria-pressed=true] svg{visibility:visible}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--ink)}
 .sw{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 32px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 32px}
 .stat{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px}
 .stat dt{font-size:14px;line-height:20px;color:var(--ink2)}
 .stat dd{margin:0;font:400 28px/34px var(--serif);color:var(--ink);font-variant-numeric:lining-nums}
-@media(min-width:600px){.stats{gap:16px}.stat{padding:16px}}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.stat{padding:16px}}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
 .colv{display:flex;flex-wrap:wrap;gap:6px}
 .colv .add{color:var(--muted)}
@@ -989,7 +989,7 @@ function renderKpis() {
   const n = ITEMS.length, u = ITEMS.filter(i => used.has(i.id)).length;
   const pct = !u ? 0 : Math.max(1, Math.floor(u / n * 100)); // rounded down, so 100% always means every piece
   const card = (label, v) => `<div class="stat"><dt>${label}</dt><dd>${v}</dd></div>`;
-  $('stkpi').innerHTML = card(n === 1 ? 'Item' : 'Items', n) + card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length) + card('Items in an outfit', pct + '%');
+  $('stkpi').innerHTML = card(n === 1 ? 'Item' : 'Items', n) + card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length) + card('Items in an outfit', pct + '%') + card(WISH.length === 1 ? 'Wishlist item' : 'Wishlist items', WISH.length);
 }
 const LOG_SHOW = 11; // thumbnails shown per entry before "+N"
 const logOpen = new Set();
