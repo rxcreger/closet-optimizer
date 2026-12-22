@@ -422,7 +422,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .ovl[hidden]{display:none}
 #pk{z-index:46}
 .ov-head{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:56px;padding:0 8px;border-bottom:1px solid var(--line)}
-.ov-head h2{margin:0;text-align:center;font:400 20px/26px var(--serif)}
+.ov-head h2{grid-column:2;margin:0;text-align:center;font:400 20px/26px var(--serif)}
 .ov-foot{flex:none;display:flex;gap:10px;width:100%;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .ov-foot .wbtn{flex:1}
 .oc-col{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto}
@@ -492,6 +492,10 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .og-body .grp{position:static;border-top:0;padding:12px 20px 8px}
 .og-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 8px}
 .og-chips .cp-chip{padding:0 14px}
+.og-chips .cp-chip:has(.sw){padding-left:6px}
+.og-chips.og-line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:2px}
+.og-line::-webkit-scrollbar{display:none}
+.og-line .cp-chip{flex:none}
 /* outfit page */
 .op-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;width:100%}
 .row dd.op-dd{display:block}
@@ -633,7 +637,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <input type="file" id="wfile" accept="image/*" hidden>
 <div class="wm-f"><button type="button" class="wbtn" id="wmno">Cancel</button><button type="button" class="wbtn pri" id="wmnext" disabled>Next</button></div></div>
 <section class="ovl" id="oc" role="dialog" aria-modal="true" aria-labelledby="oct" hidden>
-<div class="ov-head"><button type="button" class="rv-ib" id="ocx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="oct">Create Outfit</h2></div>
+<div class="ov-head"><h2 id="oct">Create Outfit</h2><button type="button" class="rv-ib" id="ocx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="oc-col">
 <div class="oc-l"><div class="oc-box"><div class="oc-stage" id="ocs" role="group" aria-label="Canvas"><div class="oc-empty" id="oce"><b>Your canvas is empty</b>Add items from your closet to start.</div><div class="oc-sel" id="ocsel" hidden><i data-h></i><i data-h></i><i data-h></i><i data-h></i></div></div></div>
 <div class="oc-tools" role="toolbar" aria-label="Edit the selected item" id="octools">
@@ -655,7 +659,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="oc-scr" id="ocscr" role="status" hidden><div class="rv-spin"></div><div id="ocscrt">Saving your outfit…</div></div>
 </section>
 <section class="ovl" id="pk" role="dialog" aria-modal="true" aria-labelledby="pkt" hidden>
-<div class="ov-head"><button type="button" class="rv-ib" id="pkx" aria-label="Back to the canvas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="pkt">Select items</h2></div>
+<div class="ov-head"><h2 id="pkt">Select items</h2><button type="button" class="rv-ib" id="pkx" aria-label="Back to the canvas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="pk-body" id="pkbody"><div class="pk-in">
 <div class="cats" id="pkcats" role="group" aria-label="Filter by category"></div>
 <div class="srow"><label class="search" id="pksbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="pkq" type="search" placeholder="Search by type, color or style" autocomplete="off" enterkeyhint="search" aria-label="Search your closet"><button type="button" class="clear" id="pkqx" aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label><button type="button" class="fbtn" id="pkf" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false"></button></div>
@@ -2031,8 +2035,8 @@ function pullOutfits(list, v) {
   if (ODEL.length) pushOutfitDel();
 }
 const piecesOf = o => (o.lay || []).map(p => ITEMS.find(i => i.id === p.i)).filter(Boolean);
-// Colors follow the pieces, so a color corrected on a piece shows up on its outfits too
-function outfitColors(o) { const l = piecesOf(o); return l.length ? [...new Set(l.flatMap(i => i.c))] : o.c || []; }
+// Colors follow the pieces, so a color corrected on a piece shows up on its outfits too, unless they were edited on the outfit itself (cf)
+function outfitColors(o) { if (o.cf) return o.c || []; const l = piecesOf(o); return l.length ? [...new Set(l.flatMap(i => i.c))] : o.c || []; }
 const outfitHay = o => [o.ti, ...(o.o || []), ...(o.m || []), ...(o.sn || []), ...(o.t || []), ...outfitColors(o), ...piecesOf(o).flatMap(i => [titleOf(i), i.b, i.s, LABEL[i.g]])].join(' ').toLowerCase();
 function renderOutfits() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2056,12 +2060,15 @@ $('oedit').addEventListener('click', () => { const o = cur && OUTFITS.find(x => 
 /* canvas. ocd = the outfit being made; P = its pieces, back to front, each with its loaded picture */
 const oc = $('oc'), stage = $('ocs'), pk = $('pk'), DRAFT = 'wd-outfit-draft';
 const OLISTS = [['o', 'Occasion', () => OCCASIONS.filter(x => !SEASONS.includes(x))], ['m', 'Mood', () => MOODS], ['sn', 'Season', () => SEASONS], ['t', 'Tags', () => [...new Set([...STYLE, ...OUTFITS.flatMap(o => o.t || [])])]]];
+const CLIST = ['c', 'Colors', () => PALETTE.map(p => p[0])]; // only in the tags sheet: colors come from the pieces, not from suggestions
 const STYLE = ['Chic', 'Classic', 'Elegant', 'Feminine', 'Minimal', 'Modern urban', 'Street', 'Y2K']; // tags that describe a whole look, not one garment
 let ocd = null, P = [], sel = null, undo = [], ocBase = '', nameAsk = 0;
 const pics = new Map(); // piece id -> { el, r: width / height, a: alpha for taps, aw, ah }
 const layOf = () => P.map(p => ({ i: p.i, x: +p.x.toFixed(4), y: +p.y.toFixed(4), w: +p.w.toFixed(4), ...(p.l ? { l: 1 } : {}) }));
-const ocState = () => JSON.stringify([layOf(), ocd.ti, ocd.o, ocd.m, ocd.sn, ocd.t]);
+const ocState = () => JSON.stringify([layOf(), ocd.ti, ocd.o, ocd.m, ocd.sn, ocd.t, ocd.c]);
 const itemOf = id => ITEMS.find(i => i.id === id);
+// ocd.c is null while the colors follow the pieces, or the list picked by hand
+const pieceColors = () => [...new Set(P.flatMap(p => (itemOf(p.i) || { c: [] }).c))], ocColors = () => ocd.c || pieceColors();
 
 // Most photos are cutouts. A photo on a plain backdrop gets the backdrop cleared here, so it doesn't sit on the canvas as a box.
 function clearBackdrop(im) {
@@ -2237,15 +2244,15 @@ function useIdeas(s) {
 function ocMeta() {
   const n = $('ocn'); n.placeholder = nameAsk ? 'Suggesting a name…' : 'Name this outfit';
   $('ocre').hidden = !(ocd.names && ocd.names.length > 1);
-  const all = ['o', 'm', 'sn', 't'].flatMap(k => ocd[k]);
-  $('octags').innerHTML = `<button type="button" class="oc-tagb" id="octe" aria-haspopup="dialog">${all.length ? rvPen + 'Edit tags' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add tags'}</button>` + all.map(v => `<span class="chip">${esc(v)}</span>`).join('');
+  const all = ['o', 'm', 'sn', 't'].flatMap(k => ocd[k]), cs = ocColors();
+  $('octags').innerHTML = `<button type="button" class="oc-tagb" id="octe" aria-haspopup="dialog">${all.length || cs.length ? rvPen + 'Edit tags' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add tags'}</button>` + chips(cs, true) + all.map(v => `<span class="chip">${esc(v)}</span>`).join('');
   ocRows();
 }
 // Bigger screens: rows like the item page's. The pieces also pick themselves out on the canvas.
 function ocRows() {
-  const l = P.map(p => itemOf(p.i)).filter(Boolean), pickRow = ([k, label]) => `<div class="row pick"><dt id="ocr-${k}l">${label}</dt><dd><button type="button" class="catbtn" id="ocr-${k}" data-og="${k}" aria-haspopup="dialog" aria-labelledby="ocr-${k}l ocr-${k}v"><span class="colv" id="ocr-${k}v">${ocd[k].length ? chips(ocd[k]) : '<span class="add">Not added</span>'}</span>${CHEV}</button></dd></div>`;
+  const l = P.map(p => itemOf(p.i)).filter(Boolean), pickRow = ([k, label], v) => `<div class="row pick"><dt id="ocr-${k}l">${label}</dt><dd><button type="button" class="catbtn" id="ocr-${k}" data-og="${k}" aria-haspopup="dialog" aria-labelledby="ocr-${k}l ocr-${k}v"><span class="colv" id="ocr-${k}v">${v.length ? chips(v, k === 'c') : '<span class="add">Not added</span>'}</span>${CHEV}</button></dd></div>`;
   $('ocrows').innerHTML = `<div class="row"><dt>Pieces</dt><dd class="op-dd${l.length ? '' : ' none'}">${l.length ? `<div class="op-th">${l.map(i => `<button type="button" class="st-t oc-pt" data-i="${i.id}" aria-pressed="${!!sel && sel.i === i.id}" aria-label="Select ${esc(titleOf(i))}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></button>`).join('')}</div>` : 'Not added'}</dd></div>`
-    + row('Colors', chips([...new Set(l.flatMap(i => i.c))], true)) + OLISTS.map(pickRow).join('');
+    + pickRow(CLIST, ocColors()) + OLISTS.map(x => pickRow(x, ocd[x[0]])).join('');
 }
 $('ocrows').addEventListener('click', e => {
   const t = e.target.closest('.oc-pt'), k = e.target.closest('[data-og]');
@@ -2287,9 +2294,10 @@ async function openCanvas(o) {
   if (d && d.id && !OUTFITS.some(x => x.id === d.id)) d = null; // the outfit it was editing is gone
   if (!o && d) o = d;
   const l = o ? (o.lay || []).filter(p => itemOf(p.i)) : [];
-  ocd = { id: '', ti: '', o: [], m: [], sn: [], t: [], names: [], nk: 0, named: !!(o && o !== d), tagged: !!(o && o !== d) };
+  ocd = { id: '', ti: '', c: null, o: [], m: [], sn: [], t: [], names: [], nk: 0, named: !!(o && o !== d), tagged: !!(o && o !== d) };
   if (o) for (const k of ['id', 'a', 'ti', 'named', 'tagged']) if (o[k] !== undefined) ocd[k] = o[k];
   if (o) for (const k of ['o', 'm', 'sn', 't']) ocd[k] = (o[k] || []).slice();
+  if (o && (o === d ? o.c : o.cf)) ocd.c = (o.c || []).slice();
   P = []; sel = null; undo = []; fingers.clear(); g = null; nameAsk = 0;
   $('ocn').value = ocd.ti; $('ocsave').textContent = ocd.id ? 'Save changes' : 'Save';
   oc.hidden = false; ocDraw(); ocMeta(); lockPage(); $('ocx').focus({ preventScroll: true });
@@ -2325,7 +2333,7 @@ function drawOutfit() {
 $('ocsave').addEventListener('click', async () => {
   if (!P.length || !ocd || !$('ocscr').hidden) return;
   const ideas = localIdeas(), d = ocd, isNew = !d.id;
-  const item = { id: d.id || 'o' + Date.now().toString(36), a: d.a || rvNow(), ti: cleanName(d.ti) || d.names[0] || ideas.names[0] || 'New outfit', o: d.o, m: d.m, sn: d.sn, t: d.t, c: [...new Set(P.flatMap(p => itemOf(p.i).c))], lay: layOf() };
+  const item = { id: d.id || 'o' + Date.now().toString(36), a: d.a || rvNow(), ti: cleanName(d.ti) || d.names[0] || ideas.names[0] || 'New outfit', o: d.o, m: d.m, sn: d.sn, t: d.t, c: ocColors(), ...(d.c ? { cf: 1 } : {}), lay: layOf() };
   await ocBusy('Saving your outfit…', async () => {
     try {
       const j = await rvApi('/api/items', { item, image: drawOutfit() });
@@ -2343,30 +2351,31 @@ addEventListener('keydown', e => {
 }, true);
 $('a-outfit').addEventListener('click', () => { closeAdd(false); openCanvas(); });
 
-/* tags sheet: all four lists together from Edit tags, or just one from its row on bigger screens */
+/* tags sheet: colors and all four lists together from Edit tags, or just one from its row on bigger screens */
 const ogs = $('ogs'), ogbg = $('ogbg'); let ogd = null, ogc = 0, ogk = '';
-const ogLists = () => OLISTS.filter(x => !ogk || x[0] === ogk);
+const ogLists = () => [CLIST, ...OLISTS].filter(x => !ogk || x[0] === ogk);
 function ogRender() {
   const raw = $('ogq').value, qq = raw.trim().toLowerCase(); let known = false;
   let html = ogLists().map(([k, l, all]) => {
     const list = [...new Set([...all(), ...ogd[k]])]; if (list.some(v => v.toLowerCase() === qq)) known = true;
-    const show = list.filter(v => !qq || v.toLowerCase().includes(qq));
-    return show.length ? `${ogk ? '<div style="height:12px"></div>' : `<div class="grp">${l}</div>`}<div class="og-chips" role="group" aria-label="${l}">${show.map(v => `<button type="button" class="cp-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ogd[k].includes(v)}">${esc(v)}</button>`).join('')}</div>` : '';
+    const show = list.filter(v => !qq || v.toLowerCase().includes(qq)), line = k === 'c' && !ogk; // with the other lists, colors take one line that scrolls sideways
+    if (line) show.sort((a, b) => ogd.c.includes(b) - ogd.c.includes(a));
+    return show.length ? `${ogk ? '<div style="height:12px"></div>' : `<div class="grp">${l}</div>`}<div class="og-chips${line ? ' og-line' : ''}" role="group" aria-label="${l}">${show.map(v => `<button type="button" class="cp-chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ogd[k].includes(v)}">${k === 'c' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}</button>`).join('')}</div>` : '';
   }).join('');
-  if (qq && !known && ogk !== 'sn') html = `<div class="og-chips" style="padding-top:12px"><button type="button" class="cp-chip add-chip" data-add="1">Add “${esc(cleanTag(raw))}”</button></div>` + html;
-  $('ogb').innerHTML = html; ogCount();
+  if (qq && !known && ogk !== 'sn' && ogk !== 'c') html = `<div class="og-chips" style="padding-top:12px"><button type="button" class="cp-chip add-chip" data-add="1">Add “${esc(cleanTag(raw))}”</button></div>` + html;
+  $('ogb').innerHTML = html || `<p class="cp-empty">Nothing matches “${esc(raw)}”.</p>`; ogCount();
 }
 function ogCount() { const n = ogLists().reduce((s, [k]) => s + ogd[k].length, 0); $('ogapply').textContent = n ? `Apply (${n})` : 'Apply'; }
 function ogAdd() {
-  const v = cleanTag($('ogq').value); if (!v || (ogk === 'sn' && !SEASONS.some(x => x.toLowerCase() === v.toLowerCase()))) return;
+  const v = cleanTag($('ogq').value); const fixed = { c: PALETTE.map(p => p[0]), sn: SEASONS }[ogk]; if (!v || (fixed && !fixed.some(x => x.toLowerCase() === v.toLowerCase()))) return;
   const f = ogLists().map(([k, , all]) => [k, [...all(), ...ogd[k]].find(x => x.toLowerCase() === v.toLowerCase())]).find(x => x[1]) || [ogk || 't', v];
   if (!ogd[f[0]].includes(f[1])) ogd[f[0]].push(f[1]); $('ogq').value = ''; ogRender();
 }
 $('octags').addEventListener('click', e => { if (e.target.closest('#octe')) openOgs(''); });
 function openOgs(k) {
-  ogk = k; $('ogt').textContent = k ? OLISTS.find(x => x[0] === k)[1] : 'Tags';
-  const ph = { o: 'Search or add an occasion', m: 'Search or add a mood', sn: 'Search seasons' }[k] || 'Search or add a tag'; $('ogq').placeholder = ph; $('ogq').setAttribute('aria-label', ph);
-  clearTimeout(ogc); ogd = Object.fromEntries(['o', 'm', 'sn', 't'].map(k => [k, ocd[k].slice()])); $('ogq').value = ''; ogRender();
+  ogk = k; $('ogt').textContent = k ? ogLists()[0][1] : 'Tags';
+  const ph = { c: 'Search colors', o: 'Search or add an occasion', m: 'Search or add a mood', sn: 'Search seasons' }[k] || 'Search or add a tag'; $('ogq').placeholder = ph; $('ogq').setAttribute('aria-label', ph);
+  clearTimeout(ogc); ogd = Object.fromEntries(['o', 'm', 'sn', 't'].map(k => [k, ocd[k].slice()])); ogd.c = ocColors().slice(); $('ogq').value = ''; ogRender();
   ogs.hidden = ogbg.hidden = false; void ogs.offsetHeight; ogs.classList.add('open'); ogbg.classList.add('open'); $('ogx').focus({ preventScroll: true });
 }
 function closeOgs() { if (ogs.hidden) return; ogs.classList.remove('open'); ogbg.classList.remove('open'); ogc = setTimeout(() => { ogs.hidden = ogbg.hidden = true; }, 300); const b = $(ogk ? 'ocr-' + ogk : 'octe'); if (b) b.focus({ preventScroll: true }); }
@@ -2378,7 +2387,7 @@ $('ogb').addEventListener('click', e => {
   const b = e.target.closest('.cp-chip'); if (!b) return; if (b.dataset.add) { ogAdd(); return; }
   const a = ogd[b.dataset.k], n = a.indexOf(b.dataset.v); n < 0 ? a.push(b.dataset.v) : a.splice(n, 1); b.setAttribute('aria-pressed', String(n < 0)); ogCount();
 });
-$('ogapply').addEventListener('click', () => { if ($('ogq').value.trim()) ogAdd(); Object.assign(ocd, ogd); ocd.tagged = true; ocMeta(); keep(); closeOgs(); });
+$('ogapply').addEventListener('click', () => { if ($('ogq').value.trim()) ogAdd(); const auto = pieceColors(); Object.assign(ocd, ogd); if (auto.length === ogd.c.length && auto.every(c => ogd.c.includes(c))) ocd.c = null; if (ogk !== 'c') ocd.tagged = true; ocMeta(); keep(); closeOgs(); });
 
 /* select items: the closet's categories, search and filters, with tap to pick. Pieces already on the canvas start picked. */
 let pkg = 'all', pkq = '', picked = new Set(), pkWas = '';

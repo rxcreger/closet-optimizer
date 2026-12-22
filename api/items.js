@@ -51,6 +51,7 @@ function cleanOutfit(raw, id, photoUrl) {
   for (const k of LOOKS) it[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => str(x, 40)).filter(Boolean).slice(0, 40);
   it.lay = (Array.isArray(raw.lay) ? raw.lay : []).filter(p => p && /^w\d{1,5}$/.test(p.i)).slice(0, 40)
     .map(p => ({ i: p.i, x: num(p.x, 0, 1, .5), y: num(p.y, 0, 1, .5), w: num(p.w, .02, 2, .4), ...(p.l ? { l: 1 } : {}) }));
+  if (raw.cf) it.cf = 1; // the colors were picked by hand, so they no longer follow the pieces
   it.p = 1; it.u = photoUrl;
   return it;
 }
