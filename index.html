@@ -351,7 +351,16 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .opt[hidden]{display:none}
 .wbtn[hidden],.wacts[hidden]{display:none}
 .wacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:sticky;bottom:0;z-index:2;margin:0 -16px -40px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--line)}
-.wgo{grid-column:1/-1}
+.wgo{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;max-width:100%;height:32px;padding:0 10px 0 12px;border:1px solid var(--pri);background:var(--card);color:var(--ink);font:500 14px/20px var(--sans);letter-spacing:.03em;text-decoration:none}
+.wgo::before{content:"";position:absolute;inset:-6px 0}
+.wgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .wgo svg{flex:none;color:inherit}
+@media(hover:hover){.wgo:hover{background:var(--photo)}}
+.wlink{align-items:center}
+.wlink dd{flex-wrap:nowrap;align-items:center;justify-content:space-between;margin:-4px 0}
+.wpen{position:relative;flex:none;display:grid;padding:0;border:0;background:none;cursor:pointer}
+.wpen::before{content:"";position:absolute;inset:-13px}
+.wpen svg{color:var(--muted)}
 .desk .wacts{grid-column:2;grid-row:5;position:static;margin:24px 0 0;padding:0;border:0;align-self:start}
 .desk .detail.wish .dw{grid-template-rows:auto auto auto auto 1fr}
 .desk .detail.wish .hero{grid-row:2/6}
@@ -466,7 +475,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
 <dl class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></dl>
-<div class="wacts" id="wacts" hidden><a class="wbtn wgo" id="wgo" target="_blank" rel="noopener noreferrer">Go to website<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h9v9M18 6 6 18"/></svg></a><button type="button" class="wbtn owner-only" id="wadd">Add to wardrobe</button><button type="button" class="wbtn pri owner-only" id="wsave" disabled>Save changes</button></div>
+<div class="wacts owner-only" id="wacts" hidden><button type="button" class="wbtn owner-only" id="wadd">Add to wardrobe</button><button type="button" class="wbtn pri owner-only" id="wsave" disabled>Save changes</button></div>
 <div class="wacts owner-only" id="oacts" hidden><button type="button" class="wbtn pri" id="oedit">Edit outfit</button></div>
 </div>
 </section>
@@ -642,7 +651,7 @@ if (!document.querySelector(`.cat[data-g="${group}"]`)) group = 'all';
 const ONE = { tops: 'Top', bottoms: 'Bottoms', dresses: 'Dress', jumpsuits: 'Jumpsuit', outerwear: 'Outerwear', shoes: 'Shoes', bags: 'Bag', accessories: 'Accessory', swimwear: 'Swimwear' };
 // Pieces imported without a type are named "Uncategorized"; once moved to a category, show that instead.
 const imgOf = i => i.u || `img/${i.id}.webp?v=${i.v||2}`;
-const nm = i => (i.n === 'Uncategorized' && ONE[i.g]) ? ONE[i.g] : i.n;
+const nm = i => !i.n ? i.ti || '' : (i.n === 'Uncategorized' && ONE[i.g]) ? ONE[i.g] : i.n;
 const hay = i => (nm(i) + ' ' + i.c.join(' ') + ' ' + i.t.join(' ') + ' ' + (i.f || []).join(' ') + ' ' + (i.o || []).join(' ') + ' ' + (i.m || []).join(' ') + ' ' + LABEL[i.g] + ' ' + (i.s || '') + ' ' + (i.b || '')).toLowerCase();
 const PALETTE = [["Red","#C62D2D"],["Bordeaux","#6B1E2E"],["Coral","#F26B5B"],["Neon orange","#FF6A13"],["Orange","#EE8A2A"],["Mustard","#D4A017"],["Yellow","#F4D03F"],["Light yellow","#F8EDB0"],["Neon yellow","#E8FF2E"],["Khaki","#C9B97A"],["Neon green","#5BF03A"],["Light green","#B5E3B0"],["Green","#3E7D3A"],["Emerald green","#1E7A5A"],["Turquoise","#2FB8AC"],["Neon blue","#1FE3FF"],["Baby blue","#A9D3F0"],["Blue","#2F5FD0"],["Denim","repeating-linear-gradient(45deg,#4F6E92 0 2px,#6C8AAE 2px 4px)"],["Navy","#1F2A4D"],["Lavender","#C9C1E6"],["Purple","#7A3FB0"],["Magenta","#C2207F"],["Hot pink","#F0509B"],["Pink","#F0A6B8"],["Light pink","#F7CFD8"],["Nude","#E3B9A0"],["Beige","#D9CBB5"],["Ecru","#F1EBDC"],["Brown","#6E4B33"],["White","#FFFFFF"],["Gray","#8E8B86"],["Black","#1B1816"],["Black denim","repeating-linear-gradient(45deg,#1E1E20 0 2px,#3A3A3E 2px 4px)"],["Multicolor","conic-gradient(#F26B5B,#F4D03F,#5FC98A,#6CA8F0,#C08BE8,#F26B5B)"],["No color","linear-gradient(135deg,#FFFFFF 46%,#8F867C 46% 54%,#FFFFFF 54%)"],["Copper","linear-gradient(135deg,#7A3B1C,#D88A57 45%,#8C4420 70%,#E2A27A)"],["Gold","linear-gradient(135deg,#A8862F,#F2DC8A 45%,#B8923A 70%,#F6E7A8)"],["Silver","linear-gradient(135deg,#8E9296,#F1F2F3 45%,#A3A7AB 70%,#E6E8EA)"],["Iridescent","linear-gradient(135deg,#BFE3F5,#E6C8F2 35%,#F7E3C4 60%,#C9F0DC)"]];
 const PBG = Object.fromEntries(PALETTE.map(p => [p[0].toLowerCase(), p[1]]));
@@ -952,11 +961,14 @@ const LOG_SHOW = 11; // thumbnails shown per entry before "+N"
 const logOpen = new Set();
 function renderStats() {
   const groups = new Map();
-  ITEMS.forEach(i => { const k = i.a || IMPORT_AT; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
-  const rows = [...groups].map(([k, list]) => [new Date(k), k, list.sort((a, b) => addedAt(a) - addedAt(b))]).sort((a, b) => b[0] - a[0]);
+  const add = (k, i) => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); };
+  ITEMS.forEach(i => { add(i.a || IMPORT_AT, i); if (i.wa) add('wish ' + i.wa, i); }); // "wa": it was on the wishlist first
+  WISH.forEach(w => add('wish ' + (w.a || IMPORT_AT), w));
+  const rows = [...groups].map(([k, list]) => [new Date(k.replace('wish ', '')), k, list.sort((a, b) => addedAt(a) - addedAt(b))]).sort((a, b) => b[0] - a[0]);
   $('stlog').innerHTML = rows.length ? rows.map(([d, k, list]) => {
     const all = logOpen.has(k) || list.length <= LOG_SHOW + 1, shown = all ? list : list.slice(0, LOG_SHOW);
-    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(k)}">${fmtDay(d)}</time><span class="st-n">${pieces(list.length)}</span></div><span class="st-when">${k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
+    const wl = k.startsWith('wish ');
+    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(k.replace('wish ', ''))}">${fmtDay(d)}</time><span class="st-n">${wl ? list.length + (list.length === 1 ? ' item' : ' items') : pieces(list.length)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
       + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${i.id}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
       + `${all ? '' : `<button type="button" class="st-more" data-k="${esc(k)}" aria-label="Show ${list.length - shown.length} more">+${list.length - shown.length}</button>`}</div></li>`;
   }).join('') : '<li class="st-empty">No uploads yet.</li>';
@@ -1214,7 +1226,7 @@ async function rvAdd() {
   const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
   rvClosePanel(); rvBusy(true, 'Adding to your closet…');
   const useCut = rvd.bgOn && rvd.cut, ti = rvTitle();
-  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
+  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ...(rvd.wa ? { wa: rvd.wa } : {}), ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
@@ -1715,7 +1727,7 @@ function pullWish(list, v) {
   const next = list.filter(w => w && w.id && w.u && !WDEL.includes(w.id));
   if (JSON.stringify(next) !== JSON.stringify(WISH)) {
     WISH = next; saveWish();
-    if (tab === 'wishlist') render();
+    if (tab !== 'closet') render();
     if ($('detail').hidden && location.hash) route();
     else if (cur && cur.wish && !rvd && (!owner || $('wsave').disabled)) { // refresh the open item, unless it has unsaved edits
       const w = WISH.find(x => x.id === cur.id);
@@ -1732,7 +1744,15 @@ function cleanLink(v) {
   const t = String(v || '').trim(); if (!t) return '';
   try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch (e) { return null; }
 }
-const linkText = v => { try { const u = new URL(v); return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, ''); } catch (e) { return ''; } };
+// "https://www.astrthelabel.com/dress" -> "astrthelabel"
+function storeName(v) {
+  try {
+    const p = new URL(v).hostname.split('.'); if (p.length > 1) p.pop();
+    if (p.length > 1 && /^(co|com|net|org)$/.test(p[p.length - 1])) p.pop();
+    return p.pop();
+  } catch (e) { return ''; }
+}
+const goBtn = v => `<a class="wgo" id="wgo" href="${esc(v)}" target="_blank" rel="noopener noreferrer" aria-label="Go to ${esc(storeName(v))} website"><span>${esc(storeName(v))}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></a>`;
 const EXPAND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function renderWish() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -1746,16 +1766,15 @@ function renderWish() {
 const PH = { ti: 'Add a name', b: 'Add a brand', link: 'Add a link', z: 'Add a size', pr: 'Add a price' };
 function wishRows(i) {
   if (i === rvd) { wishFields(); return; } // picked in the review step
-  const saved = WISH.find(w => w.id === i.id) || {};
+  const go = cleanLink((WISH.find(w => w.id === i.id) || {}).link);
   $('dn').textContent = i.ti || 'Untitled item'; $('dn').className = 'dttl';
   if (!owner) {
-    $('drows').innerHTML = row('Product name', esc(i.ti)) + row('Brand', esc(i.b || '')) + row('URL', esc(linkText(i.link))) + row('Size', esc(i.z || '')) + row('Price', money(i.pr));
+    $('drows').innerHTML = row('Product name', esc(i.ti)) + row('Brand', esc(i.b || '')) + row('URL', go && goBtn(go)) + row('Size', esc(i.z || '')) + row('Price', money(i.pr));
   } else {
     const inp = (k, l, v, x = '') => `<div class="row pick wrow"><dt><label for="wi-${k}">${l}</label></dt><dd><input class="win" id="wi-${k}" data-w="${k}" value="${esc(v || '')}" placeholder="${PH[k]}" autocomplete="off" ${x}>${CHEV}</dd></div>`;
     const btn = (k, id, l) => `<div class="row pick"><dt id="${id}k">${l}</dt><dd><button type="button" class="catbtn" id="${id}btn" aria-haspopup="dialog" aria-labelledby="${id}k ${id}v"><span id="${id}v">${i[k] ? esc(i[k]) : `<span class="add">${PH[k]}</span>`}</span>${CHEV}</button></dd></div>`;
-    $('drows').innerHTML = inp('ti', 'Product name', i.ti, 'maxlength="80"') + btn('b', 'br', 'Brand') + inp('link', 'URL', i.link, 'type="url" inputmode="url" autocapitalize="off" spellcheck="false"') + btn('z', 'sz', 'Size') + inp('pr', 'Price', money(i.pr), 'inputmode="decimal"');
+    $('drows').innerHTML = inp('ti', 'Product name', i.ti, 'maxlength="80"') + btn('b', 'br', 'Brand') + (go && !i.linkEdit ? `<div class="row wlink"><dt>URL</dt><dd>${goBtn(go)}<button type="button" class="wpen" id="wpen" aria-label="Edit URL">${CHEV}</button></dd></div>` : inp('link', 'URL', i.link, 'type="url" inputmode="url" autocapitalize="off" spellcheck="false"')) + btn('z', 'sz', 'Size') + inp('pr', 'Price', money(i.pr), 'inputmode="decimal"');
   }
-  const go = cleanLink(saved.link); $('wgo').hidden = !go; if (go) $('wgo').href = go;
   wishDirty();
 }
 function wishDirty() {
@@ -1765,12 +1784,12 @@ function wishDirty() {
 }
 $('drows').addEventListener('input', e => { const k = e.target.dataset.w; if (k && cur && cur.wish) { cur[k] = e.target.value; wishDirty(); } });
 $('drows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.w) { e.preventDefault(); e.target.blur(); } });
-$('drows').addEventListener('click', e => { const r = e.target.closest('.wrow'); if (r && !e.target.closest('input')) r.querySelector('input').focus(); });
+$('drows').addEventListener('click', e => { if (e.target.closest('#wpen') && cur) { cur.linkEdit = true; fillRows(cur); $('wi-link').focus(); $('wi-link').select(); return; } const r = e.target.closest('.wrow'); if (r && !e.target.closest('input')) r.querySelector('input').focus(); });
 $('wsave').addEventListener('click', async () => {
   const k = WISH.findIndex(w => w.id === (cur && cur.id)); if (!owner || k < 0) return;
   const link = cleanLink(cur.link);
   if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wi-link').focus(); return; }
-  const { wish, ...w } = cur, b = $('wsave'); b.disabled = true; b.textContent = 'Saving…';
+  const { wish, linkEdit, ...w } = cur, b = $('wsave'); b.disabled = true; b.textContent = 'Saving…';
   try {
     const { item } = await rvApi('/api/items', { item: { ...w, ti: cleanName(w.ti), link, pr: money(w.pr).replace(/[$,]/g, '') } });
     WISH = WISH.map(x => x.id === item.id ? item : x); saveWish(); render();
@@ -1784,7 +1803,7 @@ $('wadd').addEventListener('click', async () => {
   const w = cur;
   try {
     const im = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = imgOf(w) + (/^https?:/.test(w.u || '') ? '?copy=1' : ''); }); // a fresh request, so the browser lets us read the photo
-    rvStart(im, { from: w.id, ti: cleanName(w.ti), b: w.b || '', z: w.z || '', cutout: !w.p });
+    rvStart(im, { from: w.id, wa: w.a, ti: cleanName(w.ti), b: w.b || '', z: w.z || '', cutout: !w.p });
   } catch (e) { rvToast('Could not open the item', e.message, true); }
 });
 /* add: pick a photo, then Next opens the review step */
