@@ -29,6 +29,7 @@ function clean(raw, id, photoUrl) {
   const it = { id, a: str(raw.a, 40) || new Date().toISOString(), n: str(raw.n, 60) || 'Uncategorized', g: CATS.includes(raw.g) ? raw.g : 'other', s: str(raw.s, 60) };
   for (const k of LISTS) it[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => str(x, 40)).filter(Boolean).slice(0, 40);
   it.b = str(raw.b, 60); it.z = str(raw.z, 4); it.ti = str(raw.ti, 80);
+  if (raw.wa) it.wa = str(raw.wa, 40); // when it was added to the wishlist, for the activity log
   it.x = 0; it.r = Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)); it.p = raw.p ? 1 : 0; it.v = 1; it.u = photoUrl;
   return it;
 }
