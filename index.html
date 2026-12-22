@@ -413,7 +413,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .ov-foot{flex:none;display:flex;gap:10px;width:100%;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .ov-foot .wbtn{flex:1}
 .oc-col{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto}
-.oc-name{flex:none;display:flex;align-items:center;gap:4px;margin:10px 16px 0;border-bottom:1px solid var(--line)}
+.oc-name{flex:none;display:flex;align-items:center;gap:4px;margin:4px 16px 0;border-bottom:1px solid var(--line)}
 .oc-name:focus-within{border-color:var(--pri)}
 .oc-name input{flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;border-radius:0;background:none;color:var(--ink);font:400 20px/26px var(--serif);text-overflow:ellipsis}
 .oc-name input::placeholder{color:var(--muted)}
@@ -421,7 +421,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .oc-tags::-webkit-scrollbar{display:none}
 .oc-tags .chip{flex:none;white-space:nowrap}
 .oc-tagb{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 8px 0 0;border:0;background:none;color:var(--ink);font:500 14px/20px var(--sans);letter-spacing:.03em;cursor:pointer;white-space:nowrap}
-.oc-box{flex:1;min-height:0;margin:0 16px;container-type:size;display:grid;place-items:center}
+.oc-box{flex:1;min-height:0;margin:16px 16px 0;container-type:size;display:grid;place-items:center}
 .oc-stage{position:relative;width:min(100cqw,75cqh);aspect-ratio:3/4;background:#fff;box-shadow:0 0 0 1px var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
 .oc-p{position:absolute;transform:translate(-50%,-50%);outline:0}
 .oc-p>*{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
@@ -436,7 +436,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .oc-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;text-align:center;font-size:14px;line-height:20px;color:#575757;pointer-events:none}
 .oc-empty[hidden]{display:none}
 .oc-empty b{font:400 20px/26px var(--serif);color:#262626}
-.oc-tools{flex:none;display:flex;justify-content:center;gap:4px;padding:8px 12px 0}
+.oc-tools{flex:none;display:flex;justify-content:center;gap:4px;padding:4px 12px 0}
 .oc-t{flex:0 1 48px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:var(--ink);cursor:pointer}
 .oc-t:active{background:var(--photo)}.oc-t[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
 @media(hover:hover){.oc-t:not(:disabled):not([aria-pressed=true]):hover{background:var(--photo)}}
@@ -458,6 +458,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 @media(min-width:600px){.pk-body{padding-left:24px;padding-right:24px}}
 /* tags sheet and "discard" dialog sit above the canvas; the filters menu sits above the select screen */
 .ocopen #fbg,.ocopen #ogbg{z-index:48}.ocopen .fpanel,.ocopen #ogs{z-index:49}
+.oc-col .ov-foot{padding-top:4px}
 #ocdbg{z-index:50}#ocdlg{z-index:51}#ocdbg[hidden]{display:none}
 .og-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 16px}
 .og-body .grp{position:static;border-top:0;padding:12px 20px 8px}
@@ -597,8 +598,6 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <section class="ovl" id="oc" role="dialog" aria-modal="true" aria-labelledby="oct" hidden>
 <div class="ov-head"><button type="button" class="rv-ib" id="ocx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="oct">Outfit Canvas</h2></div>
 <div class="oc-col">
-<div class="oc-name"><input id="ocn" type="text" maxlength="80" placeholder="Name this outfit" aria-label="Outfit name" autocomplete="off" enterkeyhint="done"><button type="button" class="rv-ib" id="ocre" aria-label="Suggest another name" title="Suggest another name" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></button></div>
-<div class="oc-tags" id="octags"></div>
 <div class="oc-box"><div class="oc-stage" id="ocs" role="group" aria-label="Canvas"><div class="oc-empty" id="oce"><b>Your canvas is empty</b>Add items from your closet to start.</div><div class="oc-sel" id="ocsel" hidden><i data-h></i><i data-h></i><i data-h></i><i data-h></i></div></div></div>
 <div class="oc-tools" role="toolbar" aria-label="Edit the selected item" id="octools">
 <button type="button" class="oc-t" data-t="del" aria-label="Remove item" title="Remove item"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l.8 13h9.4l.8-13M10.2 10v6M13.8 10v6"/></svg></button>
@@ -609,6 +608,8 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <button type="button" class="oc-t" data-t="down" aria-label="Send backward" title="Send backward"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 4.5h11v11h-11z"/><path d="M5.5 8.5h-1v11h11v-1M14 7.5v5M11.8 10.5l2.2 2.2 2.2-2.2"/></svg></button>
 <button type="button" class="oc-t" data-t="undo" aria-label="Undo" title="Undo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4.5 8.5 8 12M4.5 8.5h9.5a5 5 0 0 1 0 10H9"/></svg></button>
 </div>
+<div class="oc-name"><input id="ocn" type="text" maxlength="80" placeholder="Name this outfit" aria-label="Outfit name" autocomplete="off" enterkeyhint="done"><button type="button" class="rv-ib" id="ocre" aria-label="Suggest another name" title="Suggest another name" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg></button></div>
+<div class="oc-tags" id="octags"></div>
 <div class="ov-foot"><button type="button" class="wbtn" id="ocadd">Add items</button><button type="button" class="wbtn pri" id="ocsave" disabled>Save</button></div>
 </div>
 <div class="oc-scr" id="ocscr" role="status" hidden><div class="rv-spin"></div><div id="ocscrt">Saving your outfit…</div></div>
