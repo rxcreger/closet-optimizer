@@ -1,5 +1,7 @@
-// Vercel function: /api/items  (new pieces added through the Review item step)
-// GET  -> { ok, items: [ {...item, u: "<photo url>"} ] }   (public, like the rest of the closet)
+// Vercel function: /api/items  (new pieces added through the Review item step, and the wishlist)
+// GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ] }   (public, like the rest of the closet)
+// Wishlist pieces share the new_items table; their ids start with "x", closet pieces with "w".
+// POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one. Same header as below.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
@@ -27,8 +29,16 @@ function clean(raw, id, photoUrl) {
   const it = { id, a: str(raw.a, 40) || new Date().toISOString(), n: str(raw.n, 60) || 'Uncategorized', g: CATS.includes(raw.g) ? raw.g : 'other', s: str(raw.s, 60) };
   for (const k of LISTS) it[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => str(x, 40)).filter(Boolean).slice(0, 40);
   it.b = str(raw.b, 60); it.z = str(raw.z, 4); it.ti = str(raw.ti, 80);
+  if (raw.wa) it.wa = str(raw.wa, 40); // when it was added to the wishlist, for the activity log
   it.x = 0; it.r = Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)); it.p = raw.p ? 1 : 0; it.v = 1; it.u = photoUrl;
   return it;
+}
+
+const isWish = id => /^x[a-z0-9]{1,12}$/.test(id);
+const webLink = v => { try { const u = new URL(String(v || '')); return /^https?:$/.test(u.protocol) ? u.href.slice(0, 2000) : ''; } catch { return ''; } };
+function cleanWish(raw, id, photoUrl) {
+  const n = parseFloat(raw.pr);
+  return { id, a: str(raw.a, 40) || new Date().toISOString(), ti: str(raw.ti, 80) || 'Untitled item', b: str(raw.b, 60), link: webLink(raw.link), z: str(raw.z, 4), pr: Number.isFinite(n) && n >= 0 ? String(n) : '', r: Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)), p: raw.p ? 1 : 0, u: photoUrl };
 }
 
 module.exports = async (req, res) => {
@@ -42,17 +52,42 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const r = await fetch(`${rest}?select=item_id,data&order=created_at.desc`, { headers });
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
-      const rows = await r.json();
-      return res.status(200).json({ ok: true, items: rows.map(x => x.data).filter(Boolean) });
+      const rows = (await r.json()).filter(x => x.data);
+      const pick = wish => rows.filter(x => isWish(x.item_id) === wish).map(x => x.data);
+      return res.status(200).json({ ok: true, items: pick(false), wishlist: pick(true) });
     }
     if (req.method === 'POST') {
       if (!editKey) return res.status(503).json({ ok: false, error: 'Not set up yet: add CLOSET_EDIT_KEY in Vercel' });
       if (!keyMatches(req.headers.authorization, editKey)) return res.status(401).json({ ok: false, error: 'Wrong edit key' });
       let body;
       try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
+      const photos = `${root}/storage/v1/object/public/${BUCKET}/`;
+      const stored = async wid => {
+        const r = await fetch(`${rest}?select=data&item_id=eq.${wid}`, { headers });
+        if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0, 160)}`);
+        return ((await r.json())[0] || {}).data;
+      };
+      if (body.remove !== undefined) {
+        const gone = String(body.remove);
+        if (!isWish(gone)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+        const old = await stored(gone);
+        const r = await fetch(`${rest}?item_id=eq.${gone}`, { method: 'DELETE', headers });
+        if (!r.ok) throw new Error(`Removing it said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+        if (old && String(old.u).startsWith(photos + gone + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${old.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
+        return res.status(200).json({ ok: true });
+      }
       const raw = body.item || {};
       const id = String(raw.id || '');
-      if (!/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+      const wish = isWish(id);
+      if (wish && !body.image) {
+        const old = await stored(id);
+        if (!old) return res.status(404).json({ ok: false, error: 'That item is no longer on the wishlist' });
+        const item = { ...cleanWish(raw, id, old.u), a: old.a, r: old.r, p: old.p };
+        const r = await fetch(`${rest}?item_id=eq.${id}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ data: item }) });
+        if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+        return res.status(200).json({ ok: true, item });
+      }
+      if (!wish && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
       const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
       if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
       const bytes = Buffer.from(m[2], 'base64');
@@ -61,7 +96,7 @@ module.exports = async (req, res) => {
       const path = `${id}-${Date.now().toString(36)}.${ext}`;
       const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': `image/${m[1]}`, 'x-upsert': 'true' }, body: bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
-      const item = clean(raw, id, `${root}/storage/v1/object/public/${BUCKET}/${path}`);
+      const item = (wish ? cleanWish : clean)(raw, id, photos + path);
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
       if (!r.ok) throw new Error(`Saving the piece said ${r.status}: ${(await r.text()).slice(0, 160)}`);
       return res.status(200).json({ ok: true, item });

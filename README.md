@@ -16,6 +16,9 @@ Open the site in Safari, then tap Share → **Add to Home Screen**. It opens ful
 - `img/`: one photo per piece (`w<n>.webp`, where n is the item's position in whering-closet.json)
 - `manifest.webmanifest`, `icons/`, `sw.js`: what makes it installable
 
+## Wishlist
+The Wishlist tab is public and read-only; adding, editing and removing items needs the edit key. Items are saved by `/api/items` in the same `new_items` table and `closet-photos` bucket as new closet pieces (`supabase/new_items.sql`), with ids that start with `x`.
+
 ## Category, color, fabric, occasion, mood, tag, brand and size changes on every device
 Changing an item's category, colors, fabric, occasions, moods, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/fabrics`, `/api/occasions`, `/api/moods`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.
 
