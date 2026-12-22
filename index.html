@@ -245,10 +245,13 @@ main{padding:4px 16px 40px}
 .pm-again{height:44px;padding:0;border:0;background:none;color:var(--pri);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .pm-again[hidden],.pm-r [hidden]{display:none}
 h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
-.dttl{font:400 24px/29px var(--serif);margin:16px 0 0}
-.desk .dttl{margin:0 0 32px}
+/* item header: title with the More button beside it */
+.dhead{display:flex;align-items:center;gap:10px;margin:16px 0 0}
+.desk .dhead{margin:0 0 32px}
+.dhead .more{flex:none;margin:-8px -10px -8px auto}
+.dttl{flex:1;min-width:0;overflow-wrap:anywhere;font:400 24px/29px var(--serif);margin:0}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.hero + #dn + .rows,.hero + #dn + .ptabs{margin-top:16px}
+.hero + .dhead + .ptabs{margin-top:16px}
 .ptabs ~ .rows{border-top:0;margin-top:0}
 .rows[hidden]{display:none}
 #dstats .row{grid-template-columns:130px minmax(0,1fr)}
@@ -345,8 +348,8 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .desk .bar{grid-column:1/-1}
 .desk .hero{grid-column:1;grid-row:2/5;width:100%;margin:0;position:sticky;top:16px;align-self:start}
 .desk .dtabs{grid-column:2;grid-row:3}
-.desk #dn{grid-column:2;grid-row:2}
-.desk .hero + #dn + .ptabs{margin-top:0}
+.desk .dhead{grid-column:2;grid-row:2}
+.desk .hero + .dhead + .ptabs{margin-top:0}
 .desk .dw > .rows{grid-column:2;grid-row:4}
 .desk .msheet.pop{right:max(32px,calc((100vw - 1120px) / 2 + 32px))}
 .desk .sheet.side{top:0;right:0;bottom:0;left:auto;width:min(400px,100vw);max-width:none;height:auto;max-height:none;margin:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0;border-radius:0;border-left:1px solid var(--line);box-shadow:-8px 0 32px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -386,8 +389,8 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .desk .detail.wish .dw{grid-template-rows:auto auto auto auto 1fr}
 .desk .detail.wish .hero{grid-row:2/6}
 .detail.wish .dtabs{display:none}
-.detail.wish #dn + .dtabs + .rows{border-top:1px solid var(--line);margin-top:16px}
-.desk .detail.wish #dn + .dtabs + .rows{margin-top:0}
+.detail.wish .dhead + .dtabs + .rows{border-top:1px solid var(--line);margin-top:16px}
+.desk .detail.wish .dhead + .dtabs + .rows{margin-top:0}
 .wrow{align-items:center}
 .wrow dd{flex-wrap:nowrap;align-items:center}
 .wrow label{font-weight:500}
@@ -511,11 +514,11 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
 <div class="dw">
-<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backl">Closet</span></button><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
+<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backl">Closet</span></button><button type="button" class="more dx" id="dx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="hero"><img id="dimg" alt="">
 <div class="pe owner-only" id="pe"><div class="addmenu" id="pemenu" role="menu" aria-label="Edit item" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div>
 <button type="button" class="pe-b" id="peb" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu">Edit item</button></div></div>
-<h2 id="dn" class="vh"></h2>
+<div class="dhead"><h2 id="dn" class="vh"></h2><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
 <dl class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></dl>
@@ -1061,6 +1064,8 @@ function setDetailTab(t) {
 }
 tabKeys(document.querySelector('.dtabs'), setDetailTab);
 $('back').addEventListener('click', () => { if (history.length > 1 && location.hash) history.back(); else { location.hash = ''; } setTimeout(route, 50); });
+// Close goes all the way out to the list; Back goes one step (a piece opened from an outfit goes back to it)
+$('dx').addEventListener('click', () => { if (backTo) { location.hash = ''; setTimeout(route, 50); } else $('back').click(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden) $('back').click(); });
 addEventListener('hashchange', () => { closeSheet(); route(); });
 /* ---- category picker (bottom sheet); changes are saved on this device ---- */
