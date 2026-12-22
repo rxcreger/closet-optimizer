@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--page:light-dark(#F7F5F1,#141211);--card:light-dark(#FFFFFF,#1E1B19);--photo:light-dark(#E9E6DC,#1C1917);--surface-page:light-dark(#FFFFFF,#141211);--nav:light-dark(#F7F5F1,#1E1B19);--medium:light-dark(#B5AEA3,#6E665F);--ink:light-dark(#262626,#F3EEE8);--ink2:light-dark(#575757,#B5ADA5);--muted:light-dark(#6E6E6E,#8E867F);--line:light-dark(#DAD7CB,#2E2A27);--strong:light-dark(#8F867C,#6E665F);--pri:light-dark(#000000,#F3EEE8);--onpri:light-dark(#FFFFFF,#141211);--tint:light-dark(#E6E6E6,#2E2A27);--sec:light-dark(#786F45,#B7AE84);--onsec:light-dark(#FFFFFF,#1E1B19);--serif:Lora,Georgia,serif;--sans:Outfit,system-ui,-apple-system,sans-serif}
+:root{color-scheme:light;--page:light-dark(#F7F5F1,#141211);--card:light-dark(#FFFFFF,#1E1B19);--photo:light-dark(#E9E6DC,#1C1917);--surface-page:light-dark(#FFFFFF,#141211);--nav:light-dark(#F7F5F1,#1E1B19);--medium:light-dark(#B5AEA3,#6E665F);--hover-pri:light-dark(#1A1A1A,#D9D4CC);--hover-sub:light-dark(#EFECE5,#2E2A27);--ink:light-dark(#262626,#F3EEE8);--ink2:light-dark(#575757,#B5ADA5);--muted:light-dark(#6E6E6E,#8E867F);--line:light-dark(#DAD7CB,#2E2A27);--strong:light-dark(#8F867C,#6E665F);--pri:light-dark(#000000,#F3EEE8);--onpri:light-dark(#FFFFFF,#141211);--tint:light-dark(#E6E6E6,#2E2A27);--sec:light-dark(#786F45,#B7AE84);--onsec:light-dark(#FFFFFF,#1E1B19);--serif:Lora,Georgia,serif;--sans:Outfit,system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--page)}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -220,6 +220,10 @@ main{padding:4px 16px 40px}
 .dw{max-width:640px;margin:0 auto;padding:0 16px 40px}
 .bar{display:flex;align-items:center;height:52px;margin:0 -8px}
 .back{display:flex;align-items:center;gap:2px;height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+@media(hover:hover){
+.addbtn:hover:not(:disabled),.rv-add:hover:not(:disabled),.cp-apply:hover:not(:disabled),.wbtn.pri:hover:not(:disabled){background:var(--hover-pri)}
+.aout:hover:not(:disabled),.dlg .btns button:hover:not(:disabled),.wbtn:not(.pri):hover:not(:disabled),.back:hover{background:var(--hover-sub)}
+}
 .back:active{background:var(--line)}
 .back:focus-visible{outline:none;background:var(--line)}
 .hero{aspect-ratio:3/4;width:min(100%,calc(72dvh * 3 / 4));margin:0 auto;border-radius:0;background:var(--surface-page);display:grid;place-items:center;overflow:hidden}
