@@ -72,7 +72,7 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 .ptab{position:relative;height:44px;padding:11px 0;border:0;background:none;font:400 16px/22px var(--sans);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .ptab[aria-selected=true]{font-weight:500;color:var(--ink);box-shadow:inset 0 -2px 0 var(--pri)}
 .ptab:focus-visible{border-radius:4px}
-html[data-tab=stats] .cats,html[data-tab=stats] .srow,html[data-tab=stats] main{display:none}
+html[data-tab=wishlist] .cats,html[data-tab=wishlist] .fbtn,html[data-tab=stats] .cats,html[data-tab=stats] .srow,html[data-tab=stats] main{display:none}
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;cursor:pointer}
@@ -102,13 +102,13 @@ html[data-tab=stats] .cats,html[data-tab=stats] .srow,html[data-tab=stats] main{
 .rv-ib:active{background:var(--photo)}
 .rv-body{flex:1;min-height:0;overflow:auto;padding:16px 16px 24px}
 .rv-ph{position:relative;aspect-ratio:3/4;max-height:52vh;width:100%;border-radius:0;overflow:hidden;display:grid;place-items:center;background-color:#f6f6f6;background-image:linear-gradient(45deg,#e4e4e4 25%,transparent 25%),linear-gradient(-45deg,#e4e4e4 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e4e4e4 75%),linear-gradient(-45deg,transparent 75%,#e4e4e4 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
-.rv-ph img{max-width:100%;max-height:100%;object-fit:contain}
+.rv-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .rv-scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.75);color:#262626;font-size:14px;font-weight:500}
 .rv-scr[hidden]{display:none}
 .rv-spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--tint);border-top-color:var(--pri);animation:rvspin 1s linear infinite}
 @keyframes rvspin{to{transform:rotate(360deg)}}
 .rv-bg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0}
-.rv-bg b{display:block;font-size:15px;font-weight:500}.rv-bg small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
+.rv-bg[hidden]{display:none}.rv-bg b{display:block;font-size:15px;font-weight:500}.rv-bg small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
 .rv-tgl{position:relative;flex:none;width:40px;height:24px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
 .rv-tgl::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
 .rv-tgl[aria-checked=true]{background:var(--pri);border-color:var(--pri)}.rv-tgl[aria-checked=true]::after{left:18px}
@@ -166,9 +166,10 @@ button.chip{font-family:var(--sans);cursor:pointer}
 <div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add a piece" hidden>
 <button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload</span></button>
-<button type="button" class="opt" role="menuitem" id="a-url" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>URL</span></button></div></div>
+<button type="button" class="opt" role="menuitem" id="a-url" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>URL</span></button>
+<button type="button" class="opt" role="menuitem" id="a-wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist item</span></button></div></div>
 <input type="file" id="upfile" accept="image/*" hidden></div>
-<div class="ptabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-stats" data-tab="stats" aria-selected="false" aria-controls="stats" tabindex="-1">Stats</button></div>
+<div class="ptabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-wish" data-tab="wishlist" aria-selected="false" aria-controls="grid" tabindex="-1">Wishlist</button><button type="button" class="ptab" role="tab" id="t-stats" data-tab="stats" aria-selected="false" aria-controls="stats" tabindex="-1">Stats</button></div>
 <div class="cats" role="group" aria-label="Filter by category"><button type="button" class="cat" data-g="all" aria-pressed="true"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.125 4.125H10.875V10.875H4.125ZM4.875 4.875V10.125H10.125V4.875ZM13.125 4.125H19.875V10.875H13.125ZM13.875 4.875V10.125H19.125V4.875ZM4.125 13.125H10.875V19.875H4.125ZM4.875 13.875V19.125H10.125V13.875ZM13.125 13.125H19.875V19.875H13.125ZM13.875 13.875V19.125H19.125V13.875Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">All (154)</span></button><button type="button" class="cat" data-g="tops" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23.032 6.068L18.179 3.421h0A0.375 0.375 0 0 0 18 3.375H15a0.375 0.375 0 0 0-0.375 0.375 2.625 2.625 0 0 1-5.25 0 0.375 0.375 0 0 0-0.375-0.375H6a0.375 0.375 0 0 0-0.178 0.047h0L0.968 6.068a1.105 1.105 0 0 0-0.469 1.49l1.807 3.451a1.16 1.16 0 0 0 1.032 0.616H5.625v7.875a1.125 1.125 0 0 0 1.125 1.125H17.25a1.125 1.125 0 0 0 1.125-1.125V11.625h2.281a1.16 1.16 0 0 0 1.031-0.616l1.808-3.451A1.105 1.105 0 0 0 23.032 6.068ZM3.344 10.875a0.418 0.418 0 0 1-0.375-0.214L1.166 7.21a0.355 0.355 0 0 1 0.161-0.483L5.625 4.382V10.875ZM17.625 19.5a0.375 0.375 0 0 1-0.375 0.375H6.75a0.375 0.375 0 0 1-0.375-0.375V4.125H8.646a3.375 3.375 0 0 0 6.708 0H17.625ZM22.834 7.21l-1.807 3.451a0.418 0.418 0 0 1-0.375 0.214H18.375V4.382l4.298 2.344A0.355 0.355 0 0 1 22.834 7.21Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Tops</span></button><button type="button" class="cat" data-g="bottoms" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.617 20.11l-2.063-16.5A1.125 1.125 0 0 0 17.438 2.625H6.563A1.125 1.125 0 0 0 5.446 3.61l-2.063 16.5A1.125 1.125 0 0 0 4.5 21.375H8.315a1.125 1.125 0 0 0 1.091-0.849L12 10.5l2.594 10.026A1.125 1.125 0 0 0 15.685 21.375H19.5a1.125 1.125 0 0 0 1.117-1.265ZM18.518 9.366A3.375 3.375 0 0 1 15.397 6.375h2.746ZM6.563 3.375H17.438a0.375 0.375 0 0 1 0.375 0.328L18.05 5.625H5.95L6.188 3.703A0.375 0.375 0 0 1 6.563 3.375ZM5.857 6.375h2.746A3.375 3.375 0 0 1 5.482 9.366Zm2.821 13.969a0.375 0.375 0 0 1-0.363 0.281H4.5a0.375 0.375 0 0 1-0.375-0.422L5.388 10.125A4.13 4.13 0 0 0 9.357 6.375H11.625V8.952ZM19.781 20.498a0.375 0.375 0 0 1-0.281 0.127H15.685a0.375 0.375 0 0 1-0.364-0.287L12.375 8.952V6.375h2.268a4.13 4.13 0 0 0 3.969 3.75L19.875 20.203A0.375 0.375 0 0 1 19.781 20.498Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Bottoms</span></button><button type="button" class="cat" data-g="dresses" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.781 19.807l-0.005-0.012-4.351-9.268 2.032-3.187 0-0.01a1.119 1.119 0 0 0 0-1.157l-0.014-0.022L15.375 3.188V0.75a0.375 0.375 0 0 0-0.75 0V3.171l-0.575 0.719a2.625 2.625 0 0 1-4.1 0L9.375 3.171V0.75a0.375 0.375 0 0 0-0.75 0V3.188L6.549 6.149l-0.014 0.023a1.119 1.119 0 0 0 0 1.156 0.087 0.087 0 0 1 0.005 0.01l2.032 3.187L4.219 19.795l-0.006 0.012A1.125 1.125 0 0 0 5.25 21.375H18.75a1.125 1.125 0 0 0 1.031-1.568ZM7.176 6.938a0.375 0.375 0 0 1 0-0.375L9.02 3.928l0.345 0.43a3.375 3.375 0 0 0 5.27 0l0.345-0.43L16.827 6.563a0.375 0.375 0 0 1 0 0.375l-2.03 3.187H9.205ZM19.062 20.456A0.369 0.369 0 0 1 18.75 20.625H5.25a0.369 0.369 0 0 1-0.312-0.169 0.365 0.365 0 0 1-0.034-0.349L9.238 10.875h5.524l4.334 9.232A0.365 0.365 0 0 1 19.062 20.456Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Dresses</span></button><button type="button" class="cat" data-g="jumpsuits" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5L12 6L14.5 3.5"/><path d="M9.5 3.5H8L5 5.5L3.9 9.6L6.6 10.4L7.5 8L7.8 12.5L6 21H10.6L12 15.5L13.4 21H18L16.2 12.5L16.5 8L17.4 10.4L20.1 9.6L19 5.5L16 3.5H14.5"/><path d="M12 6V12.5M7.8 12.5H16"/></svg></span><span class="lbl">Jumpsuits</span></button><button type="button" class="cat" data-g="outerwear" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4L9.5 2H14.5L19 4L21 15.5H17V22H7V15.5H3L5 4Z"/><path d="M9.5 2L12 9M12 9L14.5 2M12 9V22"/></svg></span><span class="lbl">Outerwear</span></button><button type="button" class="cat" data-g="shoes" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.317 12.46l-5.693-1.897A2.625 2.625 0 0 1 14.063 9.143L11.877 4.042a1.125 1.125 0 0 0-1.413-0.6L3.366 6.023A1.125 1.125 0 0 0 2.625 7.081V18a1.125 1.125 0 0 0 1.125 1.125H22.5a1.125 1.125 0 0 0 1.125-1.125V15.662A3.375 3.375 0 0 0 21.317 12.46ZM3.622 6.728l7.098-2.58a0.36 0.36 0 0 1 0.129-0.023 0.375 0.375 0 0 1 0.34 0.218L12.016 6.281l-2.394 0.871A0.375 0.375 0 0 0 9.75 7.875a0.386 0.386 0 0 0 0.128-0.022l2.433-0.885 0.74 1.728-1.929 0.702A0.375 0.375 0 0 0 11.25 10.125a0.386 0.386 0 0 0 0.128-0.022l1.969-0.717 0.024 0.056a3.385 3.385 0 0 0 1.267 1.472l-2.015 0.733A0.375 0.375 0 0 0 12.75 12.375a0.386 0.386 0 0 0 0.128-0.022l2.747-1 5.455 1.819a2.625 2.625 0 0 1 1.781 2.203H3.375V7.081A0.375 0.375 0 0 1 3.622 6.728ZM22.5 18.375H3.75a0.375 0.375 0 0 1-0.375-0.375V16.125H22.875v1.875A0.375 0.375 0 0 1 22.5 18.375Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Shoes</span></button><button type="button" class="cat" data-g="bags" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.117 18.618l-1.336-11.25a1.125 1.125 0 0 0-1.125-0.993H16.125V6a4.125 4.125 0 0 0-8.25 0v0.375H4.343a1.125 1.125 0 0 0-1.125 0.993l-1.336 11.25A1.125 1.125 0 0 0 2.156 19.494 1.135 1.135 0 0 0 3.007 19.875H20.992a1.135 1.135 0 0 0 0.85-0.381A1.125 1.125 0 0 0 22.117 18.618ZM8.625 6a3.375 3.375 0 0 1 6.75 0v0.375H8.625ZM21.281 18.997a0.383 0.383 0 0 1-0.288 0.128H3.007A0.383 0.383 0 0 1 2.719 18.997a0.366 0.366 0 0 1-0.094-0.29l1.336-11.25a0.375 0.375 0 0 1 0.375-0.332H19.657a0.375 0.375 0 0 1 0.379 0.332l1.336 11.25A0.366 0.366 0 0 1 21.281 18.997Z" fill="currentColor" stroke="none"/></svg></span><span class="lbl">Bags</span></button><button type="button" class="cat" data-g="accessories" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 1.56c0 7.8 3.6 13.2 8.4 13.8 4.8-0.6 8.4-6 8.4-13.8"/><path d="M12 22.56s-4.08-2.4-4.08-4.8a2.04 2.04 0 0 1 4.08-0.72 2.04 2.04 0 0 1 4.08 0.72c0 2.4-4.08 4.8-4.08 4.8z"/></svg></span><span class="lbl">Accessories</span></button><button type="button" class="cat" data-g="swimwear" aria-pressed="false"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.396 11.002s2.518 1.337 5.422 0c-0.018-3.166-2.659-4.848-2.659-4.848s-2.745 1.681-2.763 4.848z m-8.214 0s2.518 1.337 5.423 0c-0.018-3.166-2.659-4.848-2.659-4.848s-2.745 1.681-2.763 4.848z m6.726 3.587H5.365v0.931s2.715 0.836 4.271 2.618c1.556 1.782 2.271 3.112 2.271 3.112h0.025s0.508-1.261 2.064-3.043 4.641-2.687 4.641-2.687V14.59H11.929m-1.327-3.721l2.797 0.004M7.893 2.75v3.199m8.214-3.107v3.313"/></svg></span><span class="lbl">Swimwear</span></button></div>
 <div class="srow"><label class="search" id="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="q" type="search" placeholder="Search by type, color or style" autocomplete="off" enterkeyhint="search" aria-label="Search your closet"><button type="button" class="clear" id="qx" aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></label><button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fpanel" aria-label="Filters"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="fbadge" id="fbadge" hidden></span></button></div>
 </header>
@@ -189,7 +190,7 @@ main{padding:4px 16px 40px}
 .empty{text-align:center;color:var(--ink2);padding:56px 16px}
 .empty button{margin-top:12px;height:44px;padding:0 18px;border-radius:0;border:1px solid var(--pri);background:var(--card);cursor:pointer;font-weight:500;letter-spacing:.03em}
 </style>
-<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p>No pieces match that.</p><button type="button" id="reset">Show everything</button></div></main>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p id="emptyp">No pieces match that.</p><button type="button" id="reset">Show everything</button></div></main>
 <section class="stpage" id="stats" role="tabpanel" aria-labelledby="t-stats" hidden><h2 class="st-h">Activity</h2><ol class="st-log" id="stlog"></ol></section>
 <style>
 .stpage{padding:20px 16px 40px}
@@ -340,16 +341,65 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .desk .sheet.tall.side #opts{flex:1;min-height:0;max-height:none}
 .desk .bsheet.side .bopts{padding-bottom:16px}
 @media (prefers-reduced-motion:reduce){.desk .sheet.side{transition:none}}
+/* ---- wishlist: product tiles, editable rows on the item page, and the add modal ---- */
+.tile .pr{display:block;font-size:14px;line-height:20px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 16px;border:1px solid var(--pri);border-radius:0;background:var(--card);color:var(--ink);font:500 16px var(--sans);letter-spacing:.03em;text-decoration:none;white-space:nowrap;cursor:pointer}
+.wbtn.pri{background:var(--pri);color:var(--onpri)}
+.wbtn.pri:disabled{background:var(--photo);border-color:var(--photo);color:var(--muted);cursor:default}
+.opt[hidden]{display:none}
+.wbtn[hidden],.wacts[hidden]{display:none}
+.wacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:sticky;bottom:0;z-index:2;margin:0 -16px -40px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--line)}
+.wgo{grid-column:1/-1}
+.desk .wacts{grid-column:2;grid-row:5;position:static;margin:24px 0 0;padding:0;border:0;align-self:start}
+.desk .detail.wish .dw{grid-template-rows:auto auto auto auto 1fr}
+.desk .detail.wish .hero{grid-row:2/6}
+.detail.wish .dtabs{display:none}
+.detail.wish #dn + .dtabs + .rows{border-top:1px solid var(--line);margin-top:16px}
+.wrow{align-items:center}
+.wrow dd{flex-wrap:nowrap;align-items:center}
+.wrow label{font-weight:500}
+.win{flex:1;min-width:0;height:24px;padding:0;border:0;outline:0;background:none;color:var(--ink2);font:16px/24px var(--sans);text-overflow:ellipsis}
+.win::placeholder{color:var(--muted)}
+.row.wrow:focus-within{box-shadow:inset 0 -1px 0 var(--pri);border-color:var(--pri)}
+.wrow .win:focus{color:var(--ink)}
+.wrow svg{flex:none;color:var(--muted)}
+.wf{padding:0 0 18px}
+.wf label,.wf .wfl{display:block;margin-bottom:8px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.wf .rv-ti{width:100%}
+.wfb{display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}
+.wfb .ph0{color:var(--muted)}
+.wf2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rvopen .sbg{z-index:46}.rvopen .sheet{z-index:47}
+#wmbg{z-index:40}
+.wm{position:fixed;z-index:41;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.wm[hidden]{display:none}.wm.open{transform:none}
+.wm-h{display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+.wm-h h3{margin:0;font:400 20px/26px var(--serif)}
+.wm-b{padding:4px 20px 16px}
+.wm-b p{margin:0 0 16px;font-size:14px;line-height:20px;color:var(--ink2)}
+.wdrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:min(300px,40dvh);padding:16px;border:1px dashed var(--strong);border-radius:0;background:var(--page);color:var(--ink);cursor:pointer;overflow:hidden}
+.wdrop b{font-weight:500}.wdrop small{font-size:14px;line-height:20px;color:var(--ink2)}
+.wdrop svg{margin-bottom:4px}
+.wdrop:hover,.wdrop.over{border-color:var(--pri);border-style:solid}
+.wdrop.has{border-style:solid;border-color:var(--line);background:#fff;padding:12px}
+.wdrop img{max-width:100%;max-height:100%;object-fit:contain}
+.wm .aerr{margin:6px 0 0}
+.wm-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 20px}
+.desk .wm{left:50%;right:auto;top:50%;bottom:auto;width:480px;border-radius:0;padding:16px 0 20px;box-shadow:0 12px 40px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,-48%);transition:opacity .18s,transform .18s}
+.desk .wm.open{opacity:1;transform:translate(-50%,-50%)}
+.desk .wm .grab{display:none}
+@media (prefers-reduced-motion:reduce){.wm,.desk .wm{transition:none}}
 
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
 <div class="dw">
-<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
+<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backl">Closet</span></button><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
 <div class="hero"><img id="dimg" alt=""></div>
 <h2 id="dn" class="vh"></h2>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
 <dl class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></dl>
+<div class="wacts" id="wacts" hidden><a class="wbtn wgo" id="wgo" target="_blank" rel="noopener noreferrer">Go to website<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h9v9M18 6 6 18"/></svg></a><button type="button" class="wbtn owner-only" id="wadd">Add to wardrobe</button><button type="button" class="wbtn pri owner-only" id="wsave" disabled>Save changes</button></div>
 </div>
 </section>
 <div class="sbg" id="msbg" hidden></div>
@@ -452,18 +502,28 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="rv" id="rv" role="dialog" aria-modal="true" aria-labelledby="rvt" hidden>
 <div class="rv-head"><button type="button" class="rv-ib" id="rvx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="rvt">Review item</h2></div>
 <div class="rv-body" id="rvbody"><div class="rv-left"><div class="rv-ph"><img id="rvimg" alt="Your photo"><div class="rv-scr" id="rvscr" role="status" hidden><div class="rv-spin"></div><div id="rvscrt">Preparing your piece</div></div></div>
-<div class="rv-bg"><div><b>Remove background</b><small>Cuts the piece out from its photo.</small></div><button type="button" class="rv-tgl" id="rvbg" role="switch" aria-checked="false" aria-label="Remove background"></button></div></div>
+<div class="rv-bg" id="rvbgrow"><div><b>Remove background</b><small>Cuts the piece out from its photo.</small></div><button type="button" class="rv-tgl" id="rvbg" role="switch" aria-checked="false" aria-label="Remove background"></button></div></div>
 <div class="rv-fields" id="rvf"></div></div>
 <div class="rv-foot"><button type="button" class="rv-btn rv-disc" id="rvdisc">Discard</button><button type="button" class="rv-btn rv-add" id="rvadd">Add to closet</button></div>
 <div class="rv-sbg" id="rvsbg" hidden></div>
 <aside class="rv-panel" id="rvp" role="dialog" aria-modal="true" aria-labelledby="rvpt" hidden><div class="rv-ph3"><h3 id="rvpt"></h3><button type="button" class="rv-ib" id="rvpx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rv-pb" id="rvpb"></div><div class="rv-pf" id="rvpf"><button type="button" class="rv-btn rv-add" id="rvpd" style="width:100%">Done</button></div></aside>
 </div>
+<div class="sbg" id="wmbg" hidden></div>
+<div class="wm" id="wm" role="dialog" aria-modal="true" aria-labelledby="wmt" hidden><div class="grab" aria-hidden="true"></div>
+<div class="wm-h"><h3 id="wmt">Add to wishlist</h3><button type="button" class="cp-x" id="wmx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="wm-b"><p>Upload a photo or a screenshot of the item. You can add the store link next.</p><button type="button" class="wdrop" id="wdrop"></button><p class="aerr" id="wmerr" role="alert"></p></div>
+<input type="file" id="wfile" accept="image/*" hidden>
+<div class="wm-f"><button type="button" class="wbtn" id="wmno">Cancel</button><button type="button" class="wbtn pri" id="wmnext" disabled>Next</button></div></div>
 <div class="rv-toast" id="rvtoast" role="status" hidden><span class="rv-tb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b id="rvtt"></b><span id="rvtd"></span></div></div>
 
 <script>
 {
 const ITEMS = [{"id":"w170","a":"2026-12-18T10:58:40-08:00","n":"Mini skirt","g":"bottoms","c":["Black","Silver"],"t":["Leather","Pleated","Street","Sexy","Festival","Edgy","Club"],"x":0,"r":1.0,"p":0,"s":"Skirts","v":3,"ti":"Leather Mini skirt"},{"id":"w171","a":"2026-12-18T10:58:40-08:00","n":"Sheer top","g":"tops","c":["Gold"],"t":["Long sleeve","Sheer","Mock neck","Party","Chic","Festival","Club"],"x":0,"r":1.431,"p":0,"s":"Other tops","v":3,"ti":"Gold Sheer top"},{"id":"w168","a":"2026-12-18T10:28:28-08:00","n":"Mesh top","g":"tops","c":["Brown","Navy","Beige"],"t":["Long sleeve","Mesh","Sheer","Plaid","Mock neck","Fitted","Chic"],"x":0,"r":1.422,"p":0,"b":"Commense","s":"Other tops","v":3,"ti":"Plaid Mesh top"},{"id":"w169","a":"2026-12-18T10:28:28-08:00","n":"T-shirt","g":"tops","c":["Ecru"],"t":["Short sleeve","Lace","Sheer","Scalloped","Round neck","Fitted","Feminine","Chic","Summer"],"x":0,"r":1.164,"p":0,"b":"Mango","s":"T-shirts","v":3,"ti":"White Lace T-shirt"},{"id":"w167","a":"2026-12-17T20:51:06-08:00","n":"Jacket","g":"outerwear","c":["Brown"],"t":["Leather","Street","Bomber","Zip up","Long sleeve","Pockets","Plain","Casual","Edgy"],"x":0,"r":1.219,"p":0,"b":"Reformation","s":"Jackets","v":5,"ti":"Brown Leather Jacket"},{"id":"w0","a":"2026-12-16T15:42:43-08:00","n":"Midi skirt","g":"bottoms","c":["Black"],"t":["Chic","Modern urban","Utility","Edgy"],"x":0,"r":1.371,"p":0,"s":"Skirts","v":3,"ti":"Black Midi skirt"},{"id":"w1","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Navy"],"t":[],"x":0,"r":1.5,"p":0,"v":3,"s":"Shirts & blouses","ti":"Navy Shirt"},{"id":"w2","a":"2026-12-16T15:42:43-08:00","n":"Wide leg trousers","g":"bottoms","c":["Blue","Green","Multicolor","Orange","Pink","Purple","Red","White","Yellow"],"t":["High waisted","Pants","Print","Floral","Casual","Y2K","Summer"],"x":0,"r":1.714,"p":0,"v":4,"s":"Linen pants","ti":"Floral Linen pants"},{"id":"w3","a":"2026-12-16T15:42:43-08:00","n":"Headband","g":"accessories","c":["Ecru","Gold","Gray","Khaki","Multicolor","Silver"],"t":["Sleeveless","Street"],"x":0,"r":0.5,"p":0,"v":4,"s":"Hats","ti":"Cashmere Beret"},{"id":"w4","a":"2026-12-16T15:42:43-08:00","n":"Tank top","g":"tops","c":["White"],"t":["Round neck","Sleeveless","Tops","Plain","Vertical stripes","Casual","Chic","Minimal","Sexy"],"x":0,"r":1.691,"p":0,"v":4,"s":"Tanks & camis","ti":"White Tank top"},{"id":"w5","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Gray"],"t":[],"x":0,"r":1.588,"p":0,"v":5,"s":"Sweaters & cardigans","ti":"Gray Turtleneck Sweater"},{"id":"w6","a":"2026-12-16T15:42:43-08:00","n":"Blazer","g":"outerwear","c":["Beige","Grey","White"],"t":["Long sleeve","Pockets","Plain","Casual","Chic"],"x":0,"r":1.247,"p":0,"v":4,"s":"Coats","ti":"Boucle Coat"},{"id":"w7","a":"2026-12-16T15:42:43-08:00","n":"Turtleneck","g":"tops","c":["Beige","Ecru"],"t":["Knit","Long sleeve","Regular fit","Plain","Casual","Chic","Loungewear","Minimal"],"x":0,"r":1.365,"p":0,"v":4,"s":"Sweaters & cardigans","ti":"Zip Turtleneck"},{"id":"w8","a":"2026-12-16T15:42:43-08:00","n":"Vest","g":"tops","c":["Beige","Ecru","White"],"t":["Knit","Round neck","Sleeveless","Plain","Casual","Chic","Classic","Minimal","Sophisticated"],"x":0,"r":1.979,"p":0,"v":4,"s":"Vests","ti":"Knit Vest"},{"id":"w9","a":"2026-12-16T15:42:43-08:00","n":"Turtleneck","g":"tops","c":["Bordeaux","Red","White"],"t":["Knit","Long sleeve","Regular fit","Horizontal stripes","Casual","Chic","Classic","Minimal"],"x":0,"r":1.399,"p":0,"v":5,"s":"Sweaters & cardigans","ti":"Turtleneck Sweater","b":"Mango"},{"id":"w10","a":"2026-12-16T15:42:43-08:00","n":"Wide leg trousers","g":"bottoms","c":["Beige","Black","White"],"t":["High waisted","Pants","Straight leg","Plain","Casual"],"x":0,"r":2.22,"p":0,"v":4,"s":"Wide-leg pants","ti":"Wide-leg jeans","b":"Wrangler"},{"id":"w11","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Khaki","Beige"],"t":[],"x":0,"r":1.662,"p":0,"v":4,"s":"Cargo pants","ti":"Cargo pants","b":"Mango"},{"id":"w12","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Nude"],"t":[],"x":0,"r":1.797,"p":0,"v":5,"s":"Cargo pants","ti":"Nude Cargo pants"},{"id":"w13","a":"2026-12-16T15:42:43-08:00","n":"Tank top","g":"tops","c":["Black"],"t":["Sleeveless","Tops","Floral","Plain","Casual","Sexy","Y2K"],"x":0,"r":1.333,"p":0,"s":"Tanks & camis","v":3,"ti":"Tank top","b":"Commense"},{"id":"w14","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Black"],"t":["Plain","Casual","Chic","Minimal","Sexy"],"x":0,"r":1.501,"p":0,"s":"Shirts & blouses","v":3,"ti":"Black Shirt","b":"Zara"},{"id":"w15","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Gold"],"t":["Festival","Club"],"x":0,"r":1.031,"p":0,"v":4,"s":"Crop tops","ti":"Gold Crop top","b":"Perigold"},{"id":"w16","a":"2026-12-16T15:42:43-08:00","n":"Shorts","g":"bottoms","c":["Black","Silver"],"t":["Plain","Sexy","Street","Y2K","Festival","Edgy","Club"],"x":0,"r":1.0,"p":0,"s":"Shorts","v":3,"ti":"Shorts","b":"Perigold"},{"id":"w17","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Gold"],"t":["High waisted","Pants","Pockets","Straight leg","Chic","Street","Club"],"x":0,"r":1.333,"p":1,"b":"Banana Republic","s":"Dress pants","ti":"Metallic Wide-Leg Pants"},{"id":"w18","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Brown"],"t":["Summer"],"x":0,"r":1.366,"p":1,"s":"Tanks & camis","b":"Aritzia","ti":"Brown Tank top"},{"id":"w19","a":"2026-12-16T15:42:43-08:00","n":"Coat","g":"outerwear","c":["Beige","Ecru","White"],"t":["Winter","Chic","Elegant","Party","Eveningwear","Festival"],"x":1,"r":1.33,"p":0,"b":"SHEIN","s":"Coats","v":3,"ti":"Coat"},{"id":"w20","a":"2026-12-16T15:42:43-08:00","n":"Jumper","g":"tops","c":["Ecru","White"],"t":["Knit","Long sleeve","Round neck","Plain","Casual","Chic"],"x":0,"r":1.452,"p":0,"v":5,"s":"Sweaters & cardigans","ti":"Knit Sweater","b":"Mango"},{"id":"w21","a":"2026-12-16T15:42:43-08:00","n":"Shorts","g":"bottoms","c":["Black","Brown","Gold"],"t":["Sexy","Festival"],"x":0,"r":1.644,"p":0,"v":5,"s":"Shorts","ti":"Shorts","b":"Perigold"},{"id":"w22","a":"2026-12-16T15:42:43-08:00","n":"Short sleeved shirt","g":"tops","c":["Green"],"t":["Short sleeve","Shorts","Plain","Casual","Chic","Loungewear","Summer"],"x":0,"r":1.293,"p":0,"v":4,"s":"Shirts & blouses","ti":"Green Shirt","b":"Quince"},{"id":"w23","a":"2026-12-16T15:42:43-08:00","n":"Leggings","g":"bottoms","c":["Gold"],"t":["Pants","Shapes","Street","Utilitarian","Festival","Club"],"x":0,"r":1.063,"p":0,"b":"Straight To Hell","s":"Leggings","v":3,"ti":"Gold Leggings"},{"id":"w24","a":"2026-12-16T15:42:43-08:00","n":"Corset top","g":"tops","c":["Black"],"t":["Sleeveless","Tops","Floral","Sexy","Y2K","Edgy","Club"],"x":0,"r":1.432,"p":0,"v":4,"s":"Corset tops","ti":"Floral Corset top","b":"Commense"},{"id":"w25","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"dresses","c":["White"],"t":[],"x":0,"r":1.424,"p":0,"s":"Maxi dresses","v":3,"ti":"White Maxi dress","b":"Dolls Kill"},{"id":"w26","a":"2026-12-16T15:42:43-08:00","n":"Mini dress","g":"dresses","c":["Green"],"t":["Sleeveless","Plain","Chic","Elegant","Sexy","Y2K"],"x":0,"r":2.269,"p":0,"v":4,"s":"Mini dresses","ti":"Green Mini dress","b":"Commense"},{"id":"w27","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Silver"],"t":["Festival","Club"],"x":0,"r":1.0,"p":0,"b":"Straight To Hell","v":3,"s":"Leggings","ti":"Silver Leggings"},{"id":"w29","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Light green","Ecru","Yellow"],"t":["Summer"],"x":0,"r":0.95,"p":0,"v":4,"s":"Shorts","ti":"Printed Shorts","b":"Mango"},{"id":"w30","a":"2026-12-16T15:42:43-08:00","n":"Short sleeved shirt","g":"tops","c":["Green","White","Yellow"],"t":["Print","Short sleeve","Tops","Floral","Casual","Summer"],"x":0,"r":1.533,"p":0,"v":3,"s":"Shirts & blouses","ti":"Printed Shirt","b":"Mango"},{"id":"w31","a":"2026-12-16T15:42:43-08:00","n":"Bomber jacket","g":"outerwear","c":["Gold"],"t":["Plain","Chic","Elegant","Festival","Club"],"x":0,"r":0.97,"p":0,"v":4,"s":"Jackets","ti":"Gold Bomber jacket","b":"Mango"},{"id":"w32","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"shoes","c":["Ecru","White"],"t":[],"x":0,"r":1.499,"p":0,"b":"Fashion Nova","s":"Boots","v":3,"ti":"Snow Boots"},{"id":"w33","a":"2026-12-16T15:42:43-08:00","n":"Fur coat","g":"outerwear","c":["Beige","Ecru","White"],"t":["Zip up","Horizontal stripes","Plain","Casual","Y2K","Festival"],"x":0,"r":1.501,"p":0,"b":"Garage","s":"Coats","v":3,"ti":"Cropped Fur coat"},{"id":"w34","a":"2026-12-16T15:42:43-08:00","n":"Crop top","g":"tops","c":["Green"],"t":["Sleeveless","Tops","Plain","Sexy","Y2K"],"x":0,"r":1.372,"p":0,"v":4,"s":"Crop tops","ti":"Green Velvet Square neck top"},{"id":"w35","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Mustard","Khaki"],"t":[],"x":0,"r":1.333,"p":0,"v":4,"s":"Shirts & blouses","ti":"Gold Velvet Shirt","b":"Free People"},{"id":"w36","a":"2026-12-16T15:42:43-08:00","n":"Wide leg trousers","g":"bottoms","c":["Green"],"t":["High waisted","Pants","Plain","Chic","Classic","Elegant","Modern urban"],"x":0,"r":1.333,"p":1,"s":"Wide-leg pants","ti":"Green Velvet Wide-leg pants"},{"id":"w37","a":"2026-12-16T15:42:43-08:00","n":"Shirt","g":"tops","c":["Gold"],"t":["Long sleeve","Stripes"],"x":0,"r":0.868,"p":0,"v":4,"s":"Shirts & blouses","ti":"Gold Velvet Shirt","b":"Free People"},{"id":"w38","a":"2026-12-16T15:42:43-08:00","n":"Necklace","g":"accessories","c":["Silver","White"],"t":["Shapes","Classic","Elegant","Feminine"],"x":0,"r":1.281,"p":0,"v":4,"s":"Jewelry","ti":"Pearl & Silver Necklace","b":"Kozakh"},{"id":"w39","a":"2026-12-16T15:42:43-08:00","n":"Leather jacket","g":"outerwear","c":["Silver"],"t":["Regular fit","Zip up","Plain","Casual","Chic","Modern urban","Street","Club"],"x":0,"r":1.087,"p":0,"v":4,"s":"Jackets","ti":"Silver Leather jacket","b":"Mango"},{"id":"w40","a":"2026-12-16T15:42:43-08:00","n":"Bikini","g":"tops","c":["Black","Blue","Green","Turquoise"],"t":["Print","Floral","Sexy","Y2K","Festival","Summer","Club"],"x":0,"r":1.52,"p":0,"s":"Crop tops","v":4,"ti":"Sequin halter Top","b":"ONly Hearts"},{"id":"w41","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Green"],"t":["Long sleeve","Tops","Floral","Chic","Feminine","Summer"],"x":0,"r":1.399,"p":0,"b":"Mango","s":"Shirts & blouses","v":3,"ti":"Green Plaid Shirt"},{"id":"w43","a":"2026-12-16T15:42:43-08:00","n":"Mini skirt","g":"bottoms","c":["Green","Yellow","Orange"],"t":["Summer"],"x":0,"r":0.954,"p":0,"v":4,"s":"Skirts","ti":"Green Plaid Mini skirt","b":"Mango"},{"id":"w44","a":"2026-12-16T15:42:43-08:00","n":"Platform sandals","g":"shoes","c":["Beige","Ecru"],"t":["Plain","Casual","Minimal","Modern urban","Sporty","Street","Summer"],"x":0,"r":0.589,"p":0,"v":4,"s":"Sandals","ti":"Platform sandals"},{"id":"w45","a":"2026-12-16T15:42:43-08:00","n":"Kaftan","g":"dresses","c":["Beige","White"],"t":["Floral","Sexy","Y2K","Festival","Summer"],"x":0,"r":1.856,"p":0,"v":5,"s":"Maxi dresses","ti":"Fringed Kaftan"},{"id":"w46","a":"2026-12-16T15:42:43-08:00","n":"Jumper","g":"tops","c":["Beige","Ecru","White"],"t":["Sleeveless","Plain","Casual","Loungewear","Sexy"],"x":0,"r":1.399,"p":0,"s":"Sweaters & cardigans","v":3,"ti":"Sheer Sweater","b":"Mango"},{"id":"w48","a":"2026-12-16T15:42:43-08:00","n":"Mini skirt","g":"tops","c":["Brown","Copper","Gold","Silver"],"t":["Vertical stripes","Sexy","Y2K","Festival","Club"],"x":0,"r":1.52,"p":0,"s":"Crop tops","v":3,"ti":"Sequin halter top","b":"Only Hearts"},{"id":"w49","a":"2026-12-16T15:42:43-08:00","n":"Mini dress","g":"dresses","c":["Black"],"t":["Sleeveless","Plain","Chic","Elegant","Minimal","Sexy","Edgy","Club"],"x":0,"r":1.555,"p":0,"v":5,"s":"Mini dresses","ti":"Black Leather Mini dress","b":"Mango"},{"id":"w50","a":"2026-12-16T15:42:43-08:00","n":"Top","g":"tops","c":["Black","Brown"],"t":["Sleeveless","Plain","Chic","Elegant","Sexy","Summer"],"x":0,"r":1.467,"p":0,"v":4,"s":"Tanks & camis","ti":"Halter top"},{"id":"w51","a":"2026-12-16T15:42:43-08:00","n":"Necklace","g":"accessories","c":["Copper","Gold","Silver","White"],"t":["Shapes","Festival","Club"],"x":0,"r":1.371,"p":0,"v":4,"s":"Jewelry","ti":"Necklace","b":"Zara"},{"id":"w52","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"outerwear","c":["Brown"],"t":[],"x":0,"r":1.5,"p":1,"b":"Zara","s":"Jackets","ti":"Brown Leather Jacket"},{"id":"w53","a":"2026-12-16T15:42:43-08:00","n":"Skirt","g":"bottoms","c":["Black","Copper","Silver"],"t":["Plain","Chic","Elegant","Sexy","Edgy","Club"],"x":0,"r":1.533,"p":0,"b":"Topshop","s":"Skirts","v":3,"ti":"Leather Skirt"},{"id":"w54","a":"2026-12-16T15:42:43-08:00","n":"Tank top","g":"tops","c":["White"],"t":["Tops","Plain","Street","Y2K","Summer"],"x":0,"r":1.411,"p":0,"v":4,"s":"Tanks & camis","ti":"White Tank top","b":"Commense"},{"id":"w56","a":"2026-12-16T15:42:43-08:00","n":"Mini dress","g":"dresses","c":["Gold"],"t":["Plain","Chic","Elegant","Sexy","Club"],"x":0,"r":1.424,"p":0,"s":"Mini dresses","v":3,"ti":"Gold Mini dress","b":"Dolls Kill"},{"id":"w57","a":"2026-12-16T15:42:43-08:00","n":"Leather jacket","g":"outerwear","c":["Brown"],"t":["Plain","Chic","Classic","Elegant","Sophisticated"],"x":0,"r":1.555,"p":0,"v":4,"s":"Jackets","ti":"Brown Leather jacket"},{"id":"w58","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"shoes","c":["Ecru","Beige"],"t":[],"x":0,"r":1.5,"p":0,"b":"Nasty Gal","s":"Boots","v":3,"ti":"Boots"},{"id":"w59","a":"2026-12-16T15:42:43-08:00","n":"Crop top","g":"tops","c":["Black","Pink","Silver","White"],"t":["Plain","Sexy","Y2K","Festival","Edgy","Club"],"x":0,"r":1.333,"p":0,"s":"Crop tops","v":3,"ti":"Satin Bullet Bra"},{"id":"w60","a":"2026-12-16T15:42:43-08:00","n":"Mini dress","g":"dresses","c":["Bordeaux"],"t":["Plain","Chic","Elegant","Sexy","Sophisticated"],"x":0,"r":1.399,"p":0,"s":"Mini dresses","v":3,"ti":"Turtleneck Mini dress","b":"Mango"},{"id":"w61","a":"2026-12-16T15:42:43-08:00","n":"Blazer","g":"outerwear","c":["Black","White"],"t":["Plain","Chic","Elegant","Sophisticated","Club"],"x":0,"r":1.0,"p":0,"s":"Jackets","v":3,"ti":"Velvet Bolero Blazer","b":"Jessica McClintok"},{"id":"w62","a":"2026-12-16T15:42:43-08:00","n":"Turtleneck","g":"tops","c":["Lavender","Purple"],"t":["Knit","Long sleeve","Regular fit","Round neck","Plain","Vertical stripes","Casual","Chic"],"x":0,"r":1.15,"p":0,"v":4,"s":"Sweaters & cardigans","ti":"Knit Turtleneck","b":"& Other Stories"},{"id":"w63","a":"2026-12-16T15:42:43-08:00","n":"Cardigan","g":"tops","c":["Beige","Ecru","White"],"t":["Pants","Straight leg","Plain","Casual","Loungewear"],"x":0,"r":1.398,"p":0,"b":"Mango","s":"Sweaters & cardigans","v":3,"ti":"Cardigan"},{"id":"w64","a":"2026-12-16T15:42:43-08:00","n":"Bodysuit","g":"tops","c":["Black","Bordeaux","Red","White"],"t":["Long sleeve","Plain","Chic","Elegant","Sexy"],"x":0,"r":1.5,"p":0,"s":"Bodysuits","v":3,"ti":"Mesh Cutout Bodysuit","b":"Zara"},{"id":"w65","a":"2026-12-16T15:42:43-08:00","n":"T-shirt","g":"tops","c":["Baby Blue","Blue","Khaki","Turquoise","White"],"t":["Shorts","Plain","Casual","Sporty"],"x":0,"r":1.501,"p":0,"s":"T-shirts","v":3,"ti":"Mesh T-shirt","b":"Los Angeles Apparel"},{"id":"w66","a":"2026-12-16T15:42:43-08:00","n":"Leggings","g":"bottoms","c":["Black"],"t":["Pants","Plain","Sexy","Street","Edgy","Club"],"x":0,"r":1.424,"p":0,"s":"Leggings","v":3,"ti":"Black Vegan Leather Leggings","b":"Dolls Kill"},{"id":"w67","a":"2026-12-16T15:42:43-08:00","n":"Cape","g":"outerwear","c":["Beige","Black","Brown","Green","Pink","Red","White"],"t":["Print","Tops","Stripes","Vertical stripes","Casual","Club"],"x":0,"r":1.5,"p":0,"s":"Capes & ponchos","v":3,"ti":"Beaded Cape"},{"id":"w68","a":"2026-12-16T15:42:43-08:00","n":"Poncho","g":"outerwear","c":["Beige","Brown"],"t":["Long sleeve","Vertical stripes","Casual","Chic","Classic"],"x":0,"r":1.5,"p":0,"b":"Anthropologie","s":"Capes & ponchos","v":3,"ti":"Quilted Poncho"},{"id":"w69","a":"2026-12-16T15:42:43-08:00","n":"Heeled mules","g":"shoes","c":["Beige","White","Silver"],"t":["Slip on","Plain","Sexy","Y2K"],"x":0,"r":1.398,"p":0,"b":"Mango","s":"Heels","v":3,"ti":"Heeled mules"},{"id":"w70","a":"2026-12-16T15:42:43-08:00","n":"Maxi dress","g":"dresses","c":["Black"],"t":["Sleeveless","Plain","Chic","Elegant","Minimal","Sexy"],"x":0,"r":1.25,"p":0,"b":"Nookie","s":"Maxi dresses","v":3,"ti":"Black Maxi dress"},{"id":"w71","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"outerwear","c":["White"],"t":["Festival"],"x":0,"r":1.251,"p":0,"v":4,"s":"Jackets","ti":"Cropped Puffer jacket","b":"Amazon"},{"id":"w72","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Lavender","Purple"],"t":["High waisted","Pants","Straight leg","Plain","Casual","Y2K","Festival"],"x":0,"r":2.179,"p":0,"v":4,"s":"Pants","ti":"Lavender Mesh High-waisted pants","b":"JLUXX Label"},{"id":"w73","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Bordeaux","Red"],"t":["Pants","Straight leg","Plain","Casual","Sexy","Club"],"x":0,"r":1.501,"p":0,"b":"Nasty Gal","s":"Pants","v":3,"ti":"Pants"},{"id":"w74","a":"2026-12-16T15:42:43-08:00","n":"Tailored shorts","g":"bottoms","c":["Black"],"t":["High waisted","Shorts","Plain","Chic","Sexy","Street","Edgy","Club"],"x":0,"r":1.333,"p":0,"v":5,"s":"Shorts","ti":"Black Tailored shorts","b":"Nasty Gal"},{"id":"w75","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"dresses","c":["Orange"],"t":["Club"],"x":0,"r":1.506,"p":0,"s":"Mini dresses","v":3,"ti":"Orange Mini dress","b":"Miaou"},{"id":"w77","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["White"],"t":["Tops","Plain","Casual","Chic","Feminine","Summer"],"x":0,"r":1.333,"p":0,"s":"Shirts & blouses","v":3},{"id":"w78","a":"2026-12-16T15:42:43-08:00","n":"Trench coat","g":"outerwear","c":["Beige","Khaki"],"t":["Plain","Chic","Classic","Elegant","Sophisticated"],"x":0,"r":2.143,"p":0,"v":4,"s":"Coats","ti":"Trench coat","b":"Oak & Fort"},{"id":"w79","a":"2026-12-16T15:42:43-08:00","n":"Corset top","g":"tops","c":["Beige","Black","Brown"],"t":["Plain","Sexy","Y2K","Club"],"x":0,"r":1.5,"p":0,"s":"Corset tops","v":4,"ti":"Corset top","b":"Anthropologie"},{"id":"w80","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Black","Green","Multicolor","Orange","Pink","Red","Yellow"],"t":["Long sleeve","Print","Tops","Floral","Sexy"],"x":0,"r":1.343,"p":0,"v":4,"s":"Shirts & blouses","ti":"Multicolored Chiffon Wrap Blouse","b":"Rat & Boa"},{"id":"w81","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Black","Bordeaux","Red","White"],"t":["Sleeveless","Plain","Elegant","Sexy","Y2K"],"x":0,"r":1.274,"p":0,"b":"Amy Lynn","s":"Pants","v":3,"ti":"Pants"},{"id":"w82","a":"2026-12-16T15:42:43-08:00","n":"Coat","g":"outerwear","c":["White"],"t":["Plain","Casual","Chic","Classic","Elegant","Sophisticated"],"x":0,"r":1.567,"p":0,"s":"Coats","v":3,"ti":"White Fleece Coat"},{"id":"w84","a":"2026-12-16T15:42:43-08:00","n":"Kimono","g":"tops","c":["Black","Brown","Yellow"],"t":["Pants","Straight leg","Plain","Sexy","Street"],"x":0,"r":1.51,"p":0,"b":"Revolve","s":"Kimonos","v":3,"ti":"Printed Silk Kimono"},{"id":"w85","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Ecru","White"],"t":[],"x":0,"r":1.399,"p":0,"b":"Mango","s":"Shirts & blouses","v":3,"ti":"Western Shoulder Pad Shirt"},{"id":"w86","a":"2026-12-16T15:42:43-08:00","n":"Bag","g":"bags","c":["Beige","Brown","Khaki"],"t":["Plain","Casual"],"x":0,"r":2.069,"p":0,"b":"Aimee Kestenberg","v":5,"s":"Purses","ti":"Leather Purse"},{"id":"w87","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Orange","Ecru"],"t":["Short sleeve","Tops","Stripes","Vertical stripes","Casual"],"x":0,"r":1.399,"p":0,"b":"Mango","s":"Shirts & blouses","v":3,"ti":"Striped Shirt"},{"id":"w88","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["White"],"t":["Club"],"x":0,"r":1.365,"p":0,"s":"Corset tops","v":3,"ti":"White Satin Corset top","b":"Aritzia"},{"id":"w89","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Blue","Denim"],"t":["Plain","Casual","Street","Y2K","Summer"],"x":0,"r":1.333,"p":0,"s":"Shirts & blouses","v":3,"ti":"Linen Puff Sleeve Blouse","b":"Reformation"},{"id":"w90","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"swimwear","c":["Orange","Red","Yellow"],"t":["Summer","Club"],"x":0,"r":1.51,"p":0,"b":"WeWoreWhat","s":"Cover-ups","v":3,"ti":"Cover-up"},{"id":"w91","a":"2026-12-16T15:42:43-08:00","n":"Corset top","g":"tops","c":["Blue","Green","Multicolor","Orange","Pink","Purple","Red","White","Yellow"],"t":["Plain","Casual","Sexy","Y2K","Summer","Club"],"x":0,"r":1.378,"p":0,"s":"Corset tops","v":3,"ti":"Printed Corset top","b":"Peppermayo"},{"id":"w92","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bags","c":["Black"],"t":[],"x":0,"r":1.333,"p":0,"s":"Fanny packs","v":3,"ti":"Black Leather Fanny pack"},{"id":"w93","a":"2026-12-16T15:42:43-08:00","n":"Camisole","g":"tops","c":["Beige","Khaki"],"t":["Plain","Sexy","Y2K","Summer"],"x":0,"r":1.365,"p":0,"s":"Tanks & camis","v":3,"ti":"Blue Camisole","b":"Aritzia"},{"id":"w94","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Beige"],"t":["Pants","Straight leg","Plain","Casual","Loungewear","Summer"],"x":0,"r":1.333,"p":0,"s":"Linen pants","v":3,"ti":"White Linen pants","b":"Gap"},{"id":"w95","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Beige","White"],"t":["Pants","Plain","Casual","Chic","Elegant","Minimal"],"x":0,"r":1.501,"p":0,"s":"Shirts & blouses","v":3,"ti":"Cowl Neck Blouse","b":"Zara"},{"id":"w97","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Ecru","Brown","White"],"t":[],"x":0,"r":1.511,"p":0,"s":"Corset tops","v":3,"ti":"Toile Print Corset top","b":"Miaou"},{"id":"w98","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Ecru","Beige"],"t":["Club"],"x":0,"r":1.5,"p":0,"s":"Shirts & blouses","v":3,"ti":"Sequin Shrug","b":"Zara"},{"id":"w99","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Navy"],"t":[],"x":0,"r":1.533,"p":0,"b":"4th & Reckless","s":"Dress pants","v":3,"ti":"Satin joggers"},{"id":"w100","a":"2026-12-16T15:42:43-08:00","n":"Cargo pants","g":"bottoms","c":["Beige","Ecru"],"t":["High waisted","Pants","Straight leg","Plain","Casual","Chic","Classic","Minimal","Modern urban"],"x":0,"r":1.5,"p":0,"b":"Thrills","s":"Cargo pants","v":3,"ti":"Denim Cargo pants"},{"id":"w101","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Red","Pink","Orange"],"t":["Summer"],"x":0,"r":1.5,"p":0,"s":"Crop tops","v":3,"ti":"Crop top","b":"Zara"},{"id":"w102","a":"2026-12-16T15:42:43-08:00","n":"Skirt","g":"bottoms","c":["Black","Bordeaux","Red"],"t":["Long sleeve","Chic","Elegant","Sexy","Club"],"x":0,"r":1.5,"p":0,"s":"Skirts","v":3,"ti":"Black Long sleeve skirt","b":"Zara"},{"id":"w104","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"jumpsuits","c":["Pink","Orange","Red"],"t":["Summer"],"x":0,"r":1.5,"p":0,"s":"Matching sets","v":3,"ti":"Floral Matching set","b":"Zara"},{"id":"w106","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Navy"],"t":["Pants","Pockets","Straight leg","Plain","Casual","Loungewear","Sporty"],"x":0,"r":1.533,"p":0,"b":"4th & Reckless","s":"Dress pants","v":3,"ti":"Navy dress pants"},{"id":"w107","a":"2026-12-16T15:42:43-08:00","n":"Cargo pants","g":"bottoms","c":["Beige","Ecru"],"t":["High waisted","Pants","Straight leg","Plain","Casual","Chic","Classic","Minimal","Modern urban"],"x":0,"r":1.5,"p":0,"b":"Thrills","s":"Cargo pants","v":3,"ti":"Beige High-waisted cargo pants"},{"id":"w110","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Beige","Brown","White"],"t":["Plain","Chic","Elegant","Sexy"],"x":0,"r":1.333,"p":0,"s":"Wide-leg pants","v":3,"ti":"Wide-leg high waisted pants","b":"Reformation"},{"id":"w111","a":"2026-12-16T15:42:43-08:00","n":"Vest","g":"tops","c":["Beige"],"t":["Plain","Chic","Elegant","Sexy","Sophisticated","Summer"],"x":0,"r":1.366,"p":0,"s":"Vests","v":3,"ti":"Beige Vest","b":"Aritzia"},{"id":"w112","a":"2026-12-16T15:42:43-08:00","n":"Halter neck","g":"tops","c":["Gold"],"t":["Plain","Casual","Street","Y2K","Club"],"x":0,"r":1.51,"p":0,"b":"superdown","s":"Tanks & camis","v":4,"ti":"Gold Halter neck"},{"id":"w114","a":"2026-12-16T15:42:43-08:00","n":"Jacket","g":"outerwear","c":["Beige","Ecru","White"],"t":["Long sleeve","Zip up","Plain","Casual","Y2K"],"x":0,"r":1.399,"p":0,"s":"Coats","v":3,"ti":"Shearling Coat","b":"Mango"},{"id":"w115","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"outerwear","c":["Beige","Brown"],"t":[],"x":0,"r":1.399,"p":0,"b":"Mango","s":"Coats","v":3,"ti":"Camel Wrap Coat"},{"id":"w116","a":"2026-12-16T15:42:43-08:00","n":"Top","g":"tops","c":["Black"],"t":["Plain","Casual","Chic","Elegant","Sexy","Y2K"],"x":0,"r":1.398,"p":0,"b":"Mango","s":"Tanks & camis","v":3,"ti":"Black One-Shoulder Tank top"},{"id":"w117","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Khaki","Brown","Green"],"t":[],"x":0,"r":1.5,"p":0,"s":"T-shirts","v":3,"ti":"T-shirt","b":"Oak & Fort"},{"id":"w118","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Ecru","Beige"],"t":[],"x":0,"r":1.333,"p":0,"s":"Tanks & camis","v":3,"ti":"Tank top & Shrug set"},{"id":"w119","a":"2026-12-16T15:42:43-08:00","n":"Earrings","g":"accessories","c":["Gold","White"],"t":["Shapes","Chic","Elegant","Feminine","Sophisticated"],"x":0,"r":1.013,"p":0,"v":4,"s":"Jewelry","ti":"Pearl Hoop Earrings","b":"Kozakh"},{"id":"w120","a":"2026-12-16T15:42:43-08:00","n":"3/4-sleeve shirt","g":"tops","c":["Blue","Green","Multicolor","Orange","Pink","Red","Turquoise","White","Yellow"],"t":["Long sleeve","Print","Floral","Shapes","Sexy","Y2K","Festival","Summer","Club"],"x":0,"r":1.5,"p":0,"b":"Zara","s":"Shirts & blouses","v":4,"ti":"Printed Crop Top"},{"id":"w121","a":"2026-12-16T15:42:43-08:00","n":"Bralette","g":"tops","c":["Black"],"t":["Plain","Sexy","Street","Y2K","Festival","Edgy","Club"],"x":0,"r":1.51,"p":0,"b":"LaMarque","s":"Crop tops","v":3,"ti":"Black Leather Bralette"},{"id":"w122","a":"2026-12-16T15:42:43-08:00","n":"Straight leg jeans","g":"bottoms","c":["Blue","Denim"],"t":["High waisted","Pants","Straight leg","Plain","Casual","Street"],"x":0,"r":1.333,"p":0,"s":"Jeans","v":3,"ti":"Straight leg jeans","b":"Levi's"},{"id":"w123","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Nude"],"t":["Festival"],"x":0,"r":1.264,"p":0,"s":"Shirts & blouses","v":3,"ti":"Nude Mesh Shirt","b":"Motel"},{"id":"w124","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Beige","Black","Brown","Gold","White"],"t":["Print","Floral","Shapes","Sexy"],"x":0,"r":1.333,"p":0,"s":"Pants","v":3,"ti":"Floral Pants"},{"id":"w125","a":"2026-12-16T15:42:43-08:00","n":"Wide leg trousers","g":"bottoms","c":["Ecru","White"],"t":["Pants","Straight leg","Floral","Casual","Loungewear","Club"],"x":0,"r":1.333,"p":1,"s":"Wide-leg pants","ti":"Floral Wide-leg pants"},{"id":"w126","a":"2026-12-16T15:42:43-08:00","n":"Ankle boots","g":"shoes","c":["Black"],"t":["Leather","Plain","Chic","Modern urban","Street"],"x":0,"r":1.074,"p":0,"b":"Vagabond","v":4,"s":"Boots","ti":"Black Leather Ankle boots"},{"id":"w127","a":"2026-12-16T15:42:43-08:00","n":"Shorts","g":"bottoms","c":["Light Pink","Pink"],"t":["Shorts","Plain","Feminine","Sexy","Y2K","Summer"],"x":0,"r":1.5,"p":0,"s":"Shorts","v":3,"ti":"Shorts","b":"Zara"},{"id":"w128","a":"2026-12-16T15:42:43-08:00","n":"Skirt","g":"bottoms","c":["Beige","Black"],"t":["Plain","Casual","Chic","Modern urban","Sexy","Y2K","Edgy","Club"],"x":0,"r":1.501,"p":0,"s":"Skirts","v":3,"ti":"Satin Wrap Skirt","b":"Nasty Gal"},{"id":"w129","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["Lavender"],"t":["Tops","Plain","Feminine","Sexy","Y2K"],"x":0,"r":1.6,"p":0,"s":"Shirts & blouses","v":3,"ti":"Lavender Shirt"},{"id":"w131","a":"2026-12-16T15:42:43-08:00","n":"Wide leg trousers","g":"bottoms","c":["Brown","Orange","Pink","Red","White","Yellow"],"t":["Pants","Print","Floral","Shapes","Casual","Summer"],"x":0,"r":1.399,"p":0,"s":"Wide-leg pants","v":3,"ti":"Floral Wide-leg pants","b":"Mango"},{"id":"w132","a":"2026-12-16T15:42:43-08:00","n":"Blouse","g":"tops","c":["White"],"t":["Tops","Plain","Casual","Chic","Feminine"],"x":0,"r":1.6,"p":0,"s":"Shirts & blouses","v":3,"ti":"White shirt"},{"id":"w133","a":"2026-12-16T15:42:43-08:00","n":"Purse","g":"bags","c":["Brown"],"t":["Shoulder bags","Chic","Classic","Elegant","Sophisticated","Summer"],"x":0,"r":1.294,"p":0,"b":"Boden","s":"Purses","v":4,"ti":"Brown Woven Purse"},{"id":"w135","a":"2026-12-16T15:42:43-08:00","n":"Mini skirt","g":"bottoms","c":["Beige","Ecru"],"t":["Plain","Chic","Classic","Minimal","Sophisticated","Summer"],"x":0,"r":1.5,"p":0,"s":"Skirts","v":3,"ti":"Mini skirt","b":"Zara"},{"id":"w136","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Black","Grey","Red","White"],"t":["Plain","Chic","Elegant","Modern urban","Sexy","Edgy","Club"],"x":0,"r":1.366,"p":0,"s":"Pants","v":3,"ti":"Vegan Leather Pants","b":"Aritzia"},{"id":"w137","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["White","Ecru"],"t":[],"x":0,"r":1.399,"p":0,"b":"Mango","s":"T-shirts","v":3,"ti":"Turtleneck T-shirt"},{"id":"w138","a":"2026-12-16T15:42:43-08:00","n":"Halter neck","g":"tops","c":["Gold"],"t":["Plain","Chic","Elegant","Sexy","Club"],"x":0,"r":1.51,"p":0,"b":"Natalie Rolt","s":"Shirts & blouses","v":4,"ti":"Satin Halter Top"},{"id":"w139","a":"2026-12-16T15:42:43-08:00","n":"V-neck T-shirt","g":"tops","c":["White"],"t":["Short sleeve","Tops","Plain","Casual","Chic"],"x":0,"r":1.366,"p":0,"s":"Shirts & blouses","v":3,"ti":"White V-neck T-shirt","b":"Aritzia"},{"id":"w141","a":"2026-12-16T15:42:43-08:00","n":"Flared trousers","g":"bottoms","c":["Navy","White"],"t":["Pants","Straight leg","Vertical stripes","Casual"],"x":0,"r":1.333,"p":0,"s":"Wide-leg pants","v":3,"ti":"Pinstriped Wide-leg pants"},{"id":"w142","a":"2026-12-16T15:42:43-08:00","n":"Trousers","g":"bottoms","c":["Black","Grey","White"],"t":["Plain","Casual","Chic"],"x":0,"r":1.366,"p":0,"s":"Wide-leg pants","v":3,"ti":"Wide-leg pants","b":"Aritzia"},{"id":"w143","a":"2026-12-16T15:42:43-08:00","n":"Short-sleeved T-shirt","g":"tops","c":["White"],"t":["Short sleeve","T-shirt","Tops","Plain","Vertical stripes","Casual","Y2K"],"x":0,"r":1.366,"p":0,"s":"T-shirts","v":4,"ti":"Striped T-shirt","b":"Aritzia"},{"id":"w144","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"dresses","c":["White"],"t":["Summer"],"x":0,"r":1.501,"p":0,"s":"Midi dresses","v":3,"ti":"White Midi dress","b":"ASTR The Label"},{"id":"w145","a":"2026-12-16T15:42:43-08:00","n":"Short-sleeved T-shirt","g":"tops","c":["Blue","Denim","White"],"t":["Short sleeve","T-shirt","Plain","Casual","Street","Y2K"],"x":0,"r":1.365,"p":0,"s":"T-shirts","v":3,"ti":"T-shirt","b":"Aritzia"},{"id":"w146","a":"2026-12-16T15:42:43-08:00","n":"3/4-sleeve shirt","g":"tops","c":["Black","Bordeaux","Red"],"t":["Short sleeve","Tops","Plain","Casual"],"x":0,"r":1.399,"p":0,"s":"Shirts & blouses","v":3,"ti":"Printed Long Sleeve Blouse","b":"Mango"},{"id":"w147","a":"2026-12-16T15:42:43-08:00","n":"Tank top","g":"tops","c":["Black","Brown","Khaki","Orange","White","Yellow"],"t":["Round neck","T-shirt","Plain","Casual","Sporty"],"x":0,"r":1.0,"p":0,"b":"Target","s":"Tanks & camis","v":3,"ti":"Tank top"},{"id":"w148","a":"2026-12-16T15:42:43-08:00","n":"Tank top","g":"tops","c":["Emerald Green"],"t":["Plain","Casual","Summer"],"x":0,"r":1.0,"p":0,"b":"Target","s":"Tanks & camis","v":3,"ti":"Khaki Green Tank top"},{"id":"w149","a":"2026-12-16T15:42:43-08:00","n":"Bootcut jeans","g":"bottoms","c":["Beige","Ecru","White"],"t":["High waisted","Pants","Straight leg","Plain","Vertical stripes","Casual","Chic","Modern urban"],"x":0,"r":1.399,"p":0,"b":"& Other Stories","s":"Jeans","v":3,"ti":"Ecru Bootcut jeans"},{"id":"w150","a":"2026-12-16T15:42:43-08:00","n":"Camisole","g":"tops","c":["Baby Blue","Blue"],"t":["Sleeveless","Plain","Casual","Sexy","Y2K"],"x":0,"r":1.366,"p":0,"s":"Tanks & camis","v":3,"ti":"Camisole","b":"Aritzia"},{"id":"w152","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"dresses","c":["Light green","Light yellow"],"t":["Club"],"x":0,"r":1.366,"p":0,"s":"Mini dresses","v":3,"ti":"Printed Mini dress","b":"Aritzia"},{"id":"w153","a":"2026-12-16T15:42:43-08:00","n":"Short-sleeved T-shirt","g":"tops","c":["Bordeaux"],"t":["Regular fit","Round neck","Short sleeve","T-shirt","Tops","Plain","Casual","Minimal"],"x":0,"r":1.365,"p":0,"s":"T-shirts","v":3,"ti":"Mock Neck T-shirt","b":"Aritzia"},{"id":"w154","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"shoes","c":["Bordeaux"],"t":[],"x":0,"r":0.494,"p":0,"v":4,"s":"Flats","ti":"Leather Loafers"},{"id":"w155","a":"2026-12-16T15:42:43-08:00","n":"Corset top","g":"tops","c":["Black","Blue","Grey","Green","Multicolor","Pink","Turquoise","White","Yellow"],"t":["Floral","Plain","Casual","Club"],"x":0,"r":1.149,"p":0,"v":4,"s":"Corset tops","ti":"Brocade Corset top"},{"id":"w156","a":"2026-12-16T15:42:43-08:00","n":"Short-sleeved T-shirt","g":"tops","c":["Black","Grey","Orange","Red","White","Yellow"],"t":["Print","Short sleeve","T-shirt","Logo print","Plain","Shapes","Casual","Sporty"],"x":0,"r":1.333,"p":0,"s":"T-shirts","v":3,"ti":"Printed T-shirt","b":"Carbon38"},{"id":"w157","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Black"],"t":["Festival","Edgy","Club"],"x":0,"r":1.5,"p":0,"s":"Crop tops","v":4,"ti":"Black Crop top bra","b":"Alo"},{"id":"w158","a":"2026-12-16T15:42:43-08:00","n":"Jumper","g":"tops","c":["Beige","Black","White"],"t":["Plain","Stripes","Casual"],"x":0,"r":1.533,"p":0,"b":"Topshop","s":"Sweaters & cardigans","v":3,"ti":"Knit Sweater"},{"id":"w159","a":"2026-12-16T15:42:43-08:00","n":"Wide leg jeans","g":"bottoms","c":["Blue","Denim"],"t":["High waisted","Straight leg","Plain","Casual","Street"],"x":0,"r":1.596,"p":0,"v":4,"s":"Jeans","ti":"Wide leg jeans","b":"Topshop"},{"id":"w160","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"bottoms","c":["Green","Light green"],"t":["Summer"],"x":0,"r":1.445,"p":0,"v":4,"s":"Skirts","ti":"Satin Midi Skirt","b":"Mango"},{"id":"w161","a":"2026-12-16T15:42:43-08:00","n":"Maxi dress","g":"dresses","c":["Brown","Orange","White","Black"],"t":["Print","Floral","Chic","Elegant","Sexy","Summer"],"x":0,"r":1.533,"p":0,"b":"ASTR the Label","s":"Maxi dresses","v":4,"ti":"Floral Maxi dress"},{"id":"w162","a":"2026-12-16T15:42:43-08:00","n":"Jumpsuit","g":"jumpsuits","c":["Black"],"t":["Pants","Straight leg","Plain","Casual","Chic"],"x":0,"r":1.333,"p":0,"s":"Jumpsuits","v":3,"ti":"Black Velvet Jumpsuit","b":"Mango"},{"id":"w163","a":"2026-12-16T15:42:43-08:00","n":"Straight leg jeans","g":"bottoms","c":["Black","Blue","Denim","Navy","White"],"t":["Pants","Straight leg","Plain","Casual","Street"],"x":0,"r":1.5,"p":0,"s":"Jeans","v":3,"ti":"Wide leg jeans","b":"Oak & Fort"},{"id":"w164","a":"2026-12-16T15:42:43-08:00","n":"Uncategorized","g":"tops","c":["Gray","Black","Silver"],"t":[],"x":0,"r":1.398,"p":0,"s":"T-shirts","v":3,"ti":"Metallic Knit T-shirt","b":"Mango"},{"id":"w165","a":"2026-12-16T15:42:43-08:00","n":"Leather sneakers","g":"shoes","c":["Beige","Brown","Ecru","White"],"t":["Logo print","Plain","Casual","Sporty","Street"],"x":0,"r":0.846,"p":1,"s":"Sneakers","ti":"Leather sneakers","b":"Kenneth Cole"},{"id":"w166","a":"2026-12-16T15:42:43-08:00","n":"Earrings","g":"accessories","c":["Gold","White"],"t":["Shapes","Chic","Elegant","Feminine","Sophisticated","Club"],"x":0,"r":2.081,"p":0,"v":4,"s":"Jewelry","ti":"Earrings","b":"Kozakh"}];
 try { (JSON.parse(localStorage.getItem('wd-new')) || []).reverse().forEach(n => { if (n && n.id && n.u && !ITEMS.some(i => i.id === n.id)) { n.c = n.c || []; n.t = n.t || []; n.f = n.f || []; n.o = n.o || []; n.m = n.m || []; ITEMS.unshift(n); } }); } catch (e) {}
+// Wishlist pieces: { id: "x1", a, ti name, b brand, link store URL, z size, pr price, u photo, p, r }. Newest first.
+// Saved on this device for now; the server copy comes with the live release.
+let WISH = [];
+try { WISH = (JSON.parse(localStorage.getItem('wd-wish')) || []).filter(w => w && w.id && w.u); } catch (e) {}
 const SW = {"White":"#FFFFFF","Black":"#1B1816","Beige":"#D9CBB5","Brown":"#6E4B33","Ecru":"#EDE6D3","Green":"#4E7A45","Red":"#B3261E","Blue":"#3D63A8","Yellow":"#E6C440","Gold":"#C9A54A","Orange":"#E07B2F","Pink":"#E7A3B4","Silver":"#BFC2C4","Bordeaux":"#5F1E27","Multicolor":"conic-gradient(#B3261E,#E6C440,#4E7A45,#3D63A8,#B3261E)","Khaki":"#8F8656","Denim":"#4F6E92","Grey":"#8E8E8E","Gray":"#8E8E8E","Turquoise":"#2FA3A0","Purple":"#6E4A8E","Copper":"#B36A3A","Lavender":"#B9A6D6","Navy":"#23304F","Baby Blue":"#A9C8E8","Light Pink":"#F2CCD3","Emerald Green":"#1F7A55"};
 const LABEL = {"all": "All", "tops": "Tops", "bottoms": "Bottoms", "dresses": "Dresses", "jumpsuits": "Jumpsuits", "outerwear": "Outerwear", "shoes": "Shoes", "bags": "Bags", "accessories": "Accessories", "swimwear": "Swimwear", "other": "Uncategorized"};
 const SUBS = {"tops": ["Shirts & blouses", "T-shirts", "Tanks & camis", "Crop tops", "Corset tops", "Bodysuits", "Sweaters & cardigans", "Hoodies & sweatshirts", "Activewear", "Kimonos", "Vests", "Other tops"], "bottoms": ["Skirts", "Pants", "Dress pants", "Cropped pants", "Flare pants", "Wide-leg pants", "Chinos", "Cargo pants", "Culottes", "Corduroy pants", "Linen pants", "Carpenter pants", "Jeans", "Shorts", "Leggings", "Activewear", "Other bottoms"], "dresses": ["Mini dresses", "Midi dresses", "Maxi dresses", "Other dresses"], "jumpsuits": ["Jumpsuits", "Rompers", "Overalls", "Matching sets"], "outerwear": ["Coats", "Jackets", "Capes & ponchos"], "shoes": ["Flats", "Heels", "Sandals", "Boots", "Sneakers", "Slippers"], "bags": ["Backpacks", "Purses", "Fanny packs", "Evening bags"], "accessories": ["Jewelry", "Hair accessories", "Hats", "Sunglasses & glasses", "Belts", "Scarves & gloves", "Socks & tights", "Other accessories"], "swimwear": ["Swimsuits & bikinis", "Cover-ups"]}; // subcategories per category (from data/categories.json)
@@ -656,18 +716,19 @@ $('fbody').addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !fpanel.hidden) { e.stopImmediatePropagation(); closeFilters(); } }, true);
 addEventListener('hashchange', () => closeFilters(false));
 function render() {
+  if (tab === 'wishlist') { renderWish(); return; }
   document.querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const list = sortItems(ITEMS.filter(i => (group === 'all' || i.g === group) && words.every(w => i.h.includes(w)) && passFilters(i, F)), F.sort);
   paintFilterButton();
   $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span></a>`).join('');
-  $('empty').hidden = list.length > 0;
+  $('empty').hidden = list.length > 0; $('emptyp').textContent = 'No pieces match that.'; $('reset').textContent = 'Show everything'; $('reset').hidden = false;
   if (tab === 'stats') renderStats();
 }
 document.querySelector('.cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; group = b.dataset.g; try { localStorage.setItem('wd-group', group); } catch (er) {} render(); window.scrollTo({ top: 0 }); });
 $('q').addEventListener('input', e => { q = e.target.value; $('sbox').classList.toggle('has', !!q); render(); });
 $('qx').addEventListener('click', () => { $('q').value = q = ''; $('sbox').classList.remove('has'); render(); $('q').focus(); });
-$('reset').addEventListener('click', () => { $('q').value = q = ''; $('sbox').classList.remove('has'); group = 'all'; F = blankF(F.sort); saveF(); render(); });
+$('reset').addEventListener('click', () => { if (tab === 'wishlist') { if (!q) { openWishAdd(); return; } $('q').value = q = ''; $('sbox').classList.remove('has'); render(); return; } $('q').value = q = ''; $('sbox').classList.remove('has'); group = 'all'; F = blankF(F.sort); saveF(); render(); });
 const chips = (arr, sw) => arr.map(x => `<span class="chip">${sw ? `<span class="sw" style="background:${swOf(x)}"></span>` : ''}${esc(x)}</span>`).join('');
 const row = (k, v) => `<div class="row"><dt>${k}</dt><dd${v ? '' : ' class="none"'}>${v || 'Not added'}</dd></div>`;
 let lastY = 0, cur = null;
@@ -715,6 +776,7 @@ function autoTitle(i) {
 }
 const titleOf = i => i.ti || autoTitle(i);
 function fillRows(i) {
+  if (i.wish) { wishRows(i); return; }
   $('dn').textContent = titleOf(i); $('dn').className = 'dttl';
   if (!owner) {
     // Visitors: read-only; empty rows read "Not added"
@@ -724,10 +786,14 @@ function fillRows(i) {
   $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="fbk">Fabric</dt><dd><button type="button" class="catbtn" id="fbbtn" aria-haspopup="dialog" aria-labelledby="fbk fbv"><span id="fbv" class="colv">${i.f.length ? chips(i.f) : '<span class="add">Add fabric</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="ock">Occasion</dt><dd><button type="button" class="catbtn" id="ocbtn" aria-haspopup="dialog" aria-labelledby="ock ocv"><span id="ocv" class="colv">${i.o.length ? chips(i.o) : '<span class="add">Add occasions</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="mdk">Mood</dt><dd><button type="button" class="catbtn" id="mdbtn" aria-haspopup="dialog" aria-labelledby="mdk mdv"><span id="mdv" class="colv">${i.m.length ? chips(i.m) : '<span class="add">Add moods</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
 }
 function route() {
-  const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id), d = $('detail');
+  const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id) || WISH.find(x => x.id === id), d = $('detail');
   if (!i) { if (!d.hidden) { d.hidden = true; document.body.style.overflow = ''; window.scrollTo(0, lastY); } return; }
   if (d.hidden) lastY = window.scrollY;
-  $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; $('dimg').alt = nm(i);
+  const w = WISH.includes(i);
+  d.classList.toggle('wish', w); $('wacts').hidden = !w; $('backl').textContent = w ? 'Wishlist' : 'Closet';
+  $('m-lb').hidden = $('m-st').hidden = w;
+  $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; $('dimg').alt = w ? i.ti : nm(i);
+  if (w) { cur = { ...i, wish: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true }); return; }
   cur = i; fillRows(i); fillStats(i); setDetailTab('about');
   d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
 }
@@ -741,7 +807,7 @@ const outfitsWith = i => OUTFITS.filter(o => (o.items || []).includes(i.id)).len
 const fmtDay = d => d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const pieces = n => n + (n === 1 ? ' piece' : ' pieces');
-let tab = store.get('wd-tab') === 'stats' ? 'stats' : 'closet';
+let tab = ['stats', 'wishlist'].includes(store.get('wd-tab')) ? store.get('wd-tab') : 'closet';
 function tabKeys(list, pick) {
   list.addEventListener('click', e => { const b = e.target.closest('.ptab'); if (b) pick(b.dataset.tab); });
   list.addEventListener('keydown', e => {
@@ -752,7 +818,8 @@ function tabKeys(list, pick) {
 }
 const selTabs = (list, t) => list.querySelectorAll('.ptab').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
 function setTab(t) {
-  tab = t; store.set('wd-tab', t === 'stats' ? 'stats' : null);
+  tab = t; store.set('wd-tab', t === 'closet' ? null : t);
+  const wl = t === 'wishlist'; $('q').placeholder = wl ? 'Search by name or brand' : 'Search by type, color or style'; $('q').setAttribute('aria-label', wl ? 'Search your wishlist' : 'Search your closet');
   document.documentElement.dataset.tab = t;
   selTabs(document.querySelector('.ptabs:not(.dtabs)'), t);
   $('stats').hidden = t !== 'stats';
@@ -772,7 +839,9 @@ function renderStats() {
   }).join('') : '<li class="st-empty">No uploads yet.</li>';
 }
 $('stlog').addEventListener('click', e => { const b = e.target.closest('.st-more'); if (!b) return; logOpen.add(b.dataset.k); renderStats(); });
-tabKeys(document.querySelector('.ptabs:not(.dtabs)'), t => { if (t !== tab) { setTab(t); window.scrollTo({ top: 0 }); } });
+tabKeys(document.querySelector('.ptabs:not(.dtabs)'), t => { if (t !== tab) goTab(t); });
+// Each tab starts with an empty search
+function goTab(t) { $('q').value = q = ''; $('sbox').classList.remove('has'); setTab(t); render(); window.scrollTo({ top: 0 }); }
 setTab(tab);
 function fillStats(i) {
   const d = new Date(i.a || IMPORT_AT);
@@ -890,6 +959,7 @@ let rvd = null, rvedit = null, rvtimer = 0;
 const rvEl = $('rv'), rvPanel = $('rvp');
 const rvOpts = k => k === 'c' ? PALETTE.map(p => p[0]) : k === 't' ? MP.tags.all() : k === 'f' ? MP.fabric.all() : k === 'o' ? MP.occasion.all() : MP.mood.all();
 const rvDraft = () => ({ id: rvd.id, n: ONE[rvd.g] || 'Uncategorized', g: rvd.g || 'other', s: rvd.s || '', c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m });
+const rvReady = () => rvd.wish ? !!rvd.ti.trim() : !!rvd.s;
 const rvTitle = () => rvd.ti || (rvd.s ? autoTitle(rvDraft()) : 'Untitled piece');
 function rvToast(title, detail, err) {
   const ic = $('rvtoast').querySelector('svg');
@@ -904,12 +974,13 @@ function rvChips(k) {
   return a.length ? a.map((v, n) => `<span class="chip rm">${k === 'c' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}<button type="button" class="rx" data-rm="${k}" data-n="${n}" aria-label="Remove ${esc(v)}">${rvX}</button></span>`).join('') : '<span class="none">Not added</span>';
 }
 function rvRender() {
+  if (rvd.wish) { wishFields(); return; }
   const pen = (k, l) => `<button type="button" class="rv-pen" data-edit="${k}" aria-label="Edit ${l}">${rvPen}</button>`;
   $('rvf').innerHTML =
     `<div class="rv-row" style="padding-top:0"><div class="rv-rh"><span class="rv-rl">Suggested title</span>${pen('ti', 'title')}</div><div class="rv-val">${esc(rvTitle())}</div></div>`
     + `<div class="rv-row"><div class="rv-rh"><span class="rv-rl">Subcategory</span>${pen('s', 'subcategory')}</div><div class="rv-val">${rvd.s ? `<span class="chip">${esc(LABEL[rvd.g])} › ${esc(rvd.s)}</span>` : '<span class="none">Not added</span>'}</div></div>`
     + RVF.map(([k, l]) => `<div class="rv-row"><div class="rv-rh"><span class="rv-rl">${l}</span>${pen(k, l)}</div><div class="rv-chips">${rvChips(k)}</div></div>`).join('');
-  $('rvadd').disabled = !rvd.s || rvd.busy;
+  $('rvadd').disabled = !rvReady() || rvd.busy;
 }
 const rvOne = (k, l, v, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-pick="${esc(v)}" aria-pressed="${on}">${k === 'c' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}</button>`;
 function rvPanelBody() {
@@ -961,7 +1032,7 @@ async function rvKeyOut(src) {
   return { url: o.toDataURL('image/webp', 0.9), ratio: w / h };
 }
 function rvShowImg() { $('rvimg').src = rvd.bgOn && rvd.cut ? rvd.cut.url : rvd.url; $('rvbg').setAttribute('aria-checked', String(!!rvd.bgOn)); }
-function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvd.s; }
+function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvReady(); }
 async function rvApi(path, payload) {
   const key = editKey(); if (!key) throw new Error('Sign in first');
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(payload) });
@@ -991,36 +1062,44 @@ async function rvToggleBg() {
   if (rvd.cut) { rvd.bgOn = true; rvShowImg(); return; }
   rvBusy(true, 'Removing background…'); await rvRemoveBg(); rvBusy(false); rvShowImg();
 }
-async function rvStart(file) {
+// pre: { wish } adds to the wishlist; { from, cut } moves a wishlist piece into the closet
+async function rvStart(file, pre = {}) {
   if (!owner || !file) return;
-  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', busy: true, bgOn: true };
+  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', b: '', z: '', busy: true, bgOn: true, ...pre };
+  if (rvd.wish) cur = rvd; // the Brand and Size pickers edit this draft
+  $('rvt').textContent = 'Review item'; $('rvadd').textContent = rvd.wish ? 'Add to wishlist' : rvd.from ? 'Add to wardrobe' : 'Add to closet';
+  $('rvbgrow').hidden = !!rvd.cutout; document.body.classList.add('rvopen');
   rvEl.hidden = false; document.body.style.overflow = 'hidden'; $('rvimg').removeAttribute('src');
   $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', 'true');
   rvRender();
   try {
     const ph = await rvLoad(file); Object.assign(rvd, ph);
-    rvd.id = 'w' + (Math.max(0, ...ITEMS.map(i => parseInt(String(i.id).slice(1), 10) || 0)) + 1);
+    if (rvd.cutout) rvd.cut = { url: rvd.url, ratio: rvd.ratio };
+    rvd.id = rvd.wish ? 'x' + (Math.max(0, ...WISH.map(i => parseInt(String(i.id).slice(1), 10) || 0)) + 1) : 'w' + (Math.max(0, ...ITEMS.map(i => parseInt(String(i.id).slice(1), 10) || 0)) + 1);
     const d = rvd; d.url0 = d.url; $('rvimg').src = d.url; $('rvx').focus({ preventScroll: true });
-    rvBusy(true, 'Removing background…');
-    await Promise.all([rvRemoveBg(), rvSuggest()]);
+    rvBusy(true, rvd.cutout ? 'Filling in the details…' : 'Removing background…');
+    await Promise.all(rvd.wish ? [rvRemoveBg()] : [rvRemoveBg(), rvSuggest()]);
     if (rvd === d) { rvBusy(false); rvShowImg(); rvRender(); }
   } catch (e) { rvEnd(); rvToast('Could not open the photo', e.message, true); }
 }
-function rvEnd() { rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
+function rvEnd() { if (rvd && rvd.wish) { closeBrands(); closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
 function rvNow() { const d = new Date(), p = n => String(n).padStart(2, '0'), o = -d.getTimezoneOffset(), a = Math.abs(o); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o >= 0 ? '+' : '-'}${p(a / 60 | 0)}:${p(a % 60)}`; }
 async function rvAdd() {
   if (!rvd || rvd.busy) return;
+  if (rvd.wish) { wishAdd(); return; }
   if (!rvd.s) { rvOpenPanel('s'); return; }
   const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
   rvClosePanel(); rvBusy(true, 'Adding to your closet…');
   const useCut = rvd.bgOn && rvd.cut, ti = rvTitle();
-  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
+  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error((j.error || 'Could not save')); }
     const it = j.item; it.h = hay(it); ITEMS.unshift(it); rvSave();
-    rvBusy(false); rvEnd(); render(); window.scrollTo({ top: 0 });
+    const from = rvd.from; rvBusy(false); rvEnd();
+    if (from) { WISH = WISH.filter(w => w.id !== from); saveWish(); cur = null; location.hash = ''; route(); goTab('closet'); }
+    render(); window.scrollTo({ top: 0 });
     rvToast('Added to your closet', ti + ' is now in My Closet.');
   } catch (e) { rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
@@ -1052,7 +1131,7 @@ $('rvpb').addEventListener('keydown', e => {
   const a = rvd[rvedit]; if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v);
   rvPanelBody(); $('rvq').focus({ preventScroll: true });
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvEnd(); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvEnd(); } }, true);
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
 function pullItems() {
@@ -1088,7 +1167,7 @@ function closeMenu(refocus = true) {
   $('more').setAttribute('aria-expanded', 'false');
   if (refocus) $('more').focus({ preventScroll: true });
 }
-function openConfirm() { closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
+function openConfirm() { const w = cur && cur.wish; $('dlgt').textContent = w ? 'Remove from your wishlist?' : 'Delete this piece?'; $('dlgp').textContent = w ? 'This is permanent. You can add the item again later.' : 'Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.'; $('dyes').textContent = w ? 'Remove' : 'Delete permanently'; closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
 function closeConfirm() { if (dlg.hidden) return; dlg.hidden = dsbg.hidden = true; dsbg.classList.remove('open'); if (!$('detail').hidden) $('more').focus({ preventScroll: true }); }
 function pushDel(id) {
   if (delOff || !(id in DPEND)) return Promise.resolve();
@@ -1101,6 +1180,7 @@ function pushDel(id) {
     }).catch(() => {});
 }
 function deleteItem(id) {
+  if (owner && cur && cur.wish) { WISH = WISH.filter(w => w.id !== id); saveWish(); cur = null; closeConfirm(); location.hash = ''; route(); render(); return; }
   if (!owner || !ITEMS.some(i => i.id === id)) return;
   if (!DEL.includes(id)) DEL.push(id);
   DPEND[id] = 1; saveDel();
@@ -1180,7 +1260,7 @@ addEventListener('hashchange', closeColors);
 /* ---- brand picker (bottom sheet, pick one); synced like categories, through /api/brands ---- */
 const bsheet = $('bsheet'), bsbg = $('bsbg');
 let bclosing = 0;
-const brandList = () => [...new Set(ITEMS.map(i => i.b).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+const brandList = () => [...new Set([...ITEMS, ...WISH].map(i => i.b).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 function bRender() {
   if (!cur) return;
   const raw = $('bq').value.trim(), qq = raw.toLowerCase();
@@ -1205,7 +1285,7 @@ function closeBrands() {
   if (bsheet.hidden) return;
   bsheet.classList.remove('open'); bsbg.classList.remove('open');
   bclosing = setTimeout(() => { bsheet.hidden = bsbg.hidden = true; }, 300);
-  const b = $('brbtn'); if (b) b.focus({ preventScroll: true });
+  const b = rvd && rvd.wish ? $('wf-b') : $('brbtn'); if (b) b.focus({ preventScroll: true });
 }
 $('drows').addEventListener('click', e => { if (e.target.closest('#brbtn')) openBrands(); });
 bsbg.addEventListener('click', closeBrands);
@@ -1216,7 +1296,8 @@ $('bopts').addEventListener('click', e => {
   const o = e.target.closest('.opt'); if (!o || !cur) return;
   const b = o.dataset.b;
   $('bopts').querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === o));
-  if (b !== cur.b) {
+  if (cur.wish) { cur.b = b; fillRows(cur); }
+  else if (b !== cur.b) {
     cur.b = b; cur.h = hay(cur);
     BRS[cur.id] = b; BPENDING[cur.id] = b; saveBrands();
     fillRows(cur); render();
@@ -1425,7 +1506,7 @@ function closeSizes() {
   if (zsheet.hidden) return;
   zsheet.classList.remove('open'); zsbg.classList.remove('open');
   zclosing = setTimeout(() => { zsheet.hidden = zsbg.hidden = true; }, 300);
-  const b = $('szbtn'); if (b) b.focus({ preventScroll: true });
+  const b = rvd && rvd.wish ? $('wf-z') : $('szbtn'); if (b) b.focus({ preventScroll: true });
 }
 $('drows').addEventListener('click', e => { if (e.target.closest('#szbtn')) openSizes(); });
 zsbg.addEventListener('click', closeSizes);
@@ -1434,7 +1515,8 @@ $('zopts').addEventListener('click', e => {
   const o = e.target.closest('[data-z]'); if (!o || !cur) return;
   const z = o.dataset.z;
   $('zopts').querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === o));
-  if (z !== cur.z) { cur.z = z; SIZESYNC.set(cur.id, z); fillRows(cur); render(); }
+  if (cur.wish) { cur.z = z; fillRows(cur); }
+  else if (z !== cur.z) { cur.z = z; SIZESYNC.set(cur.id, z); fillRows(cur); render(); }
   setTimeout(closeSizes, 120);
 });
 addEventListener('hashchange', closeSizes);
@@ -1492,6 +1574,121 @@ $('ain').addEventListener('submit', e => {
     closeAuth();
   });
 });
+
+/* ---- wishlist: grid, item page, add modal and review step ---- */
+const saveWish = () => { try { localStorage.setItem('wd-wish', JSON.stringify(WISH)); return true; } catch (e) { return false; } };
+const WKEYS = ['ti', 'b', 'link', 'z', 'pr'];
+const money = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) : ''; };
+const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+// Only web links are kept; "store.com/item" gets https:// in front
+function cleanLink(v) {
+  const t = String(v || '').trim(); if (!t) return '';
+  try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch (e) { return null; }
+}
+const linkText = v => { try { const u = new URL(v); return (u.hostname.replace(/^www\./, '') + u.pathname).replace(/\/$/, ''); } catch (e) { return ''; } };
+const EXPAND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function renderWish() {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = WISH.filter(w => words.every(x => (w.ti + ' ' + (w.b || '')).toLowerCase().includes(x)));
+  $('grid').innerHTML = list.map(w => `<a class="tile" href="#${esc(w.id)}"><span class="ph"><img src="${esc(imgOf(w))}"${w.p ? ' class="full"' : ''} alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(w.ti)}</span>${w.b ? `<span class="pr">${esc(w.b)}</span>` : ''}${money(w.pr) ? `<span class="pr">${money(w.pr)}</span>` : ''}</a>`).join('');
+  $('empty').hidden = list.length > 0;
+  $('emptyp').textContent = WISH.length ? 'No wishlist items match that.' : 'Nothing on your wishlist yet.';
+  $('reset').textContent = q ? 'Show everything' : 'Add wishlist item'; $('reset').hidden = !q && !owner;
+}
+/* item page */
+const PH = { ti: 'Add a name', b: 'Add a brand', link: 'Add a link', z: 'Add a size', pr: 'Add a price' };
+function wishRows(i) {
+  if (i === rvd) { wishFields(); return; } // picked in the review step
+  const saved = WISH.find(w => w.id === i.id) || {};
+  $('dn').textContent = i.ti || 'Untitled item'; $('dn').className = 'dttl';
+  if (!owner) {
+    $('drows').innerHTML = row('Product name', esc(i.ti)) + row('Brand', esc(i.b || '')) + row('URL', esc(linkText(i.link))) + row('Size', esc(i.z || '')) + row('Price', money(i.pr));
+  } else {
+    const inp = (k, l, v, x = '') => `<div class="row pick wrow"><dt><label for="wi-${k}">${l}</label></dt><dd><input class="win" id="wi-${k}" data-w="${k}" value="${esc(v || '')}" placeholder="${PH[k]}" autocomplete="off" ${x}>${CHEV}</dd></div>`;
+    const btn = (k, id, l) => `<div class="row pick"><dt id="${id}k">${l}</dt><dd><button type="button" class="catbtn" id="${id}btn" aria-haspopup="dialog" aria-labelledby="${id}k ${id}v"><span id="${id}v">${i[k] ? esc(i[k]) : `<span class="add">${PH[k]}</span>`}</span>${CHEV}</button></dd></div>`;
+    $('drows').innerHTML = inp('ti', 'Product name', i.ti, 'maxlength="80"') + btn('b', 'br', 'Brand') + inp('link', 'URL', i.link, 'type="url" inputmode="url" autocapitalize="off" spellcheck="false"') + btn('z', 'sz', 'Size') + inp('pr', 'Price', money(i.pr), 'inputmode="decimal"');
+  }
+  const go = cleanLink(saved.link); $('wgo').hidden = !go; if (go) $('wgo').href = go;
+  wishDirty();
+}
+function wishDirty() {
+  if (!cur || !cur.wish || !$('rv').hidden) return;
+  const s = WISH.find(w => w.id === cur.id); if (!s) return;
+  $('wsave').disabled = !cleanName(cur.ti) || !WKEYS.some(k => k === 'pr' ? money(cur.pr) !== money(s.pr) : String(cur[k] || '').trim() !== String(s[k] || ''));
+}
+$('drows').addEventListener('input', e => { const k = e.target.dataset.w; if (k && cur && cur.wish) { cur[k] = e.target.value; wishDirty(); } });
+$('drows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.w) { e.preventDefault(); e.target.blur(); } });
+$('drows').addEventListener('click', e => { const r = e.target.closest('.wrow'); if (r && !e.target.closest('input')) r.querySelector('input').focus(); });
+$('wsave').addEventListener('click', () => {
+  const k = WISH.findIndex(w => w.id === (cur && cur.id)); if (!owner || k < 0) return;
+  const link = cleanLink(cur.link);
+  if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wi-link').focus(); return; }
+  const { wish, ...w } = cur; WISH[k] = { ...w, ti: cleanName(w.ti), link, pr: money(w.pr).replace(/[$,]/g, '') };
+  const ok = saveWish(); cur = { ...WISH[k], wish: true }; fillRows(cur); render();
+  ok ? rvToast('Changes saved', WISH[k].ti + ' is up to date.') : rvToast('Not saved on this device', 'There isn’t enough storage space.', true);
+});
+$('wadd').addEventListener('click', async () => {
+  if (!owner || !cur || !cur.wish) return;
+  const w = cur;
+  try {
+    const im = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = imgOf(w); });
+    rvStart(im, { from: w.id, ti: cleanName(w.ti), b: w.b || '', z: w.z || '', cutout: !w.p });
+  } catch (e) { rvToast('Could not open the item', e.message, true); }
+});
+/* add: pick a photo, then Next opens the review step */
+const wm = $('wm'), wmbg = $('wmbg');
+let wfileSel = null, wthumb = '', wmclosing = 0;
+function wmPaint() {
+  $('wdrop').classList.toggle('has', !!wfileSel); $('wmnext').disabled = !wfileSel;
+  $('wdrop').setAttribute('aria-label', wfileSel ? 'Change photo' : 'Upload a photo');
+  $('wdrop').innerHTML = wfileSel ? `<img src="${wthumb}" alt="Your photo">` : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><b>Upload image</b><small>${document.body.classList.contains('desk') ? 'Click to choose, drag it here, or paste' : 'Choose from your photos'}</small>`;
+}
+function wmPick(f) {
+  $('wmerr').textContent = ''; if (!f) return;
+  if (!/^image\//.test(f.type)) { $('wmerr').textContent = 'That file isn’t an image. Choose a photo or screenshot.'; return; }
+  const rd = new FileReader(); rd.onload = () => { wfileSel = f; wthumb = rd.result; wmPaint(); $('wmnext').focus({ preventScroll: true }); }; rd.readAsDataURL(f);
+}
+function openWishAdd() {
+  if (!owner) return;
+  clearTimeout(wmclosing); wfileSel = null; wthumb = ''; $('wmerr').textContent = ''; wmPaint();
+  wm.hidden = wmbg.hidden = false; void wm.offsetHeight; wm.classList.add('open'); wmbg.classList.add('open');
+  document.body.style.overflow = 'hidden'; $('wdrop').focus({ preventScroll: true });
+}
+function closeWishAdd(refocus = true) {
+  if (wm.hidden) return;
+  wm.classList.remove('open'); wmbg.classList.remove('open'); document.body.style.overflow = '';
+  wmclosing = setTimeout(() => { wm.hidden = wmbg.hidden = true; }, 280);
+  if (refocus) addbtn.focus({ preventScroll: true });
+}
+$('a-wish').addEventListener('click', () => { closeAdd(false); openWishAdd(); });
+$('wmx').addEventListener('click', () => closeWishAdd()); $('wmno').addEventListener('click', () => closeWishAdd()); wmbg.addEventListener('click', () => closeWishAdd());
+$('wdrop').addEventListener('click', () => $('wfile').click());
+$('wfile').addEventListener('change', () => { const f = $('wfile').files[0]; $('wfile').value = ''; wmPick(f); });
+wm.addEventListener('dragover', e => { e.preventDefault(); $('wdrop').classList.add('over'); });
+wm.addEventListener('dragleave', () => $('wdrop').classList.remove('over'));
+wm.addEventListener('drop', e => { e.preventDefault(); $('wdrop').classList.remove('over'); wmPick(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { if (wm.hidden) return; const f = [...(e.clipboardData ? e.clipboardData.files : [])][0]; if (f) { e.preventDefault(); wmPick(f); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !wm.hidden) { e.stopImmediatePropagation(); closeWishAdd(); } }, true);
+$('wmnext').addEventListener('click', () => { const f = wfileSel; if (!f) return; closeWishAdd(false); rvStart(f, { wish: true, link: '', pr: '' }); });
+function wishFields() {
+  const d = rvd, f = (k, l, v, ph, x = '') => `<div class="wf"><label for="wf-${k}">${l}</label><input class="rv-ti" id="wf-${k}" data-w="${k}" value="${esc(v || '')}" placeholder="${ph}" autocomplete="off" ${x}></div>`;
+  const pick = (k, l, ph) => `<div class="wf"><span class="wfl" id="wf-${k}l">${l}</span><button type="button" class="rv-ti wfb" id="wf-${k}" data-open="${k}" aria-haspopup="dialog" aria-labelledby="wf-${k}l wf-${k}v"><span id="wf-${k}v"${d[k] ? '' : ' class="ph0"'}>${esc(d[k] || ph)}</span>${EXPAND}</button></div>`;
+  $('rvf').innerHTML = f('ti', 'Product name', d.ti, 'Name this item', 'maxlength="80"') + pick('b', 'Brand', 'Choose or add a brand') + f('link', 'URL', d.link, 'Paste the store link', 'type="url" inputmode="url" autocapitalize="off" spellcheck="false"')
+    + `<div class="wf2">${pick('z', 'Size', 'Choose a size')}${f('pr', 'Price', d.pr, '$0', 'inputmode="decimal"')}</div>`;
+  $('rvadd').disabled = !rvReady() || d.busy;
+}
+$('rvf').addEventListener('input', e => { const k = e.target.dataset.w; if (k && rvd && rvd.wish) { rvd[k] = e.target.value; $('rvadd').disabled = !rvReady() || rvd.busy; } });
+$('rvf').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b && rvd && rvd.wish) { cur = rvd; b.dataset.open === 'b' ? openBrands() : openSizes(); } });
+function wishAdd() {
+  const link = cleanLink(rvd.link);
+  if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wf-link').focus(); return; }
+  const cut = rvd.bgOn && rvd.cut;
+  const w = { id: rvd.id, a: rvNow(), ti: cleanName(rvd.ti), b: rvd.b || '', link, z: rvd.z || '', pr: money(rvd.pr).replace(/[$,]/g, ''), u: cut ? cut.url : rvd.url, r: cut ? cut.ratio : rvd.ratio, p: cut ? 0 : 1 };
+  WISH.unshift(w); const ok = saveWish();
+  rvEnd(); goTab('wishlist');
+  ok ? rvToast('Added to your wishlist', w.ti + ' is now in your wishlist.') : rvToast('Not saved on this device', 'There isn’t enough storage space.', true);
+}
+addEventListener('closet-owner', () => { closeWishAdd(false); if (tab === 'wishlist') render(); });
 
 render(); route();
 // Fresh copy on return: check for a new version each time the app comes back; a new service worker reloads the page
