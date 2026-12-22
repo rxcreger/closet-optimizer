@@ -178,7 +178,8 @@ main{padding:4px 16px 40px}
 @media(min-width:600px){header,main{padding-left:24px;padding-right:24px}.cat{width:88px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}}
 @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}}
 .tile{display:block;border:0;padding:0;background:none;text-align:left;cursor:pointer;text-decoration:none;color:inherit}
-@media(hover:hover){.tile:hover .ph::after{content:"";position:absolute;inset:0;border:1px solid var(--pri);pointer-events:none}}
+.ph{transition:box-shadow .15s}
+@media(hover:hover){.tile:hover .ph{box-shadow:0 8px 24px rgba(0,0,0,.25)}}
 .ph{aspect-ratio:3/4;border-radius:0;background:var(--surface-page);overflow:hidden;display:grid;place-items:center}
 .ph{position:relative}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
