@@ -2,6 +2,7 @@
 // GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ], outfits: [ ... ] }   (public, like the rest of the closet)
 // Wishlist pieces and outfits share the new_items table; their ids start with "x" and "o", closet pieces with "w".
 // POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
+// POST -> { photo: { id: "w52", r, p, k }, image } gives a closet piece another photo, kept in its own row ("pw52") so the first photo stays; GET lists them as photos.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
@@ -54,6 +55,9 @@ function cleanOutfit(raw, id, photoUrl) {
   return it;
 }
 
+const isPhoto = id => /^pw\d{1,5}$/.test(id);
+const cleanPhoto = (raw, id, photoUrl) => ({ id: id.slice(1), r: num(raw.r, .25, 4, .75), p: raw.p ? 1 : 0, k: raw.k ? 1 : 0, u: photoUrl });
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const { SUPABASE_URL: base, SUPABASE_SERVICE_ROLE_KEY: service, CLOSET_EDIT_KEY: editKey } = process.env;
@@ -67,7 +71,7 @@ module.exports = async (req, res) => {
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       const rows = (await r.json()).filter(x => x.data);
       const pick = is => rows.filter(x => is(x.item_id)).map(x => x.data);
-      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id)), wishlist: pick(isWish), outfits: pick(isOutfit) });
+      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id) && !isPhoto(id)), wishlist: pick(isWish), outfits: pick(isOutfit), photos: pick(isPhoto) });
     }
     if (req.method === 'POST') {
       if (!editKey) return res.status(503).json({ ok: false, error: 'Not set up yet: add CLOSET_EDIT_KEY in Vercel' });
@@ -89,8 +93,9 @@ module.exports = async (req, res) => {
         if (old && String(old.u).startsWith(photos + gone + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${old.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
         return res.status(200).json({ ok: true });
       }
-      const raw = body.item || {};
-      const id = String(raw.id || '');
+      const photo = !!body.photo, raw = body.photo || body.item || {};
+      const id = (photo ? 'p' : '') + String(raw.id || '');
+      if (photo && !isPhoto(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
       const wish = isWish(id), outfit = isOutfit(id);
       if (wish && !body.image) {
         const old = await stored(id);
@@ -100,9 +105,9 @@ module.exports = async (req, res) => {
         if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true, item });
       }
-      if (!wish && !outfit && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+      if (!photo && !wish && !outfit && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
       if (outfit && !(Array.isArray(raw.lay) && raw.lay.length)) return res.status(400).json({ ok: false, error: 'Add at least one item first' });
-      const before = outfit ? await stored(id) : null; // saving an outfit again replaces its picture
+      const before = outfit || photo ? await stored(id) : null; // saving an outfit or a changed photo again replaces its picture
       const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
       if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
       const bytes = Buffer.from(m[2], 'base64');
@@ -111,12 +116,12 @@ module.exports = async (req, res) => {
       const path = `${id}-${Date.now().toString(36)}.${ext}`;
       const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': `image/${m[1]}`, 'x-upsert': 'true' }, body: bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
-      const item = (wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
+      const item = (photo ? cleanPhoto : wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
       if (before && before.a) item.a = before.a;
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
-      if (!r.ok) throw new Error(`Saving the ${outfit ? 'outfit' : 'piece'} said ${r.status}: ${(await r.text()).slice(0, 160)}`);
+      if (!r.ok) throw new Error(`Saving the ${outfit ? 'outfit' : photo ? 'photo' : 'piece'} said ${r.status}: ${(await r.text()).slice(0, 160)}`);
       if (before && String(before.u).startsWith(photos + id + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${before.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
-      return res.status(200).json({ ok: true, item });
+      return res.status(200).json(photo ? { ok: true, photo: item } : { ok: true, item });
     }
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ ok: false, error: 'Use GET or POST' });

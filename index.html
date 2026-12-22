@@ -226,6 +226,18 @@ main{padding:4px 16px 40px}
 .hero{position:relative}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:16px}
 .hero img.full{padding:0}
+.pe{position:absolute;left:16px;bottom:16px;z-index:2}
+.detail.wish .pe{display:none}
+.pe-b{height:44px;padding:0 16px;border:1px solid var(--pri);border-radius:0;background:var(--card);color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+@media(hover:hover){.pe-b:hover{background:#EFECE5}}
+.pe .addmenu{right:auto;left:0;top:auto;bottom:calc(100% + 6px);width:280px}
+.pm-ph{position:relative;height:min(46dvh,440px);background:#fff;border:1px solid var(--line);overflow:hidden}
+.pm-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
+.pm-ph img:not([src]){display:none}
+.pm-r{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:12px}
+.pm-r b{font-weight:500}
+.pm-again{height:44px;padding:0;border:0;background:none;color:var(--pri);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pm-again[hidden],.pm-r [hidden]{display:none}
 h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dttl{font:400 24px/29px var(--serif);margin:16px 0 0}
 .desk .dttl{margin:0 0 32px}
@@ -490,7 +502,9 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <section class="detail" id="detail" hidden aria-labelledby="dn">
 <div class="dw">
 <div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backl">Closet</span></button><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
-<div class="hero"><img id="dimg" alt=""></div>
+<div class="hero"><img id="dimg" alt="">
+<div class="pe owner-only" id="pe"><div class="addmenu" id="pemenu" role="menu" aria-label="Edit item" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div>
+<button type="button" class="pe-b" id="peb" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu">Edit item</button></div></div>
 <h2 id="dn" class="vh"></h2>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
@@ -605,6 +619,13 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="rv-sbg" id="rvsbg" hidden></div>
 <aside class="rv-panel" id="rvp" role="dialog" aria-modal="true" aria-labelledby="rvpt" hidden><div class="rv-ph3"><h3 id="rvpt"></h3><button type="button" class="rv-ib" id="rvpx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rv-pb" id="rvpb"></div><div class="rv-pf" id="rvpf"><button type="button" class="rv-btn rv-add" id="rvpd" style="width:100%">Done</button></div></aside>
 </div>
+<div class="sbg" id="pmbg" style="z-index:40" hidden></div>
+<div class="wm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmt" hidden><div class="grab" aria-hidden="true"></div>
+<div class="wm-h"><h3 id="pmt"></h3><button type="button" class="cp-x" id="pmx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="wm-b" style="padding-top:8px"><div class="pm-ph"><img id="pmimg" alt="New photo"><div class="rv-scr" id="pmscr" role="status" hidden><div class="rv-spin"></div><div id="pmscrt"></div></div></div>
+<div class="pm-r"><b id="pmtl">Remove background</b><button type="button" class="rv-tgl" id="pmbgt" role="switch" aria-checked="false" aria-labelledby="pmtl"></button><button type="button" class="pm-again" id="pmagain">Try again</button></div><p class="aerr" id="pmerr" role="alert"></p></div>
+<input type="file" id="pmfile" accept="image/*" hidden>
+<div class="wm-f"><button type="button" class="wbtn" id="pmno">Cancel</button><button type="button" class="wbtn pri" id="pmsave" disabled>Save photo</button></div></div>
 <div class="sbg" id="wmbg" hidden></div>
 <div class="wm" id="wm" role="dialog" aria-modal="true" aria-labelledby="wmt" hidden><div class="grab" aria-hidden="true"></div>
 <div class="wm-h"><h3 id="wmt">Add to wishlist</h3><button type="button" class="cp-x" id="wmx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -673,7 +694,12 @@ try { group = localStorage.getItem('wd-group') || 'all'; } catch (e) {}
 if (!document.querySelector(`.cat[data-g="${group}"]`)) group = 'all';
 const ONE = { tops: 'Top', bottoms: 'Bottoms', dresses: 'Dress', jumpsuits: 'Jumpsuit', outerwear: 'Outerwear', shoes: 'Shoes', bags: 'Bag', accessories: 'Accessory', swimwear: 'Swimwear' };
 // Pieces imported without a type are named "Uncategorized"; once moved to a category, show that instead.
-const imgOf = i => i.u || `img/${i.id}.webp?v=${i.v||2}`;
+const photo0 = i => i.u || `img/${i.id}.webp?v=${i.v||2}`; // the photo it came with
+const imgOf = i => i.pu || photo0(i);
+// Photos changed later with Edit item: { w52: { u, r, p, k } }, k = 1 when it's a different photo, not just a new cutout
+let PHS = {}; try { PHS = JSON.parse(localStorage.getItem('wd-photos')) || {}; } catch (e) {}
+function applyPhotos() { let n = 0; ITEMS.forEach(i => { const o = PHS[i.id]; if (o && o.u && i.pu !== o.u) { i.pu = o.u; i.r = o.r; i.p = o.p; n++; } }); return n; }
+applyPhotos();
 const nm = i => !i.n ? i.ti || '' : (i.n === 'Uncategorized' && ONE[i.g]) ? ONE[i.g] : i.n;
 const hay = i => (nm(i) + ' ' + i.c.join(' ') + ' ' + i.t.join(' ') + ' ' + (i.f || []).join(' ') + ' ' + (i.o || []).join(' ') + ' ' + (i.m || []).join(' ') + ' ' + LABEL[i.g] + ' ' + (i.s || '') + ' ' + (i.b || '')).toLowerCase();
 const PALETTE = [["Red","#C62D2D"],["Bordeaux","#6B1E2E"],["Coral","#F26B5B"],["Neon orange","#FF6A13"],["Orange","#EE8A2A"],["Mustard","#D4A017"],["Yellow","#F4D03F"],["Light yellow","#F8EDB0"],["Neon yellow","#E8FF2E"],["Khaki","#C9B97A"],["Neon green","#5BF03A"],["Light green","#B5E3B0"],["Green","#3E7D3A"],["Emerald green","#1E7A5A"],["Turquoise","#2FB8AC"],["Neon blue","#1FE3FF"],["Baby blue","#A9D3F0"],["Blue","#2F5FD0"],["Denim","repeating-linear-gradient(45deg,#4F6E92 0 2px,#6C8AAE 2px 4px)"],["Navy","#1F2A4D"],["Lavender","#C9C1E6"],["Purple","#7A3FB0"],["Magenta","#C2207F"],["Hot pink","#F0509B"],["Pink","#F0A6B8"],["Light pink","#F7CFD8"],["Nude","#E3B9A0"],["Beige","#D9CBB5"],["Ecru","#F1EBDC"],["Brown","#6E4B33"],["White","#FFFFFF"],["Gray","#8E8B86"],["Black","#1B1816"],["Black denim","repeating-linear-gradient(45deg,#1E1E20 0 2px,#3A3A3E 2px 4px)"],["Multicolor","conic-gradient(#F26B5B,#F4D03F,#5FC98A,#6CA8F0,#C08BE8,#F26B5B)"],["No color","linear-gradient(135deg,#FFFFFF 46%,#8F867C 46% 54%,#FFFFFF 54%)"],["Copper","linear-gradient(135deg,#7A3B1C,#D88A57 45%,#8C4420 70%,#E2A27A)"],["Gold","linear-gradient(135deg,#A8862F,#F2DC8A 45%,#B8923A 70%,#F6E7A8)"],["Silver","linear-gradient(135deg,#8E9296,#F1F2F3 45%,#A3A7AB 70%,#E6E8EA)"],["Iridescent","linear-gradient(135deg,#BFE3F5,#E6C8F2 35%,#F7E3C4 60%,#C9F0DC)"]];
@@ -1149,6 +1175,7 @@ function rvRender() {
   $('rvf').innerHTML =
     `<div class="rv-row" style="padding-top:0"><div class="rv-rh"><span class="rv-rl">Suggested title</span>${pen('ti', 'title')}</div><div class="rv-val">${esc(rvTitle())}</div></div>`
     + `<div class="rv-row"><div class="rv-rh"><span class="rv-rl">Subcategory</span>${pen('s', 'subcategory')}</div><div class="rv-val">${rvd.s ? `<span class="chip">${esc(LABEL[rvd.g])} › ${esc(rvd.s)}</span>` : '<span class="none">Not added</span>'}</div></div>`
+    + `<div class="rv-row"><div class="rv-rh"><span class="rv-rl">Brand</span>${pen('b', 'brand')}</div><div class="rv-val">${rvd.b ? esc(rvd.b) : '<span class="none">Not added</span>'}</div></div>`
     + RVF.map(([k, l]) => `<div class="rv-row"><div class="rv-rh"><span class="rv-rl">${l}</span>${pen(k, l)}</div><div class="rv-chips">${rvChips(k)}</div></div>`).join('');
   $('rvadd').disabled = !rvReady() || rvd.busy;
 }
@@ -1183,23 +1210,31 @@ async function rvLoad(file) {
   return { url, small: draw(1024, 'image/jpeg', 0.85), ratio: bmp.width / bmp.height };
 }
 const rvLoadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('Could not read the image')); im.src = src; });
-async function rvKeyOut(src) {
+async function rvKeyOut(src, magenta) { // magenta: the backdrop used for green pieces
   const im = await rvLoadImg(src), s = Math.min(1, 1400 / Math.max(im.width, im.height));
   const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
   let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
   for (let k = 0, n = 0; k < p.length; k += 4, n++) {
-    const r = p[k], g = p[k + 1], b = p[k + 2], dom = g - Math.max(r, b);
-    if (dom > 45 && g > 110) p[k + 3] = 0;
-    else if (dom > 12 && g > 70) { const t = Math.max(0, 1 - (dom - 12) / 33); p[k + 3] = Math.round(255 * t); p[k + 1] = Math.min(g, Math.max(r, b) + 6); }
+    const r = p[k], g = p[k + 1], b = p[k + 2], dom = magenta ? Math.min(r, b) - g : g - Math.max(r, b), top = magenta ? Math.min(r, b) : g;
+    if (dom > 45 && top > 110) p[k + 3] = 0;
+    else if (dom > 12 && top > 70) { const t = Math.max(0, 1 - (dom - 12) / 33); p[k + 3] = Math.round(255 * t); if (magenta) { p[k] = Math.min(r, g + 6); p[k + 2] = Math.min(b, g + 6); } else p[k + 1] = Math.min(g, Math.max(r, b) + 6); }
     if (p[k + 3] > 24) { const px = n % c.width, py = (n / c.width) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
   }
   if (x1 <= x0 || y1 <= y0) throw new Error('Could not find the piece');
+  // the backdrop's tint on the last few pixels before the edge, where dark pieces would show a green line
+  const W = c.width, near = [-3, 3, -3 * W, 3 * W, -1, 1, -W, W];
+  for (let k = 0, n = 0; k < p.length; k += 4, n++) {
+    const r = p[k], g = p[k + 1], b = p[k + 2], dom = magenta ? Math.min(r, b) - g : g - Math.max(r, b);
+    if (dom > 0 && p[k + 3] && near.some(o => p[(n + o) * 4 + 3] === 0)) { if (magenta) { p[k] = r - dom; p[k + 2] = b - dom; } else p[k + 1] = g - dom; }
+  }
   x.putImageData(d, 0, 0);
   const pad = Math.max(24, Math.round(Math.max(x1 - x0, y1 - y0) * 0.04)), w = x1 - x0 + 1 + pad * 2, h = y1 - y0 + 1 + pad * 2;
   const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, pad, pad, x1 - x0 + 1, y1 - y0 + 1);
-  return { url: o.toDataURL('image/webp', 0.9), ratio: w / h };
+  let url = o.toDataURL('image/webp', 0.9);
+  for (let f = .8; url.length > 3.4e6 && f > .2; f *= .8) { const m = document.createElement('canvas'); m.width = Math.round(w * f); m.height = Math.round(h * f); m.getContext('2d').drawImage(o, 0, 0, m.width, m.height); url = m.toDataURL('image/webp', 0.9); } // Safari writes big PNGs here
+  return { url, ratio: w / h };
 }
 function rvShowImg() { $('rvimg').src = rvd.bgOn && rvd.cut ? rvd.cut.url : rvd.url; $('rvbg').setAttribute('aria-checked', String(!!rvd.bgOn)); }
 function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvReady(); }
@@ -1252,7 +1287,7 @@ async function rvStart(file, pre = {}) {
     if (rvd === d) { rvBusy(false); rvShowImg(); rvRender(); }
   } catch (e) { rvEnd(); rvToast('Could not open the photo', e.message, true); }
 }
-function rvEnd() { if (rvd && rvd.wish) { closeBrands(); closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
+function rvEnd() { if (rvd) closeBrands(); if (rvd && rvd.wish) { closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
 function rvNow() { const d = new Date(), p = n => String(n).padStart(2, '0'), o = -d.getTimezoneOffset(), a = Math.abs(o); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o >= 0 ? '+' : '-'}${p(a / 60 | 0)}:${p(a % 60)}`; }
 async function rvAdd() {
   if (!rvd || rvd.busy) return;
@@ -1280,7 +1315,7 @@ $('rvx').addEventListener('click', () => rvEnd());
 $('rvpx').addEventListener('click', rvClosePanel); $('rvpd').addEventListener('click', rvClosePanel); $('rvsbg').addEventListener('click', rvClosePanel);
 $('rvf').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]'); if (rm) { rvd[rm.dataset.rm].splice(+rm.dataset.n, 1); rvRender(); return; }
-  const ed = e.target.closest('[data-edit]'); if (ed) rvOpenPanel(ed.dataset.edit);
+  const ed = e.target.closest('[data-edit]'); if (ed) ed.dataset.edit === 'b' ? openBrands() : rvOpenPanel(ed.dataset.edit);
 });
 $('rvpb').addEventListener('click', e => {
   const sub = e.target.closest('[data-s]'); if (sub) { rvd.g = sub.dataset.g; rvd.s = sub.dataset.s; rvClosePanel(); return; }
@@ -1305,15 +1340,83 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && bsh
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
 function pullItems() {
-  const v = wver, ov = over;
+  const v = wver, ov = over, pv = pver;
   fetch('/api/items', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     let changed = false;
     (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = noSexy(x.t); x.f = x.f || []; x.o = x.o || []; x.m = noSexy(x.m); x.h = hay(x); ITEMS.unshift(x); changed = true; } });
-    if (changed) { rvSave(); render(); }
+    if (changed) rvSave();
+    if (Array.isArray(j.photos) && pv === pver) { PHS = Object.fromEntries(j.photos.filter(x => x && x.id && x.u).map(({ id, ...x }) => [id, x])); savePhotos(); }
+    if (applyPhotos()) { changed = true; if (oc.hidden) pics.clear(); if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) heroPhoto(cur); }
+    if (changed) render();
     pullWish(j.wishlist, v); pullOutfits(j.outfits, ov);
   }).catch(() => {});
 }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullItems(); });
+
+/* ---- Edit item: redo the background removal or use another photo; saved through /api/items as { photo } ---- */
+const pm = $('pm'), pmbg = $('pmbg'), pemenu = $('pemenu');
+let pver = 0, pd = null, pmclosing = 0;
+const savePhotos = () => { try { localStorage.setItem('wd-photos', JSON.stringify(PHS)); } catch (e) {} };
+function heroPhoto(i) { $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; }
+function closePe(refocus) { if (pemenu.hidden) return; pemenu.hidden = true; $('peb').setAttribute('aria-expanded', 'false'); if (refocus) $('peb').focus({ preventScroll: true }); }
+$('peb').addEventListener('click', () => { const open = pemenu.hidden; pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
+document.addEventListener('click', e => { if (!e.target.closest('#pe')) closePe(false); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || (pemenu.hidden && pm.hidden)) return; e.stopImmediatePropagation(); if (pm.hidden) closePe(true); else closePm(); }, true);
+function pmPaint() {
+  const cut = pd.on && pd.cut, src = cut ? pd.cut.url : pd.url || '';
+  if (src) $('pmimg').src = src; else $('pmimg').removeAttribute('src');
+  $('pmscr').hidden = !pd.busy; $('pmscrt').textContent = pd.busy || '';
+  $('pmbgt').hidden = $('pmtl').hidden = !pd.k; $('pmbgt').setAttribute('aria-checked', String(!!pd.on)); $('pmbgt').disabled = !!pd.busy;
+  $('pmagain').hidden = !!pd.busy || !pd.small || !pd.on;
+  $('pmsave').disabled = !!pd.busy || !(cut || (pd.k && pd.url && !pd.on)); $('pmerr').textContent = pd.err || '';
+}
+// Green pieces go on a magenta backdrop, so the cutter doesn't take the piece out with the green
+function pmMagenta(i) { const c = (i.c || []).join(' '); return /green|teal|turquoise|mint|olive|khaki/i.test(c) && !/pink|purple|lilac|lavender|magenta|fuchsia/i.test(c); }
+async function pmCut() {
+  const d = pd, magenta = pmMagenta(d.item); d.err = ''; d.busy = 'Removing background…'; pmPaint();
+  try { const j = await rvApi('/api/removebg', { image: d.small, ...(magenta ? { key: 'magenta' } : {}) }); d.cut = await rvKeyOut(j.image, magenta); d.on = true; }
+  catch (e) { if (!d.cut) d.on = !d.k; d.err = e.status === 503 ? 'Background removal isn’t set up yet.' : 'The background wasn’t removed: ' + e.message; }
+  d.busy = ''; if (pd === d) pmPaint();
+}
+// file: a photo to use instead; without one, the current photo gets a fresh cutout
+async function openPm(file) {
+  if (!owner || !cur || cur.wish || cur.outfit) return;
+  const i = cur, d = pd = { item: i, k: file ? 1 : 0, on: true, busy: 'Opening the photo…' };
+  clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : 'Redo background removal'; pmPaint();
+  pm.hidden = pmbg.hidden = false; void pm.offsetHeight; pm.classList.add('open'); pmbg.classList.add('open'); $('pmx').focus({ preventScroll: true });
+  try {
+    if (!file) { // start from the uncut original when there is one, so repeated tries don't wear the photo down
+      const o = PHS[i.id], src = o && o.k ? o.u : photo0(i), web = /^https?:/.test(src);
+      file = await new Promise((ok, no) => { const m = new Image(); if (web) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = web ? src + '?copy=1' : src; }); // a fresh request, so the browser lets us read the photo
+    }
+    const ph = await rvLoad(file); if (pd !== d) return;
+    Object.assign(d, ph); await pmCut();
+  } catch (e) { if (pd === d) { d.busy = ''; d.err = e.message; pmPaint(); } }
+}
+function closePm(refocus = true) {
+  if (pm.hidden || (pd && pd.saving)) return;
+  pd = null; pm.classList.remove('open'); pmbg.classList.remove('open');
+  pmclosing = setTimeout(() => { pm.hidden = pmbg.hidden = true; $('pmimg').removeAttribute('src'); }, 280);
+  if (refocus) $('peb').focus({ preventScroll: true });
+}
+$('pe-bg').addEventListener('click', () => { closePe(false); openPm(); });
+$('pe-new').addEventListener('click', () => { closePe(true); $('pmfile').click(); });
+$('pmfile').addEventListener('change', () => { const f = $('pmfile').files[0]; $('pmfile').value = ''; if (f) openPm(f); });
+[$('pmx'), $('pmno'), pmbg].forEach(b => b.addEventListener('click', () => closePm()));
+$('pmagain').addEventListener('click', () => { if (pd && !pd.busy) pmCut(); });
+$('pmbgt').addEventListener('click', () => { if (!pd || pd.busy) return; pd.err = ''; if (!pd.on && !pd.cut) { pd.on = true; pmCut(); } else { pd.on = !pd.on; pmPaint(); } });
+$('pmsave').addEventListener('click', async () => {
+  const d = pd; if (!d || d.busy) return;
+  const cut = d.on && d.cut, i = d.item; d.saving = true; d.err = ''; d.busy = 'Saving…'; pmPaint();
+  try {
+    const { photo: { id, ...x } } = await rvApi('/api/items', { photo: { id: i.id, k: d.k || (PHS[i.id] || {}).k || 0, r: cut ? d.cut.ratio : d.ratio, p: cut ? 0 : 1 }, image: cut ? d.cut.url : d.url });
+    pver++; PHS[id] = x; savePhotos(); applyPhotos(); pics.delete(id); render();
+    if (cur === i) heroPhoto(i);
+    d.saving = false; closePm(); rvToast('Photo saved', titleOf(i) + ' has its new photo.');
+  } catch (e) { d.saving = false; d.busy = ''; d.err = 'Not saved: ' + e.message; pmPaint(); }
+});
+addEventListener('hashchange', () => { closePe(false); closePm(false); });
+addEventListener('closet-owner', () => { closePe(false); if (!owner) closePm(false); });
 
 /* ---- item menu (slide-up sheet on touch/small screens, context menu otherwise) and delete; synced through /api/deleted ---- */
 const msheet = $('msheet'), msbg = $('msbg'), dlg = $('dlg'), dsbg = $('dsbg');
@@ -1434,17 +1537,18 @@ const bsheet = $('bsheet'), bsbg = $('bsbg');
 let bclosing = 0;
 const brandList = () => [...new Set([...ITEMS, ...WISH].map(i => i.b).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 function bRender() {
-  if (!cur) return;
+  if (!bFor()) return;
   const raw = $('bq').value.trim(), qq = raw.toLowerCase();
   const list = brandList().filter(b => !qq || b.toLowerCase().includes(qq));
   const exact = brandList().some(b => b.toLowerCase() === qq);
-  let html = qq ? '' : `<button type="button" class="opt none-opt" data-b="" aria-pressed="${!cur.b}"><span>No brand</span>${CHECK}</button>`;
-  html += list.map(b => `<button type="button" class="opt" data-b="${esc(b)}" aria-pressed="${b === cur.b}"><span>${esc(b)}</span>${CHECK}</button>`).join('');
+  let html = qq ? '' : `<button type="button" class="opt none-opt" data-b="" aria-pressed="${!bFor().b}"><span>No brand</span>${CHECK}</button>`;
+  html += list.map(b => `<button type="button" class="opt" data-b="${esc(b)}" aria-pressed="${b === bFor().b}"><span>${esc(b)}</span>${CHECK}</button>`).join('');
   if (raw && !exact) html += `<button type="button" class="opt add-opt" data-b="${esc(raw.slice(0, 60))}" aria-pressed="false"><span>Add \u201c${esc(raw.slice(0, 60))}\u201d</span>${CHECK}</button>`;
   $('bopts').innerHTML = html;
 }
+const bFor = () => rvd || cur; // the new piece in Review item, or the open item
 function openBrands() {
-  if (!cur || !owner) return;
+  if (!bFor() || !owner) return;
   clearTimeout(bclosing);
   $('bq').value = ''; bRender();
   bsheet.hidden = bsbg.hidden = false;
@@ -1457,7 +1561,7 @@ function closeBrands() {
   if (bsheet.hidden) return;
   bsheet.classList.remove('open'); bsbg.classList.remove('open');
   bclosing = setTimeout(() => { bsheet.hidden = bsbg.hidden = true; }, 300);
-  const b = rvd && rvd.wish ? $('wf-b') : $('brbtn'); if (b) b.focus({ preventScroll: true });
+  const b = rvd ? $('wf-b') || $('rvf').querySelector('[data-edit=b]') : $('brbtn'); if (b) b.focus({ preventScroll: true });
 }
 $('drows').addEventListener('click', e => { if (e.target.closest('#brbtn')) openBrands(); });
 bsbg.addEventListener('click', closeBrands);
@@ -1465,10 +1569,11 @@ $('bshx').addEventListener('click', closeBrands);
 $('bq').addEventListener('input', bRender);
 $('bq').addEventListener('keydown', e => { if (e.key === 'Enter') { const first = $('bopts').querySelector('.add-opt') || $('bopts').querySelector('.opt'); if (first) first.click(); } });
 $('bopts').addEventListener('click', e => {
-  const o = e.target.closest('.opt'); if (!o || !cur) return;
+  const o = e.target.closest('.opt'); if (!o || !bFor()) return;
   const b = o.dataset.b;
   $('bopts').querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === o));
-  if (cur.wish) { cur.b = b; fillRows(cur); }
+  if (rvd) { rvd.b = b; rvRender(); }
+  else if (cur.wish) { cur.b = b; fillRows(cur); }
   else if (b !== cur.b) {
     cur.b = b; cur.h = hay(cur);
     BRS[cur.id] = b; BPENDING[cur.id] = b; saveBrands();

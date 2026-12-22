@@ -1,6 +1,7 @@
 // Vercel function: /api/removebg
 // POST { image: "data:image/jpeg;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 //   -> { ok, image: "data:image/png;base64,..." }  the piece on a flat green background; the page cuts the green out.
+//   Add key: "magenta" for a magenta (#FF00FF) background instead, for pieces that are green themselves.
 // Needs GEMINI_API_KEY (Google AI Studio, billing on) and CLOSET_EDIT_KEY in Vercel.
 const crypto = require('node:crypto');
 function keyMatches(header, key) {
@@ -96,7 +97,7 @@ module.exports = async (req, res) => {
     if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: PROMPT }, { inlineData: { mimeType: m[1], data: m[2] } }] }], generationConfig: { responseModalities: ['IMAGE'] } }),
+      body: JSON.stringify({ contents: [{ parts: [{ text: body.key === 'magenta' ? PROMPT.replace('chroma green (#00FF00)', 'chroma magenta (#FF00FF)') : PROMPT }, { inlineData: { mimeType: m[1], data: m[2] } }] }], generationConfig: { responseModalities: ['IMAGE'] } }),
     });
     if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ ok: false, error: 'The image service said no' }); }
     const j = await r.json();
