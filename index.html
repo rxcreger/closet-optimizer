@@ -1047,7 +1047,7 @@ const IMPORT_AT = '2026-12-16T15:42:43-08:00';
 const outfitsWith = i => OUTFITS.filter(o => (o.lay || []).some(p => p.i === i.id)).length;
 const fmtDay = d => d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-const pieces = n => n + (n === 1 ? ' piece' : ' pieces');
+const addedText = n => n + (n === 1 ? ' item' : ' items') + ' added to closet';
 let tab = ['outfits', 'stats', 'wishlist'].includes(store.get('wd-tab')) ? store.get('wd-tab') : 'closet';
 function tabKeys(list, pick) {
   list.addEventListener('click', e => { const b = e.target.closest('.ptab'); if (b) pick(b.dataset.tab); });
@@ -1089,7 +1089,7 @@ function renderStats() {
   $('stlog').innerHTML = rows.length ? rows.map(([d, k, list]) => {
     const all = logOpen.has(k) || list.length <= LOG_SHOW + 1, shown = all ? list : list.slice(0, LOG_SHOW);
     const wl = k.startsWith('wish '), of = k.startsWith('outfit '), n = list.length;
-    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(when(k))}">${fmtDay(d)}</time><span class="st-n">${wl || of ? n + (wl ? ' item' : ' outfit') + (n === 1 ? '' : 's') : pieces(n)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : of ? 'Outfit created · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
+    return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(when(k))}">${fmtDay(d)}</time><span class="st-n">${wl || of ? n + (wl ? ' item' : ' outfit') + (n === 1 ? '' : 's') : addedText(n)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : of ? 'Outfit created · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
       + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${esc(i.id)}"><img src="${esc(imgOf(i))}"${i.p ? ' class="full"' : ''} alt="${esc(wl || of ? i.ti || '' : nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
       + `${all ? '' : `<button type="button" class="st-more" data-k="${esc(k)}" aria-label="Show ${list.length - shown.length} more">+${list.length - shown.length}</button>`}</div></li>`;
   }).join('') : '<li class="st-empty">No uploads yet.</li>';
