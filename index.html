@@ -234,6 +234,19 @@ main{padding:4px 16px 40px}
 .hero img.full{padding:0}
 .pe{position:absolute;left:8px;bottom:8px;z-index:2}
 .detail.wish .pe{display:none}
+/* phones: the photo runs edge to edge from the top of the page, with the bar fixed over it; the text keeps its 16px margins (640px column on tablets) */
+body:not(.desk) .detail{padding-top:0}
+body:not(.desk) .dw{max-width:none;padding:0 0 40px}
+body:not(.desk) .dw > :not(.bar,.hero,.wacts){margin-left:max(16px,calc(50% - 320px));margin-right:max(16px,calc(50% - 320px))}
+body:not(.desk) .dw > .wacts{margin-left:0;margin-right:0;padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}
+body:not(.desk) .bar{position:sticky;top:0;z-index:3;height:calc(52px + env(safe-area-inset-top));margin:0 0 calc(-52px - env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;transition:background .15s}
+/* once the photo has scrolled away the bar gets the page color, so it stays readable over the text */
+body:not(.desk) .bar.solid{background:var(--page)}
+body:not(.desk) .hero{box-sizing:content-box;width:100%;max-height:72dvh;padding-top:env(safe-area-inset-top)}
+body:not(.desk) .hero img{top:env(safe-area-inset-top);height:calc(100% - env(safe-area-inset-top))}
+/* photos that still have their background: a white wash keeps Back and Close readable */
+body:not(.desk) .bar:not(.solid):has(+ .hero .full) :is(.back,.dx):not(:hover,:active,:focus-visible){background:rgba(255,255,255,.85)}
+@media(prefers-reduced-motion:reduce){body:not(.desk) .bar{transition:none}}
 /* ghost button; the white wash can't be seen on the white photo and keeps the label readable over a dark piece */
 .pe-b{display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;border:0;border-radius:0;background:rgba(255,255,255,.85);color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
 @media(hover:hover){.pe-b:hover{background:var(--hover-sub)}}
@@ -984,6 +997,10 @@ function fillRows(i) {
   }
   $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="fbk">Material</dt><dd><button type="button" class="catbtn" id="fbbtn" aria-haspopup="dialog" aria-labelledby="fbk fbv"><span id="fbv" class="colv">${i.f.length ? chips(i.f) : '<span class="add">Add material</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="ock">Occasion</dt><dd><button type="button" class="catbtn" id="ocbtn" aria-haspopup="dialog" aria-labelledby="ock ocv"><span id="ocv" class="colv">${i.o.length ? chips(i.o) : '<span class="add">Add occasions</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="mdk">Mood</dt><dd><button type="button" class="catbtn" id="mdbtn" aria-haspopup="dialog" aria-labelledby="mdk mdv"><span id="mdv" class="colv">${i.m.length ? chips(i.m) : '<span class="add">Add moods</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
 }
+// The item page's bar floats over the photo on phones; it gets a background once the photo has scrolled under it
+const detBar = document.querySelector('.detail .bar'), detHero = document.querySelector('.detail .hero');
+function barFill() { detBar.classList.toggle('solid', detHero.getBoundingClientRect().bottom <= detBar.getBoundingClientRect().bottom); }
+$('detail').addEventListener('scroll', barFill, { passive: true });
 function route() {
   const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id) || WISH.find(x => x.id === id) || OUTFITS.find(x => x.id === id), d = $('detail');
   if (!i) { if (!d.hidden) { d.hidden = true; document.body.style.overflow = ''; window.scrollTo(0, lastY); } return; }
@@ -993,9 +1010,9 @@ function route() {
   d.classList.toggle('wish', w || of); $('wacts').hidden = !w; $('oacts').hidden = !of; $('backl').textContent = backTo || (w ? 'Wishlist' : of ? 'Outfits' : 'Closet');
   $('m-lb').hidden = $('m-st').hidden = w || of;
   $('dimg').src = imgOf(i); $('dimg').className = i.p || of ? 'full' : ''; $('dimg').alt = w || of ? i.ti : nm(i);
-  if (w || of) { cur = { ...i, [w ? 'wish' : 'outfit']: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true }); return; }
+  if (w || of) { cur = { ...i, [w ? 'wish' : 'outfit']: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = 0; barFill(); document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true }); return; }
   cur = i; fillRows(i); fillStats(i); setDetailTab('about');
-  d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
+  d.hidden = false; d.scrollTop = 0; barFill(); document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
 }
 
 /* ---- page tabs: Closet / Stats on the closet page, About / Stats on item pages ---- */
