@@ -233,10 +233,11 @@ main{padding:4px 16px 40px}
 .pe{position:absolute;left:8px;bottom:8px;z-index:2}
 .detail.wish .pe{display:none}
 /* phones: the photo runs edge to edge from the top of the page, with the bar fixed over it; the text keeps its 16px margins (640px column on tablets) */
-body:not(.desk) .detail{padding-top:0}
-body:not(.desk) .dw{max-width:none;padding:0 0 40px}
+body:not(.desk) .detail{padding-top:0;padding-bottom:0}
+body:not(.desk) .dw{max-width:none;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
 body:not(.desk) .dw > :not(.bar,.hero,.wacts){margin-left:max(16px,calc(50% - 320px));margin-right:max(16px,calc(50% - 320px))}
-body:not(.desk) .dw > .wacts{margin-left:0;margin-right:0;padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}
+/* the bottom spacing iPhones ask for is inside the button bar, so the bar reaches the bottom of the screen */
+body:not(.desk) .dw > .wacts{margin:0 0 calc(-40px - env(safe-area-inset-bottom));padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}
 body:not(.desk) .bar{position:sticky;top:0;z-index:3;height:calc(52px + env(safe-area-inset-top));margin:0 0 calc(-52px - env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;transition:background .15s}
 /* once the photo has scrolled away the bar gets the page color, so it stays readable over the text */
 body:not(.desk) .bar.solid{background:var(--page)}
