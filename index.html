@@ -535,7 +535,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <button type="button" class="opt" role="menuitem" id="m-st" disabled>Consult stylist</button>
 <button type="button" class="opt danger" role="menuitem" id="m-del">Delete</button></div>
 <div class="sbg" id="dsbg" hidden></div>
-<div class="dlg" id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgp" hidden><h3 id="dlgt">Delete this piece?</h3><p id="dlgp">Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.</p><div class="btns"><button type="button" id="dno">Cancel</button><button type="button" class="danger" id="dyes">Delete permanently</button></div></div>
+<div class="dlg" id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgp" hidden><h3 id="dlgt">Delete this piece?</h3><p id="dlgp">Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.</p><div class="btns"><button type="button" id="dno">Cancel</button><button type="button" class="danger" id="dyes">Delete item</button></div></div>
 <div class="sbg" id="sbg" hidden></div>
 <div class="sheet tall side" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div class="grab" aria-hidden="true"></div><h3 id="sht">Category</h3><button type="button" class="cp-x sx" id="shx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="opts"></div></div>
 <div class="sbg" id="bsbg" hidden></div>
@@ -1461,7 +1461,7 @@ function closeMenu(refocus = true) {
   $('more').setAttribute('aria-expanded', 'false');
   if (refocus) $('more').focus({ preventScroll: true });
 }
-function openConfirm() { const w = cur && cur.wish, of = cur && cur.outfit; $('dlgt').textContent = w ? 'Remove from your wishlist?' : of ? 'Delete this outfit?' : 'Delete this piece?'; $('dlgp').textContent = w ? 'This is permanent. You can add the item again later.' : of ? 'This is permanent. Its pieces stay in your closet.' : 'Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.'; $('dyes').textContent = w ? 'Remove' : 'Delete permanently'; closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
+function openConfirm() { const w = cur && cur.wish, of = cur && cur.outfit; $('dlgt').textContent = w ? 'Remove from your wishlist?' : of ? 'Delete this outfit?' : 'Delete this piece?'; $('dlgp').textContent = w ? 'This is permanent. You can add the item again later.' : of ? 'This is permanent. Its pieces stay in your closet.' : 'Are you sure? This is permanent. The piece will be removed from your Closet on every device, and you can’t undo it.'; $('dyes').textContent = w ? 'Remove' : 'Delete item'; closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
 function closeConfirm() { if (dlg.hidden) return; dlg.hidden = dsbg.hidden = true; dsbg.classList.remove('open'); if (!$('detail').hidden) $('more').focus({ preventScroll: true }); }
 function pushDel(id) {
   if (delOff || !(id in DPEND)) return Promise.resolve();
