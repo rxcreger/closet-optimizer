@@ -499,6 +499,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .pk-mini{flex:1;min-width:0;display:flex;gap:6px;height:44px;margin-left:12px;overflow:hidden}
 .pk-mini .st-t{flex:none;width:33px;height:44px;aspect-ratio:auto}
 .pk-mini .st-t img:not(.full){padding:2px}
+@media(max-width:374px){.pk-mini{gap:4px;margin-left:8px}}
 .pk-more{flex:none;align-self:center;color:var(--ink2);font-weight:400}
 .pk-tray .st-t{border:1px solid var(--line)}
 .pk-all{display:flex;flex-wrap:wrap;gap:12px;max-height:min(300px,38dvh);overflow-y:auto;overscroll-behavior:contain;padding:4px 0 16px}
@@ -2492,7 +2493,9 @@ function pkTray() {
   const l = [...picked].reverse().map(itemOf).filter(Boolean), pic = i => `<span class="st-t"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></span>`; // newest first
   $('pktray').hidden = !l.length; if (!l.length) pkOpen(false);
   $('pkcnt').textContent = `${l.length} selected`;
-  const room = Math.max(2, Math.floor((Math.min(560, innerWidth - 32) - 130) / 39)), n = l.length > room ? room - 1 : l.length; // each thumbnail takes 39px; the last spot becomes "+8"
+  // up to 5 thumbnails on phones, as many as fit on bigger screens; the rest become "+8", which needs 28px
+  const slim = innerWidth < 375, each = slim ? 37 : 39, room = Math.min(560, innerWidth - 32) - (slim ? 109 : 113), most = matchMedia(MOBILE).matches ? 5 : 99;
+  const n = l.length <= Math.min(most, Math.floor((room + 6) / each)) ? l.length : Math.min(most, Math.floor((room - 28) / each));
   $('pkmini').innerHTML = l.slice(0, n).map(pic).join('') + (l.length > n ? `<span class="pk-more">+${l.length - n}</span>` : '');
   $('pkall').innerHTML = l.map(i => `<div class="pk-one">${pic(i)}<button type="button" class="pk-rm" data-i="${i.id}" aria-label="Remove ${esc(titleOf(i))}"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div>`).join('');
 }
