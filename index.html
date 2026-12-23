@@ -65,6 +65,7 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 .addmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:25;width:200px;padding:6px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
 .addmenu[hidden]{display:none}
 .addmenu .opt{justify-content:flex-start;gap:12px}
+.addmenu .opt:disabled{opacity:.4;cursor:default}
 .addmenu .opt svg{visibility:visible;color:var(--ink2)}
 .sub{color:var(--ink2);font-size:14px;margin:0}
 .ptabs{display:flex;gap:20px;margin-top:12px;border-bottom:1px solid var(--line)}
@@ -166,8 +167,9 @@ button.chip{font-family:var(--sans);cursor:pointer}
 <div class="titlebar"><h1>My Closet</h1>
 <div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add" hidden>
-<button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button>
+<button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload</span></button>
 <button type="button" class="opt" role="menuitem" id="a-outfit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.5 6.2c.9.7.4 2.3-.8 2.3H4.3c-1.2 0-1.7-1.6-.8-2.3z"/></svg><span>Create Outfit</span></button>
+<button type="button" class="opt" role="menuitem" id="a-url" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>URL</span></button>
 <button type="button" class="opt" role="menuitem" id="a-wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist item</span></button></div></div>
 <input type="file" id="upfile" accept="image/*" hidden></div>
 <div class="ptabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-outfits" data-tab="outfits" aria-selected="false" aria-controls="grid" tabindex="-1">Outfits</button><button type="button" class="ptab" role="tab" id="t-wish" data-tab="wishlist" aria-selected="false" aria-controls="grid" tabindex="-1">Wishlist</button><button type="button" class="ptab" role="tab" id="t-stats" data-tab="stats" aria-selected="false" aria-controls="stats" tabindex="-1">Stats</button></div>
@@ -1150,7 +1152,7 @@ Promise.all(Object.keys(PENDING).map(id => pushCat(id, false))).then(pullCats);
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullCats(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopImmediatePropagation(); closeSheet(); } }, true);
 
-/* ---- Add menu (desktop): Upload Item opens the file picker ---- */
+/* ---- Add menu (desktop): Upload opens the file picker; URL is coming later ---- */
 const addbtn = $('addbtn'), addmenu = $('addmenu'), upfile = $('upfile');
 function closeAdd(refocus) { if (addmenu.hidden) return; addmenu.hidden = true; addbtn.setAttribute('aria-expanded', 'false'); if (refocus) addbtn.focus({ preventScroll: true }); }
 addbtn.addEventListener('click', () => { const open = addmenu.hidden; addmenu.hidden = !open; addbtn.setAttribute('aria-expanded', String(open)); if (open) $('a-up').focus({ preventScroll: true }); });
