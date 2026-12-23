@@ -112,7 +112,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .rv-bg[hidden]{display:none}.rv-bg b{display:block;font-size:15px;font-weight:500}.rv-bg small{display:block;margin-top:2px;font-size:13px;color:var(--ink2)}
 .rv-tgl{position:relative;flex:none;width:40px;height:24px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
 .rv-tgl::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
-.rv-tgl[aria-checked=true]{background:var(--pri);border-color:var(--pri)}.rv-tgl[aria-checked=true]::after{left:18px}
+[aria-checked=true].rv-tgl,[aria-checked=true]>.rv-tgl{background:var(--pri);border-color:var(--pri)}[aria-checked=true].rv-tgl::after,[aria-checked=true]>.rv-tgl::after{left:18px}
 .rv-row{padding:16px 0;border-bottom:1px solid var(--line)}
 .rv-rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .rv-rl{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
@@ -627,7 +627,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .f-none{margin:0;padding:4px 20px 8px 32px;font-size:14px;line-height:20px;color:var(--muted)}
 .f-foot{flex:none;padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .fpanel.d .f-foot{display:none}
-@media (prefers-reduced-motion:reduce){.fpanel{transition:none}}
+@media (prefers-reduced-motion:reduce){.fpanel,.f-row .rv-tgl::after{transition:none}}
 </style>
 <div class="sbg" id="fbg" hidden></div>
 <div class="fpanel" id="fpanel" role="dialog" aria-modal="true" aria-labelledby="fht" hidden>
@@ -791,31 +791,35 @@ ITEMS.forEach(i => {
   i.h = hay(i);
 });
 const FACETS = { colors: i => i.c, tags: i => i.t, brands: i => i.b ? [i.b] : [], fabrics: i => i.f, occ: i => i.o, moods: i => i.m };
-const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Materials', occ: 'Occasion', moods: 'Mood', seasons: 'Season' };
+const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Materials', occ: 'Occasion', moods: 'Mood', seasons: 'Season', free: 'Not in an outfit' };
 // Outfits filter by their own tags. Seasons sit in the occasion list on pieces, and in their own field on outfits.
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
 const OFACETS = { colors: o => outfitColors(o), occ: o => o.o || [], moods: o => o.m || [], seasons: o => o.sn || [] };
 const SORTS = [['new', 'Last added'], ['old', 'First added']];
-const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], moods: [], sort });
+const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], moods: [], free: false, sort });
 const blankOF = (sort = 'new') => ({ colors: [], occ: [], moods: [], seasons: [], sort });
 const copyF = f => JSON.parse(JSON.stringify(f));
 let F = blankF(), OF = blankOF(), PF = blankF(); // the closet's filters, the outfits' and the select-items screen's
 try { const sv = JSON.parse(localStorage.getItem('wd-outfit-filters')) || {}; for (const k in OF) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) OF[k] = k === 'sort' ? 'old' : sv[k].map(String); } catch (e) {}
-try { const sv = JSON.parse(localStorage.getItem('wd-filters')); if (sv && typeof sv === 'object') { for (const k in F) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) F[k] = k === 'sort' ? 'old' : sv[k].map(String); F.cats = F.cats.filter(k => !k.endsWith('|')); } } catch (e) {}
+try { const sv = JSON.parse(localStorage.getItem('wd-filters')); if (sv && typeof sv === 'object') { for (const k in F) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) F[k] = k === 'sort' ? 'old' : sv[k].map(String); F.free = sv.free === true; F.cats = F.cats.filter(k => !k.endsWith('|')); } } catch (e) {}
 const saveF = () => { try { localStorage.setItem('wd-filters', JSON.stringify(F)); } catch (e) {} };
+// Ids of every piece that is in an outfit. An outfit lists its pieces in "lay", as [{ i: piece id, … }]
+let usedIn = null, usedIds = null;
+const usedPieces = () => { if (usedIn !== OUTFITS) { usedIn = OUTFITS; usedIds = new Set(OUTFITS.flatMap(o => (o.lay || []).map(p => p.i))); } return usedIds; };
 // Within a row any selected value matches; across rows every row must match. A category key is "bottoms|Pants".
 function passFilters(i, f, facets = FACETS) {
   if (f.cats && f.cats.length && !f.cats.some(k => { const [g, sb] = k.split('|'); return i.g === g && (!sb || i.s === sb); })) return false;
+  if (f.free && usedPieces().has(i.id)) return false;
   for (const k in facets) if (f[k].length && !facets[k](i).some(v => f[k].includes(v))) return false;
   return true;
 }
 // Pieces are numbered in the order they were added (w0, w1, …), so the number is the added order.
 const addedAt = i => { const m = /(\d+)$/.exec(i.id); return m ? +m[1] : Infinity; };
 const sortItems = (list, sort) => list.sort((a, b) => sort === 'old' ? addedAt(a) - addedAt(b) : addedAt(b) - addedAt(a));
-const nSel = f => Object.keys(f).reduce((n, k) => n + (k === 'sort' ? (f.sort === 'new' ? 0 : 1) : f[k].length), 0);
+const nSel = f => Object.keys(f).reduce((n, k) => n + (k === 'sort' ? (f.sort === 'new' ? 0 : 1) : k === 'free' ? (f.free ? 1 : 0) : f[k].length), 0);
 // One filters menu serves three lists: the closet, the outfits tab and the select-items screen
 const FMENU = {
-  closet: { get: () => F, set: f => { F = f; saveF(); }, blank: blankF, rows: ['cats', 'sort', 'colors', 'tags', 'brands', 'fabrics', 'occ', 'moods'], facets: FACETS, all: () => ITEMS, inGroup: i => group === 'all' || i.g === group, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'piece', top: () => window.scrollTo({ top: 0 }) },
+  closet: { get: () => F, set: f => { F = f; saveF(); }, blank: blankF, rows: ['cats', 'sort', 'free', 'colors', 'tags', 'brands', 'fabrics', 'occ', 'moods'], facets: FACETS, all: () => ITEMS, inGroup: i => group === 'all' || i.g === group, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'piece', top: () => window.scrollTo({ top: 0 }) },
   outfits: { get: () => OF, set: f => { OF = f; store.set('wd-outfit-filters', JSON.stringify(OF)); }, blank: blankOF, rows: ['sort', 'colors', 'occ', 'moods', 'seasons'], facets: OFACETS, all: () => OUTFITS, inGroup: () => true, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'outfit', top: () => window.scrollTo({ top: 0 }) },
 };
 FMENU.pick = { ...FMENU.closet, get: () => PF, set: f => { PF = f; }, inGroup: i => pkg === 'all' || i.g === pkg, draw: () => pkRender(), btn: 'pkf', badge: 'pkfb', top: () => { $('pkbody').scrollTop = 0; } };
@@ -867,6 +871,7 @@ function fRender() {
   let html = fm.rows[0] === 'cats' ? secHTML('cats', cats, catSummary()) : '';
   html += secHTML('sort', `<div role="radiogroup" aria-label="Sort by">${SORTS.map(([v, l]) => optHTML('sort', v, FD.sort === v, l, null, true)).join('')}</div>`, SORTS.find(x => x[0] === FD.sort)[1]);
   for (const k of fm.rows.filter(k => k !== 'cats' && k !== 'sort')) {
+    if (k === 'free') { html += `<div class="f-sec"><button type="button" class="f-row" role="switch" data-a="free" aria-checked="${FD.free}"><span class="f-lbl">${FNAMES.free}</span><span class="rv-tgl"></span></button></div>`; continue; }
     const vals = facetValues(k);
     const inner = vals.length ? `<div class="f-chips" role="group" aria-label="${FNAMES[k]}">${vals.map(([v, n]) => `<button type="button" class="cp-chip" data-a="v" data-f="${k}" data-v="${esc(v)}" aria-pressed="${FD[k].includes(v)}" aria-label="${esc(v)}, ${n} ${fm.unit}${n === 1 ? '' : 's'}">${k === 'colors' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}</button>`).join('')}</div>` : `<p class="f-none">No ${FNAMES[k].toLowerCase()} added yet.</p>`;
     html += secHTML(k, inner, FD[k].join(', '));
@@ -914,12 +919,14 @@ $('fbody').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, v = b.dataset.v;
   if (a === 'sec' || a === 'cat') { const key = a === 'sec' ? v : 'cat:' + v; fopen.has(key) ? fopen.delete(key) : fopen.add(key); fRender(); return; }
-  if (a === 'sort') FD.sort = v;
+  if (a === 'free') FD.free = !FD.free;
+  else if (a === 'sort') FD.sort = v;
   else if (a === 'c') {
     if (FD.cats.includes(v)) FD.cats = FD.cats.filter(k => k !== v);
     else FD.cats = FD.cats.concat(v);
   } else if (a === 'v') { const f = b.dataset.f; FD[f] = FD[f].includes(v) ? FD[f].filter(x => x !== v) : FD[f].concat(v); }
   fChanged();
+  if (a === 'free') { const t = $('fbody').querySelector('[data-a=free]'); t.setAttribute('aria-checked', !FD.free); void t.offsetHeight; getComputedStyle(t.lastChild, '::after').left; t.setAttribute('aria-checked', FD.free); } // the row was redrawn, so slide the knob from its old side
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !fpanel.hidden) { e.stopImmediatePropagation(); closeFilters(); } }, true);
 addEventListener('hashchange', () => closeFilters(false));
@@ -1040,9 +1047,9 @@ function setTab(t) {
   $('stats').hidden = t !== 'stats';
   if (t === 'stats') renderStats();
 }
-// The numbers above the activity log. An outfit lists its pieces in "lay", as [{ i: piece id, … }]
+// The numbers above the activity log
 function renderKpis() {
-  const used = new Set(OUTFITS.flatMap(o => (o.lay || []).map(p => p.i)));
+  const used = usedPieces();
   const n = ITEMS.length, u = ITEMS.filter(i => used.has(i.id)).length;
   const pct = !u ? 0 : Math.max(1, Math.floor(u / n * 100)); // rounded down, so 100% always means every piece
   const card = (label, v) => `<div class="stat"><dt>${label}</dt><dd>${v}</dd></div>`;
@@ -2057,7 +2064,7 @@ function pullOutfits(list, v) {
   const next = list.filter(o => o && o.id && o.u && !ODEL.includes(o.id));
   if (JSON.stringify(next) !== JSON.stringify(OUTFITS)) {
     OUTFITS = next; saveOutfits();
-    if (tab === 'outfits' || tab === 'stats') render(); // Stats counts outfits
+    if (tab !== 'closet' || F.free) render(); // Insights counts outfits, and the closet can show only pieces in none
     if ($('detail').hidden) { if (location.hash) route(); }
     else if (cur && cur.outfit) { const o = OUTFITS.find(x => x.id === cur.id); if (o) { cur = { ...o, outfit: true }; $('dimg').src = o.u; fillRows(cur); } else { cur = null; location.hash = ''; route(); } }
   }
