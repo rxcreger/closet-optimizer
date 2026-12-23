@@ -245,8 +245,9 @@ body:not(.desk) .hero img{top:env(safe-area-inset-top);height:calc(100% - env(sa
 /* photos that still have their background: a white wash keeps Back and Close readable */
 body:not(.desk) .bar:not(.solid):has(+ .hero .full) :is(.back,.dx):not(:hover,:active,:focus-visible){background:rgba(255,255,255,.85)}
 @media(prefers-reduced-motion:reduce){body:not(.desk) .bar{transition:none}}
-/* ghost button; the white wash can't be seen on the white photo and keeps the label readable over a dark piece */
-.pe-b{display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;border:0;border-radius:0;background:rgba(255,255,255,.85);color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+/* ghost button; over a dark part of the photo it gets a see-through white fill so the label stays readable (see peTone) */
+.pe-b{display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+.pe-b.on-dark{background:rgba(255,255,255,.7)}
 @media(hover:hover){.pe-b:hover{background:var(--hover-sub)}}
 .pe-b:active{background:var(--line)}
 .pe-b:focus-visible{outline:none;background:var(--line)}
@@ -1418,6 +1419,34 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'v
 const pm = $('pm'), pmbg = $('pmbg'), pemenu = $('pemenu');
 let pver = 0, pd = null, pmclosing = 0;
 const savePhotos = () => { try { localStorage.setItem('wd-photos', JSON.stringify(PHS)); } catch (e) {} };
+// Edit Image gets a see-through white fill when the photo is dark behind its label
+let peRun = 0;
+async function peTone() {
+  const run = ++peRun, img = $('dimg'), btn = $('peb'), b = btn.getBoundingClientRect(), box = img.getBoundingClientRect(), src = img.currentSrc || img.src;
+  if (!b.width || !img.complete || !img.naturalWidth) return;
+  let dark = false;
+  try {
+    let pic = img;
+    if (/^https?:/.test(src) && new URL(src).origin !== location.origin) pic = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = no; m.src = src + (src.includes('?') ? '&' : '?') + 'copy=1'; });
+    if (run !== peRun) return;
+    // the icon and text: 8px in from the sides, 20px tall in the middle of the button
+    const left = b.left + 8, top = b.top + (b.height - 20) / 2, w = Math.round(b.width - 16), h = 20;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }), pad = parseFloat(getComputedStyle(img).paddingTop) || 0;
+    const iw = box.width - pad * 2, ih = box.height - pad * 2, k = Math.min(iw / pic.naturalWidth, ih / pic.naturalHeight), dw = pic.naturalWidth * k, dh = pic.naturalHeight * k;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high';
+    x.drawImage(pic, box.left - left + pad + (iw - dw) / 2, box.top - top + pad + (ih - dh) / 2, dw, dh);
+    const px = x.getImageData(0, 0, w, h).data, lin = v => (v / 255) ** 2.2;
+    let n = 0;
+    // below 0.18 brightness, black text drops under a 4.6:1 contrast
+    for (let o = 0; o < px.length; o += 4) if (0.2126 * lin(px[o]) + 0.7152 * lin(px[o + 1]) + 0.0722 * lin(px[o + 2]) < 0.18) n++;
+    dark = n > w * h * 0.03;
+  } catch (e) { dark = true; } // a photo that can't be read gets the fill, to be safe
+  if (run === peRun) btn.classList.toggle('on-dark', dark);
+}
+$('dimg').addEventListener('load', peTone);
+new ResizeObserver(peTone).observe($('peb'));
+new ResizeObserver(peTone).observe($('dimg'));
 function heroPhoto(i) { $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; }
 function closePe(refocus) { if (pemenu.hidden) return; pemenu.hidden = true; $('peb').setAttribute('aria-expanded', 'false'); if (refocus) $('peb').focus({ preventScroll: true }); }
 $('peb').addEventListener('click', () => { const open = pemenu.hidden; pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
