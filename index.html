@@ -218,8 +218,10 @@ main{padding:4px 16px 40px}
 .detail{position:fixed;inset:0;z-index:20;background:var(--page);overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .detail[hidden]{display:none}
 .dw{max-width:640px;margin:0 auto;padding:0 16px 40px}
-.bar{display:flex;align-items:center;height:52px;margin:0 -8px}
-.back{display:flex;align-items:center;gap:2px;height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
+.bar{position:relative;display:flex;align-items:center;justify-content:space-between;height:52px;margin:0 -8px;padding:0 8px}
+.bartitle{position:absolute;left:56px;right:56px;text-align:center;font:400 18px/22px var(--serif);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.back{position:relative;display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:0;background:transparent;color:var(--pri);cursor:pointer}
+.back::after{content:"";position:absolute;inset:-4px}
 @media(hover:hover){
 .addbtn:hover:not(:disabled),.rv-add:hover:not(:disabled),.cp-apply:hover:not(:disabled),.wbtn.pri:hover:not(:disabled){background:var(--hover-pri)}
 .aout:hover:not(:disabled),.dlg .btns button:hover:not(:disabled),.wbtn:not(.pri):hover:not(:disabled),.back:hover{background:var(--hover-sub)}
@@ -236,16 +238,12 @@ main{padding:4px 16px 40px}
 body:not(.desk) .detail{padding-top:0;padding-bottom:0}
 body:not(.desk) .dw{max-width:none;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
 body:not(.desk) .dw > :not(.bar,.hero,.wacts){margin-left:max(16px,calc(50% - 320px));margin-right:max(16px,calc(50% - 320px))}
+body:not(.desk) .bar{height:calc(52px + env(safe-area-inset-top));margin:0;padding:env(safe-area-inset-top) 8px 0}
+body:not(.desk) .bartitle{top:env(safe-area-inset-top);height:52px;display:flex;align-items:center;justify-content:center}
+body:not(.desk) .hero{width:100%;max-height:72dvh}
 /* the bottom spacing iPhones ask for is inside the button bar, so the bar reaches the bottom of the screen */
 body:not(.desk) .dw > .wacts{margin:0 0 calc(-40px - env(safe-area-inset-bottom));padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}
-body:not(.desk) .bar{position:sticky;top:0;z-index:3;height:calc(52px + env(safe-area-inset-top));margin:0 0 calc(-52px - env(safe-area-inset-top));padding:env(safe-area-inset-top) 8px 0;transition:background .15s}
-/* once the photo has scrolled away the bar gets the page color, so it stays readable over the text */
-body:not(.desk) .bar.solid{background:var(--page)}
-body:not(.desk) .hero{box-sizing:content-box;width:100%;max-height:72dvh;padding-top:env(safe-area-inset-top)}
-body:not(.desk) .hero img{top:env(safe-area-inset-top);height:calc(100% - env(safe-area-inset-top))}
 /* photos that still have their background: a white wash keeps Back and Close readable */
-body:not(.desk) .bar:not(.solid):has(+ .hero .full) :is(.back,.dx):not(:hover,:active,:focus-visible){background:rgba(255,255,255,.85)}
-@media(prefers-reduced-motion:reduce){body:not(.desk) .bar{transition:none}}
 /* ghost button; over a dark part of the photo it gets a see-through white fill so the label stays readable (see peTone) */
 .pe-b{display:flex;align-items:center;gap:6px;height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--pri);font-size:14px;line-height:20px;font-weight:500;letter-spacing:.03em;cursor:pointer}
 .pe-b.on-dark{background:rgba(255,255,255,.7)}
@@ -264,7 +262,6 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 /* item header: title with the More button beside it */
 .dhead{display:flex;align-items:center;gap:10px;margin:16px 0 0}
 .desk .dhead{margin:0 0 32px}
-.dhead .more{flex:none;margin:-8px -10px -8px auto}
 .dttl{flex:1;min-width:0;overflow-wrap:anywhere;font:400 24px/29px var(--serif);margin:0}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .hero + .dhead + .ptabs{margin-top:16px}
@@ -331,8 +328,10 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .afoot{padding:8px 16px 0}
 .afoot .cp-apply[disabled]{opacity:.6;cursor:default}
 .aout{width:100%;height:52px;border:1px solid var(--pri);border-radius:0;background:var(--card);color:var(--ink);font:500 16px var(--sans);letter-spacing:.03em;cursor:pointer}
-.more{margin-left:auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--ink);cursor:pointer}
-.more:hover{background:var(--photo)}
+.more{position:relative;margin-left:auto;display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;border:0;border-radius:0;background:none;color:var(--ink);cursor:pointer}
+.more::after{content:"";position:absolute;inset:-4px}
+@media(hover:hover){.more:hover{background:var(--hover-sub)}}
+.more:focus-visible{outline:none;background:var(--line)}
 .msheet .opt:disabled{opacity:.4;cursor:default}
 .msheet .opt.danger,.dlg .danger{color:light-dark(#B3261E,#F2766E)}
 .msheet.pop{left:auto;right:max(16px,calc((100vw - 640px)/2 + 16px));bottom:auto;width:240px;border-radius:12px;padding:6px 0;transform:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 28px rgba(0,0,0,.18);border:1px solid var(--line)}
@@ -550,11 +549,11 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
 <div class="dw">
-<div class="bar"><button type="button" class="back" id="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backl">Closet</span></button><button type="button" class="more dx" id="dx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="bar"><button type="button" class="back" id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="bartitle" id="bartitle">Edit Item</span><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
 <div class="hero"><img id="dimg" alt="">
 <div class="pe owner-only" id="pe"><div class="addmenu" id="pemenu" role="menu" aria-label="Edit image" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div>
 <button type="button" class="pe-b" id="peb" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg><span>Edit Image</span></button></div></div>
-<div class="dhead"><h2 id="dn" class="vh"></h2><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
+<div class="dhead"><h2 id="dn" class="vh"></h2></div>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
 <dl class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></dl>
@@ -1024,22 +1023,18 @@ function fillRows(i) {
   }
   $('drows').innerHTML = `<div class="row pick"><dt id="catk">Category</dt><dd><button type="button" class="catbtn" id="catbtn" aria-haspopup="dialog" aria-labelledby="catk catv"><span id="catv">${esc(catText(i))}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="colk">Colors</dt><dd><button type="button" class="catbtn" id="colbtn" aria-haspopup="dialog" aria-labelledby="colk colv"><span id="colv" class="colv">${i.c.length ? chips(i.c, true) : '<span class="add">Add colors</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="fbk">Material</dt><dd><button type="button" class="catbtn" id="fbbtn" aria-haspopup="dialog" aria-labelledby="fbk fbv"><span id="fbv" class="colv">${i.f.length ? chips(i.f) : '<span class="add">Add material</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="ock">Occasion</dt><dd><button type="button" class="catbtn" id="ocbtn" aria-haspopup="dialog" aria-labelledby="ock ocv"><span id="ocv" class="colv">${i.o.length ? chips(i.o) : '<span class="add">Add occasions</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="mdk">Mood</dt><dd><button type="button" class="catbtn" id="mdbtn" aria-haspopup="dialog" aria-labelledby="mdk mdv"><span id="mdv" class="colv">${i.m.length ? chips(i.m) : '<span class="add">Add moods</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="tgk">Tags</dt><dd><button type="button" class="catbtn" id="tgbtn" aria-haspopup="dialog" aria-labelledby="tgk tgv"><span id="tgv" class="colv">${i.t.length ? chips(i.t) : '<span class="add">Add tags</span>'}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="brk">Brand</dt><dd><button type="button" class="catbtn" id="brbtn" aria-haspopup="dialog" aria-labelledby="brk brv"><span id="brv"${i.b ? '' : ' class="brnone"'}>${esc(i.b || 'Add brand')}</span>${CHEV}</button></dd></div>` + `<div class="row pick"><dt id="szk">Size</dt><dd><button type="button" class="catbtn" id="szbtn" aria-haspopup="dialog" aria-labelledby="szk szv"><span id="szv"${i.z ? '' : ' class="brnone"'}>${esc(i.z || 'Add size')}</span>${CHEV}</button></dd></div>`;
 }
-// The item page's bar floats over the photo on phones; it gets a background once the photo has scrolled under it
-const detBar = document.querySelector('.detail .bar'), detHero = document.querySelector('.detail .hero');
-function barFill() { detBar.classList.toggle('solid', detHero.getBoundingClientRect().bottom <= detBar.getBoundingClientRect().bottom); }
-$('detail').addEventListener('scroll', barFill, { passive: true });
 function route() {
   const id = location.hash.slice(1), i = ITEMS.find(x => x.id === id) || WISH.find(x => x.id === id) || OUTFITS.find(x => x.id === id), d = $('detail');
   if (!i) { if (!d.hidden) { d.hidden = true; document.body.style.overflow = ''; window.scrollTo(0, lastY); } return; }
   if (d.hidden) lastY = window.scrollY;
   const w = WISH.includes(i), of = OUTFITS.includes(i);
   if (d.hidden || !cur || cur.id !== id) backTo = !d.hidden && cur && cur.outfit && !of ? 'Outfit' : ''; // a piece opened from its outfit goes back there
-  d.classList.toggle('wish', w || of); $('wacts').hidden = !w; $('oacts').hidden = !of; $('backl').textContent = backTo || (w ? 'Wishlist' : of ? 'Outfits' : 'Closet');
+  d.classList.toggle('wish', w || of); $('wacts').hidden = !w; $('oacts').hidden = !of; const backName = backTo || (w ? 'Wishlist' : of ? 'Outfits' : 'Closet'); $('back').setAttribute('aria-label', 'Back to ' + backName); $('bartitle').textContent = of ? 'Edit Outfit' : 'Edit Item';
   $('m-lb').hidden = $('m-st').hidden = w || of;
   $('dimg').src = imgOf(i); $('dimg').className = i.p || of ? 'full' : ''; $('dimg').alt = w || of ? i.ti : nm(i);
-  if (w || of) { cur = { ...i, [w ? 'wish' : 'outfit']: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = 0; barFill(); document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true }); return; }
+  if (w || of) { cur = { ...i, [w ? 'wish' : 'outfit']: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true }); return; }
   cur = i; fillRows(i); fillStats(i); setDetailTab('about');
-  d.hidden = false; d.scrollTop = 0; barFill(); document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
+  d.hidden = false; d.scrollTop = 0; document.body.style.overflow = 'hidden'; $('back').focus({ preventScroll: true });
 }
 
 /* ---- page tabs: Closet / Stats on the closet page, About / Stats on item pages ---- */
@@ -1112,7 +1107,6 @@ function setDetailTab(t) {
 tabKeys(document.querySelector('.dtabs'), setDetailTab);
 $('back').addEventListener('click', () => { if (history.length > 1 && location.hash) history.back(); else { location.hash = ''; } setTimeout(route, 50); });
 // Close goes all the way out to the list; Back goes one step (a piece opened from an outfit goes back to it)
-$('dx').addEventListener('click', () => { if (backTo) { location.hash = ''; setTimeout(route, 50); } else $('back').click(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden) $('back').click(); });
 addEventListener('hashchange', () => { closeSheet(); route(); });
 /* ---- category picker (bottom sheet); changes are saved on this device ---- */
