@@ -486,6 +486,25 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .pk-body .grid{margin-top:14px}
 .pk-foot{border-top:1px solid var(--line);background:var(--card)}
 .pk-foot .wbtn{max-width:560px;margin:0 auto}
+/* what's picked so far, from every category: a count and thumbnails that open up so a piece can be taken out */
+.pk-foot:has(.pk-tray:not([hidden])){flex-direction:column;gap:0;padding-top:0}
+.pk-foot:has(.pk-tray:not([hidden])) .wbtn{flex:none;width:100%}
+.pk-tray{width:100%;max-width:560px;margin:0 auto}
+.pk-bar{display:flex;align-items:center;gap:4px;width:100%;height:60px;padding:0;border:0;background:none;color:var(--ink);font:500 14px/20px var(--sans);text-align:left;cursor:pointer}
+.pk-bar svg{flex:none;margin-left:-6px;transition:transform .2s}
+.pk-bar[aria-expanded=true] svg{transform:rotate(180deg)}
+.pk-bar[aria-expanded=true] .pk-mini{display:none}
+.pk-cnt{flex:none}
+.pk-mini{flex:1;min-width:0;display:flex;gap:6px;height:44px;margin-left:12px;overflow:hidden}
+.pk-mini .st-t{flex:none;width:33px;height:44px;aspect-ratio:auto}
+.pk-mini .st-t img:not(.full){padding:2px}
+.pk-more{flex:none;align-self:center;color:var(--ink2);font-weight:400}
+.pk-tray .st-t{border:1px solid var(--line)}
+.pk-all{display:flex;flex-wrap:wrap;gap:12px;max-height:min(300px,38dvh);overflow-y:auto;overscroll-behavior:contain;padding:4px 0 16px}
+.pk-all[hidden]{display:none}
+.pk-one{position:relative;width:76px}
+.pk-rm{position:absolute;right:0;top:0;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;justify-items:end;align-items:start}
+.pk-rm span{display:grid;place-items:center;width:24px;height:24px;margin:4px;border-radius:50%;background:var(--pri);color:var(--onpri)}
 .pt{position:relative;width:100%}
 .pt .ph{transition:background .15s}
 .pt[aria-pressed=true] .ph{background:var(--line)}
@@ -523,7 +542,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .op-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;width:100%}
 .row dd.op-dd{display:block}
 #oacts{grid-template-columns:1fr}
-@media (prefers-reduced-motion:reduce){.pk-ck,.pt .ph{transition:none}}
+@media (prefers-reduced-motion:reduce){.pk-ck,.pt .ph,.pk-bar svg{transition:none}}
 
 </style>
 <section class="detail" id="detail" hidden aria-labelledby="dn">
@@ -688,7 +707,7 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <div class="srow"><label class="search" id="pksbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="pkq" type="search" placeholder="Search by type, color or style" autocomplete="off" enterkeyhint="search" aria-label="Search your closet"><button type="button" class="clear" id="pkqx" aria-label="Clear search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label><button type="button" class="fbtn" id="pkf" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false"></button></div>
 <div class="grid" id="pkg"></div><div class="empty" id="pke" hidden><p>No pieces match that.</p><button type="button" id="pkr">Reset Filters</button></div>
 </div></div>
-<div class="ov-foot pk-foot"><button type="button" class="wbtn pri" id="pkadd" disabled>Add to outfit</button></div>
+<div class="ov-foot pk-foot"><div class="pk-tray" id="pktray" hidden><button type="button" class="pk-bar" id="pkbar" aria-expanded="false" aria-controls="pkall"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span class="pk-cnt" id="pkcnt"></span><span class="pk-mini" id="pkmini" aria-hidden="true"></span></button><div class="pk-all" id="pkall" hidden></div></div><button type="button" class="wbtn pri" id="pkadd" disabled>Add to outfit</button></div>
 </section>
 <div class="sbg" id="ogbg" hidden></div>
 <div class="sheet csheet side" id="ogs" role="dialog" aria-modal="true" aria-labelledby="ogt" hidden><div class="grab" aria-hidden="true"></div>
@@ -2438,10 +2457,26 @@ function pkRender() {
   $('pke').hidden = list.length > 0; paintFilterButton('pick'); pkFoot();
 }
 const pkKey = () => [...picked].sort().join();
-function pkFoot() { const n = picked.size, b = $('pkadd'); b.textContent = n ? `Add to outfit (${n})` : 'Add to outfit'; b.disabled = pkKey() === pkWas; }
+function pkFoot() { const n = picked.size, b = $('pkadd'); b.textContent = n ? `Add to outfit (${n})` : 'Add to outfit'; b.disabled = pkKey() === pkWas; pkTray(); }
+function pkOpen(on) { $('pkbar').setAttribute('aria-expanded', String(on)); $('pkall').hidden = !on; }
+function pkTray() {
+  const l = [...picked].reverse().map(itemOf).filter(Boolean), pic = i => `<span class="st-t"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></span>`; // newest first
+  $('pktray').hidden = !l.length; if (!l.length) pkOpen(false);
+  $('pkcnt').textContent = `${l.length} selected`;
+  const room = Math.max(2, Math.floor((Math.min(560, innerWidth - 32) - 130) / 39)), n = l.length > room ? room - 1 : l.length; // each thumbnail takes 39px; the last spot becomes "+8"
+  $('pkmini').innerHTML = l.slice(0, n).map(pic).join('') + (l.length > n ? `<span class="pk-more">+${l.length - n}</span>` : '');
+  $('pkall').innerHTML = l.map(i => `<div class="pk-one">${pic(i)}<button type="button" class="pk-rm" data-i="${i.id}" aria-label="Remove ${esc(titleOf(i))}"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div>`).join('');
+}
+$('pkbar').addEventListener('click', () => pkOpen($('pkall').hidden));
+$('pkall').addEventListener('click', e => {
+  const b = e.target.closest('.pk-rm'); if (!b) return; const id = b.dataset.i, k = [...$('pkall').children].indexOf(b.parentNode);
+  picked.delete(id); const t = $('pkg').querySelector(`[data-i="${id}"]`); if (t) t.setAttribute('aria-pressed', 'false'); pkFoot();
+  const all = $('pkall').querySelectorAll('.pk-rm'); (all[Math.min(k, all.length - 1)] || $('pkx')).focus({ preventScroll: true });
+});
+addEventListener('resize', () => { if (!pk.hidden) pkTray(); });
 function openPick() {
   picked = new Set(P.map(p => p.i)); pkWas = pkKey(); pkg = 'all'; pkq = $('pkq').value = ''; $('pksbox').classList.remove('has'); PF = blankF();
-  pk.hidden = false; pkRender(); $('pkbody').scrollTop = 0; lockPage(); $('pkx').focus({ preventScroll: true });
+  pk.hidden = false; pkOpen(false); pkRender(); $('pkbody').scrollTop = 0; lockPage(); $('pkx').focus({ preventScroll: true });
 }
 function closePick() { if (pk.hidden) return; pk.hidden = true; $('pkg').innerHTML = ''; lockPage(); $('ocadd').focus({ preventScroll: true }); }
 $('ocadd').addEventListener('click', openPick); $('pkx').addEventListener('click', closePick);
