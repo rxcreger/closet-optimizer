@@ -49,11 +49,11 @@ module.exports = async (req, res) => {
       for (const x of body.fabrics) {
         const name = String(x ?? '').replace(/\s+/g, ' ').trim();
         if (!name) continue;
-        if (name.length > 40) return res.status(400).json({ ok: false, error: 'A fabric is too long' });
+        if (name.length > 40) return res.status(400).json({ ok: false, error: 'A material is too long' });
         if (seen.has(name.toLowerCase())) continue;
         seen.add(name.toLowerCase()); list.push(name);
       }
-      if (list.length > 40) return res.status(400).json({ ok: false, error: 'Too many fabrics' });
+      if (list.length > 40) return res.status(400).json({ ok: false, error: 'Too many materials' });
       const r = await fetch(`${rest}?on_conflict=item_id`, {
         method: 'POST',
         headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
