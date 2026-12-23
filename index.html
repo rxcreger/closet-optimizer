@@ -2136,9 +2136,7 @@ function renderOutfits() {
 }
 function outfitRows(o) {
   $('dn').textContent = o.ti; $('dn').className = 'dttl';
-  const l = piecesOf(o);
-  $('drows').innerHTML = `<div class="row"><dt>Pieces</dt><dd class="op-dd">${l.length ? `<div class="op-th">${l.map(i => `<a class="st-t" href="#${i.id}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(titleOf(i))}" loading="lazy" decoding="async"></a>`).join('')}</div>` : 'No longer in your closet'}</dd></div>`
-    + row('Colors', chips(outfitColors(o), true)) + row('Occasion', chips(o.o || [])) + row('Mood', chips(o.m || [])) + row('Season', chips(o.sn || [])) + row('Tags', chips(o.t || []));
+  $('drows').innerHTML = row('Colors', chips(outfitColors(o), true)) + row('Occasion', chips(o.o || [])) + row('Mood', chips(o.m || [])) + row('Season', chips(o.sn || [])) + row('Tags', chips(o.t || []));
 }
 $('oedit').addEventListener('click', () => { const o = cur && OUTFITS.find(x => x.id === cur.id); if (o) openCanvas(o); });
 
