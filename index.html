@@ -588,7 +588,7 @@ body:not(.desk) #lvdlg.open{transform:none}
 <div class="hero"><img id="dimg" alt=""></div>
 <div class="dhead" id="dhead"><h2 id="dn" class="vh"></h2>
 <div class="dacts owner-only" id="dacts"><div class="pe" id="pe"><button type="button" class="pe-b" id="peb" aria-label="Edit image" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5H5A1.5 1.5 0 0 0 3.5 6V18A1.5 1.5 0 0 0 5 19.5H19A1.5 1.5 0 0 0 20.5 18V11.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/><path d="M18.5 1.5C19.05 4.29 19.71 4.95 22.5 5.5C19.71 6.05 19.05 6.71 18.5 9.5C17.95 6.71 17.29 6.05 14.5 5.5C17.29 4.95 17.95 4.29 18.5 1.5Z" fill="currentColor"/></svg></button>
-<div class="addmenu" id="pemenu" role="menu" aria-label="Edit image" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div></div></div>
+<div class="addmenu" id="pemenu" role="menu" aria-label="Edit image" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span id="pe-bgt">Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div></div></div>
 <button type="button" class="mkout owner-only" id="mkout">Create Outfit</button></div>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
@@ -699,7 +699,7 @@ body:not(.desk) #lvdlg.open{transform:none}
 <div class="rv" id="rv" role="dialog" aria-modal="true" aria-labelledby="rvt" hidden>
 <div class="rv-head"><button type="button" class="rv-ib" id="rvx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="rvt">Review item</h2></div>
 <div class="rv-body" id="rvbody"><div class="rv-left"><div class="rv-ph" id="rvph"><img id="rvimg" alt="Your photo"><button type="button" class="rv-fix" id="rvfix" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5H5A1.5 1.5 0 0 0 3.5 6V18A1.5 1.5 0 0 0 5 19.5H19A1.5 1.5 0 0 0 20.5 18V11.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/><path d="M18.5 1.5C19.05 4.29 19.71 4.95 22.5 5.5C19.71 6.05 19.05 6.71 18.5 9.5C17.95 6.71 17.29 6.05 14.5 5.5C17.29 4.95 17.95 4.29 18.5 1.5Z" fill="currentColor"/></svg>Redo background removal</button><div class="rv-scr" id="rvscr" role="status" hidden><div class="rv-spin"></div><div id="rvscrt">Preparing your piece</div></div></div>
-<div class="rv-bg" id="rvbgrow"><div><b>Remove background</b><small>Cuts the piece out from its photo.</small></div><button type="button" class="rv-tgl" id="rvbg" role="switch" aria-checked="false" aria-label="Remove background"></button></div></div>
+<div class="rv-bg" id="rvbgrow"><div><b>Remove background</b><small id="rvbgs"></small></div><button type="button" class="rv-tgl" id="rvbg" role="switch" aria-checked="false" aria-label="Remove background"></button></div></div>
 <div class="rv-fields" id="rvf"></div></div>
 <div class="rv-foot"><button type="button" class="rv-btn rv-disc" id="rvdisc">Discard</button><button type="button" class="rv-btn rv-add" id="rvadd">Add to closet</button></div>
 <div class="rv-sbg" id="rvsbg" hidden></div>
@@ -1418,22 +1418,23 @@ async function rvToggleBg() {
 // pre: { wish } adds to the wishlist; { from, cut } moves a wishlist piece into the closet
 async function rvStart(file, pre = {}) {
   if (!owner || !file) return;
-  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', b: '', z: '', busy: true, bgOn: true, ...pre };
+  rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', b: '', z: '', busy: true, bgOn: !!pre.cutout, ...pre }; // the background stays until the owner asks for it to go: each removal is a paid image
   if (rvd.wish) cur = rvd; // the Brand and Size pickers edit this draft
   $('rvt').textContent = 'Review item'; $('rvadd').textContent = rvd.wish ? 'Add to wishlist' : rvd.from ? 'Add to wardrobe' : 'Add to closet';
-  $('rvbgrow').hidden = !!rvd.cutout; document.body.classList.add('rvopen');
+  $('rvbgrow').hidden = !!rvd.cutout; $('rvbgs').textContent = 'Optional. ' + (rvd.wish ? 'You can also do this when you add it to your closet.' : 'You can also do this later from Edit image.'); document.body.classList.add('rvopen');
   rvEl.hidden = false; document.body.style.overflow = 'hidden'; $('rvimg').removeAttribute('src');
-  $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', 'true');
+  $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', String(rvd.bgOn));
   rvRender();
   const d = rvd;
   try {
     const ph = await rvLoad(file); if (rvd !== d) return; Object.assign(rvd, ph);
+    if (!rvd.cutout && pmClearBg(await rvLoadImg(ph.url))) { if (rvd !== d) return; rvd.cutout = rvd.bgOn = true; $('rvbgrow').hidden = true; } // picked a picture that is already cut out
+    if (rvd !== d) return;
     if (rvd.cutout) rvd.cut = { url: rvd.url, ratio: rvd.ratio };
     // a deleted piece's number is never used again, or the new piece would count as deleted too
     rvd.id = rvd.wish ? 'x' + Date.now().toString(36) : 'w' + (Math.max(0, ...[...ITEMS.map(i => i.id), ...DEL].map(id => parseInt(String(id).slice(1), 10) || 0)) + 1);
     d.url0 = d.url; $('rvimg').src = d.url; $('rvx').focus({ preventScroll: true });
-    rvBusy(true, rvd.cutout ? 'Filling in the details…' : 'Removing background…');
-    await Promise.all(rvd.wish ? [rvRemoveBg()] : [rvRemoveBg(), rvSuggest()]);
+    if (!rvd.wish) { rvBusy(true, 'Filling in the details…'); await rvSuggest(); }
     if (rvd === d) { rvBusy(false); rvShowImg(); rvRender(); }
   } catch (e) { if (rvd !== d) return; rvEnd(); rvToast('Could not open the photo', e.message, true); }
 }
@@ -1525,8 +1526,9 @@ const pm = $('pm'), pmbg = $('pmbg'), pemenu = $('pemenu');
 let pver = 0, pd = null, pmclosing = 0;
 const savePhotos = () => { try { localStorage.setItem('wd-photos', JSON.stringify(PHS)); } catch (e) {} };
 function heroPhoto(i) { $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; }
+const pmName = i => i.p ? 'Remove background' : 'Redo background removal'; // p: the photo still has its background
 function closePe(refocus) { if (pemenu.hidden) return; pemenu.hidden = true; $('peb').setAttribute('aria-expanded', 'false'); if (refocus) $('peb').focus({ preventScroll: true }); }
-$('peb').addEventListener('click', () => { const open = pemenu.hidden; pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
+$('peb').addEventListener('click', () => { const open = pemenu.hidden; if (open) $('pe-bgt').textContent = pmName(cur); pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
 document.addEventListener('click', e => { if (!e.target.closest('#pe')) closePe(false); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || (pemenu.hidden && pm.hidden)) return; e.stopImmediatePropagation(); if (pm.hidden) closePe(true); else leavePm(); }, true);
 // Reasons to pick from; /api/removebg turns the keys into instructions
@@ -1548,7 +1550,7 @@ function pmPaint() {
   $('pmwhy').querySelectorAll('.chip').forEach(b => { const on = d.why.has(b.dataset.why); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = busy; }); $('pmsay').disabled = busy;
   // one black button at a time: redo once something is asked for, otherwise save
   const ready = cut ? d.at !== d.base : !!(d.k && d.url && !d.on), ask = !!cut && asked, retry = !cut && d.on && !!d.small;
-  $('pmgo').hidden = !(ask || retry || (cut && !ready)); $('pmgo').disabled = busy || !(ask || retry);
+  $('pmgo').hidden = !(ask || retry || (cut && !ready)); $('pmgo').disabled = busy || !(ask || retry); $('pmgo').textContent = retry ? 'Remove background' : 'Redo background removal';
   $('pmsave').hidden = !ready; $('pmsave').disabled = busy; $('pmsave').classList.toggle('pri', !ask); $('pmsave').textContent = d.up ? 'Use this photo' : 'Save photo';
   $('pmerr').textContent = d.err || '';
 }
@@ -1574,8 +1576,8 @@ async function pmCut() {
 // file: a photo to use instead; up: the Review item draft whose cutout needs fixing; with neither, the current photo of the open item
 async function openPm(file, up) {
   if (!owner || (!up && (!cur || cur.wish || cur.outfit))) return;
-  const i = up || cur, d = pd = { item: i, up, k: file ? 1 : 0, on: true, vers: [], at: 0, base: -1, why: new Set(), busy: 'Opening the photo…' };
-  clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : 'Redo background removal'; $('pmsay').value = ''; pmPaint();
+  const i = up || cur, d = pd = { item: i, up, k: file ? 1 : 0, on: !file, vers: [], at: 0, base: -1, why: new Set(), busy: 'Opening the photo…' };
+  clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : up ? 'Redo background removal' : pmName(i); $('pmsay').value = ''; pmPaint();
   pm.hidden = pmbg.hidden = false; void pm.offsetHeight; pm.classList.add('open'); pmbg.classList.add('open'); $('pmx').focus({ preventScroll: true });
   if (up) { Object.assign(d, { ref: up.org ? up.org.small : up.cutout ? null : up.small, url: up.url, vers: [up.cut], base: 0, busy: '' }); pmPaint(); return; }
   const web = src => /^https?:/.test(src);
@@ -1591,7 +1593,7 @@ async function openPm(file, up) {
       file = im; d.org = !!own.k && !og; // saving the cutout would lose this photo
     } else d.org = true;
     const ph = await rvLoad(file); if (pd !== d) return;
-    Object.assign(d, ph, { ref: ph.small }); await pmCut();
+    Object.assign(d, ph, { ref: ph.small, busy: '' }); if (d.k) pmPaint(); else await pmCut(); // a new photo keeps its background until the switch is turned on
   } catch (e) { if (pd === d) { d.busy = ''; d.err = e.message; pmPaint(); } }
 }
 // A cutout has see-through corners; a photo with its background doesn't
