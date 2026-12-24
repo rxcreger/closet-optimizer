@@ -1367,19 +1367,35 @@ async function rvKeyOut(src, magenta) { // magenta: the backdrop used for green 
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
   let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  // How far a pixel leans to the backdrop's color, and how bright that color is in it
+  const lean = (r, g, b) => magenta ? Math.min(r, b) - g : g - Math.max(r, b), top = (r, g, b) => magenta ? Math.min(r, b) : g;
+  // The backdrop as the image model painted it: the middle color along the edges of the picture
+  const rim = []; for (let i = 0; i < c.width; i += 4) rim.push(i, i + (c.height - 1) * c.width); for (let i = 0; i < c.height; i += 4) rim.push(i * c.width, i * c.width + c.width - 1);
+  const flat = rim.map(n => [p[n * 4], p[n * 4 + 1], p[n * 4 + 2]]).filter(v => lean(...v) > 100).sort((u, v) => lean(...u) - lean(...v)), bg = flat.length ? flat[flat.length >> 1] : magenta ? [255, 0, 255] : [0, 255, 0];
+  const full = lean(...bg), pure = full / top(...bg);
+  // Each pixel is part piece, part backdrop. Thin or shiny parts (chains, rings, lace) are mostly mixed pixels, so the backdrop's share is taken out of them rather than dropping them.
   for (let k = 0, n = 0; k < p.length; k += 4, n++) {
-    const r = p[k], g = p[k + 1], b = p[k + 2], dom = magenta ? Math.min(r, b) - g : g - Math.max(r, b), top = magenta ? Math.min(r, b) : g;
-    if (dom > 45 && top > 110) p[k + 3] = 0;
-    else if (dom > 12 && top > 70) { const t = Math.max(0, 1 - (dom - 12) / 33); p[k + 3] = Math.round(255 * t); if (magenta) { p[k] = Math.min(r, g + 6); p[k + 2] = Math.min(b, g + 6); } else p[k + 1] = Math.min(g, Math.max(r, b) + 6); }
+    const v = [p[k], p[k + 1], p[k + 2]], dom = lean(...v), t = top(...v);
+    if (dom > 12 && t > 70) {
+      const share = Math.max(dom / full, t > 110 ? Math.min(1, (dom / t / pure - .8) / .12) : 0); // the second part: a shadow on the backdrop is backdrop too
+      const a = Math.min(1, Math.max(0, (.88 - share) / .7)), left = Math.max(.1, 1 - Math.min(share, dom / full));
+      for (let q = 0; q < 3; q++) p[k + q] = Math.min(255, Math.max(0, (v[q] - (1 - left) * bg[q]) / left));
+      if (magenta) { p[k] = Math.min(p[k], p[k + 1] + 6); p[k + 2] = Math.min(p[k + 2], p[k + 1] + 6); } else p[k + 1] = Math.min(p[k + 1], Math.max(p[k], p[k + 2]) + 6);
+      p[k + 3] = Math.round(255 * a);
+    }
     if (p[k + 3] > 24) { const px = n % c.width, py = (n / c.width) | 0; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
   }
   if (x1 <= x0 || y1 <= y0) throw new Error('Could not find the piece');
-  // the backdrop's tint on the last few pixels before the edge, where dark pieces would show a green line
-  const W = c.width, near = [-3, 3, -3 * W, 3 * W, -1, 1, -W, W];
-  for (let k = 0, n = 0; k < p.length; k += 4, n++) {
-    const r = p[k], g = p[k + 1], b = p[k + 2], dom = magenta ? Math.min(r, b) - g : g - Math.max(r, b);
-    if (dom > 0 && p[k + 3] && near.some(o => p[(n + o) * 4 + 3] === 0)) { if (magenta) { p[k] = r - dom; p[k + 2] = b - dom; } else p[k + 1] = g - dom; }
+  // The last few pixels before the edge still carry some of the backdrop's tint. Give them the tint of the piece just inside, or for thin parts with no inside, a neutral metal one.
+  const W = c.width, ring = (m, all) => all ? [-m, m, -m * W, m * W, -m - m * W, m - m * W, m * W - m, m * W + m] : [-m, m, -m * W, m * W], near = [...ring(1), ...ring(3), ...ring(5)], inside = ring(9, true);
+  const base = n => magenta ? p[n * 4 + 1] : Math.max(p[n * 4], p[n * 4 + 2]), tilt = n => lean(p[n * 4], p[n * 4 + 1], p[n * 4 + 2]), fix = [];
+  for (let n = 0; n < p.length / 4; n++) {
+    if (!p[n * 4 + 3] || !near.some(o => p[(n + o) * 4 + 3] < 40)) continue;
+    const solid = inside.map(o => n + o).filter(m => p[m * 4 + 3] === 255 && base(m) > 20);
+    const like = solid.length > 2 ? Math.min(.05, solid.reduce((t, m) => t + tilt(m) / base(m), 0) / solid.length) * base(n) : magenta ? 0 : -.25 * Math.abs(p[n * 4] - p[n * 4 + 2]);
+    if (tilt(n) > like) fix.push(n, tilt(n) - like);
   }
+  for (let i = 0; i < fix.length; i += 2) { const k = fix[i] * 4, by = fix[i + 1]; if (magenta) { p[k] -= by; p[k + 2] -= by; } else p[k + 1] -= by; }
   x.putImageData(d, 0, 0);
   const pad = Math.max(24, Math.round(Math.max(x1 - x0, y1 - y0) * 0.04)), w = x1 - x0 + 1 + pad * 2, h = y1 - y0 + 1 + pad * 2;
   const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(c, x0, y0, x1 - x0 + 1, y1 - y0 + 1, pad, pad, x1 - x0 + 1, y1 - y0 + 1);
@@ -1412,9 +1428,10 @@ function rvKeep(d) {
 }
 // Which piece in the photo to keep, for the image model: "Navy Silk pants". Empty when nothing says what it is.
 const cutName = i => i.ti || i.s ? titleOf(i) : '';
+const cutAs = i => ({ name: cutName(i), ...(['shoes', 'bags', 'accessories'].includes(i.g) ? { flat: true } : {}), ...(pmMagenta(i) ? { key: 'magenta' } : {}) }); // flat: no ghost mannequin look
 async function rvRemoveBg() {
   const d = rvd; if (!d || d.cut) return;
-  try { const j = await rvApi('/api/removebg', { image: d.small, name: cutName(d) }); d.cut = await rvKeyOut(j.image); d.bgOn = true; }
+  try { const j = await rvApi('/api/removebg', { image: d.small, ...cutAs(d) }); d.cut = await rvKeyOut(j.image, pmMagenta(d)); d.bgOn = true; }
   catch (e) { d.bgOn = false; if (rvd === d) rvToast('Background not removed', e.status === 503 ? 'Background removal isn’t set up yet' : e.message, true); }
 }
 async function rvSuggest() {
@@ -1586,7 +1603,7 @@ async function pmFlat(src, magenta) {
 async function pmCut() {
   const d = pd, magenta = pmMagenta(d.item), old = d.vers[d.at], ask = old && pmAsk(); d.err = ''; d.busy = old ? 'Redoing background removal…' : 'Removing background…'; pmPaint(); $('pmb').scrollTop = 0;
   try {
-    const j = await rvApi('/api/removebg', { ...(old ? { ...(d.ref ? { image: d.ref } : {}), redo: { cutout: await pmFlat(old.url, magenta), ...ask } } : { image: d.small, name: cutName(d.item) }), ...(magenta ? { key: 'magenta' } : {}) });
+    const j = await rvApi('/api/removebg', { ...(old ? { ...(d.ref ? { image: d.ref } : {}), redo: { cutout: await pmFlat(old.url, magenta), ...ask } } : { image: d.small }), ...cutAs(d.item) });
     const v = await rvKeyOut(j.image, magenta); if (pd !== d) return;
     d.vers.push(v); d.at = d.vers.length - 1; d.on = true; pmClear();
   } catch (e) { if (pd !== d) return; if (!d.vers.length) d.on = !d.k; d.err = e.status === 503 ? 'Background removal isn’t set up yet.' : (old ? 'That didn’t work: ' : 'The background wasn’t removed: ') + e.message; }

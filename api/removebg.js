@@ -1,7 +1,7 @@
 // Vercel function: /api/removebg
 // POST { image: "data:image/jpeg;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 //   -> { ok, image: "data:image/png;base64,..." }  the piece on a flat green background; the page cuts the green out.
-//   Clothes come back in the ghost mannequin look. Add name ("navy pants") to say which piece in the photo it is.
+//   Clothes come back in the ghost mannequin look. Add name ("navy pants") to say which piece in the photo it is, and flat: true for shoes, bags and accessories.
 //   Add key: "magenta" for a magenta (#FF00FF) background instead, for pieces that are green themselves.
 //   Add redo: { cutout, reasons: ["cut", "gap"], note } to correct an earlier cutout: cutout is that cutout on the same flat
 //   background, image is the photo it was made from (leave image out if only the cutout is left).
@@ -23,7 +23,10 @@ async function readBody(req) {
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image';
 // One paid image does both: the cutout, and for clothes the ghost mannequin look (the same rules as Becca's ghost-mannequin-edit skill).
 const GHOST = 'Show it as a ghost mannequin (invisible mannequin) product image: seen straight from the front, with its natural 3D worn shape, filled out as if worn by an invisible body and never flat. Where it opens, such as the neckline, waistband, cuffs, armholes and hems, show the inside back of the garment so it looks hollow. Complete any part of it that was hidden by hair, arms, a bag or another garment.';
-const prompt = name => `Isolate ${name ? `the ${name}` : 'the main clothing item, shoe, bag or accessory'} in this photo. Remove the person, mannequin, hanger, hands, hair, skin, every other garment or item and the whole background. If it is a garment: ${GHOST} If it is a shoe, bag or other accessory, keep its own shape and angle. Keep the item's exact color, texture, print, stitching, hardware, logos and proportions, with no new details. Place it whole and centered on a flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor. Leave a margin around it.`;
+const OWN = "keep its own shape, angle and position exactly as in the photo, and don't show it as if worn";
+// Shiny parts would mirror the backdrop, and the page would cut those green spots out with it.
+const NOSPILL = 'The green is only a backdrop and gives off no light: no green reflection, tint or glow on the item. Shiny metal, glass and glossy parts reflect only neutral white and gray, and stay solid and fully visible, however thin they are. Openings that go through the item, such as rings, chain links and handles, show the plain backdrop.';
+const prompt = (name, flat) => `Isolate ${name ? `the ${name}` : 'the main clothing item, shoe, bag or accessory'} in this photo. Remove the person, mannequin, hanger, hands, hair, skin, every other garment or item and the whole background. ${flat ? `It is an accessory, so ${OWN}.` : `If it is a garment: ${GHOST} If it is a shoe, bag, belt, jewelry or other accessory, ${OWN}.`} Keep the item's exact color, texture, print, stitching, hardware, logos and proportions, with no new details. Place it whole and centered on a flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor. Leave a margin around it. ${NOSPILL}`;
 
 // What the owner can pick in the Redo background removal sheet (PMWHY in index.html), as the image model is told it
 const REASONS = {
@@ -41,7 +44,7 @@ function redoPrompt(redo, hasPhoto) {
   const reshape = Array.isArray(redo.reasons) && redo.reasons.includes('ghost');
   const cut = hasPhoto ? 'Image 2' : 'This image', ref = hasPhoto ? 'Image 1 is the original photo. ' : '';
   const how = hasPhoto ? 'using image 1 as the reference for what the item really looks like' : "continuing the item's own shape, material and pattern";
-  return `${ref}${cut} is a cutout of the main item on a flat chroma green (#00FF00) background, and it has mistakes. Fix all of these, ${how}:\n${asks.map((a, n) => `${n + 1}. ${a}`).join('\n')}\nChange nothing else: keep the same item, ${reshape ? '' : 'angle, position, size, '}color, texture, stitching and logos as in ${cut.toLowerCase()}, with nothing added. Return only the corrected cutout, complete and uncropped, on the same flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor.`;
+  return `${ref}${cut} is a cutout of the main item on a flat chroma green (#00FF00) background, and it has mistakes. Fix all of these, ${how}:\n${asks.map((a, n) => `${n + 1}. ${a}`).join('\n')}\nChange nothing else: keep the same item, ${reshape ? '' : 'angle, position, size, '}color, texture, stitching and logos as in ${cut.toLowerCase()}, with nothing added. Return only the corrected cutout, complete and uncropped, on the same flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor. ${NOSPILL}`;
 }
 
 // Same endpoint also handles { image, options } -> { ok, suggestion }: Gemini looks at the photo and picks
@@ -121,9 +124,9 @@ module.exports = async (req, res) => {
     const photos = (redo ? [body.image, redo.cutout] : [body.image]).filter((v, n) => !(redo && n === 0 && !v)).map(v => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')));
     if (photos.some(m => !m)) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
     const name = String(body.name || '').replace(/[^\p{L}\p{N} '&-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).toLowerCase(); // such as "navy pants", so other garments in the photo are left out
-    const ask = redo ? redoPrompt(redo, photos.length > 1) : prompt(name);
+    const ask = redo ? redoPrompt(redo, photos.length > 1) : prompt(name, body.flat === true);
     if (!ask) return res.status(400).json({ ok: false, error: 'Say what should change' });
-    const text = body.key === 'magenta' ? ask.replaceAll('chroma green (#00FF00)', 'chroma magenta (#FF00FF)') : ask;
+    const text = body.key === 'magenta' ? ask.replaceAll('chroma green (#00FF00)', 'chroma magenta (#FF00FF)').replace('The green is only', 'The magenta is only').replace('no green reflection', 'no magenta reflection') : ask;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
       body: JSON.stringify({ contents: [{ parts: [{ text }, ...photos.map(m => ({ inlineData: { mimeType: m[1], data: m[2] } }))] }], generationConfig: { responseModalities: ['IMAGE'] } }),
