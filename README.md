@@ -24,6 +24,8 @@ Signed in, Edit item on an item's photo redoes its background removal or replace
 
 Background removal is optional. A new piece, a wishlist item or a replaced photo keeps its background until the Remove background switch is turned on, or until Remove background is picked later in the image menu on the piece's page.
 
+Clothes come back in the ghost mannequin look (3D shape, inside back showing) from the same single image; shoes, bags and accessories are only cut out. The page sends the piece's title so other garments in the photo are left out.
+
 Redo background removal (on the photo in the Review item step, and in the image menu on a piece's page) sends the current cutout, the original photo when there is one, the picked reasons and a note to `/api/removebg` as `redo`. Each try is one generated image on the Gemini bill, saved or not.
 
 The photo each cutout was made from is kept too, so later corrections can look at it. It is saved on upload, for wishlist items and on Replace item photo, at up to 1400 pixels. Originals can show a room or a person, so they go in a private bucket, `closet-originals`, which `/api/items` makes the first time and only opens for the edit key. Deleting a piece deletes its originals. Pieces added before this have none, and their corrections work from the cutout.

@@ -1393,9 +1393,11 @@ function rvKeep(d) {
   const image = d.org ? d.org.url : d.cutout ? '' : d.url; if (!image) return Promise.resolve(true);
   d.og = d.og || ogNew(); return ogSave(d.id, d.og, image);
 }
+// Which piece in the photo to keep, for the image model: "Navy Silk pants". Empty when nothing says what it is.
+const cutName = i => i.ti || i.s ? titleOf(i) : '';
 async function rvRemoveBg() {
   const d = rvd; if (!d || d.cut) return;
-  try { const j = await rvApi('/api/removebg', { image: d.small }); d.cut = await rvKeyOut(j.image); d.bgOn = true; }
+  try { const j = await rvApi('/api/removebg', { image: d.small, name: cutName(d) }); d.cut = await rvKeyOut(j.image); d.bgOn = true; }
   catch (e) { d.bgOn = false; if (rvd === d) rvToast('Background not removed', e.status === 503 ? 'Background removal isn’t set up yet' : e.message, true); }
 }
 async function rvSuggest() {
@@ -1421,7 +1423,7 @@ async function rvStart(file, pre = {}) {
   rvd = { c: [], t: [], m: [], o: [], f: [], g: '', s: '', ti: '', b: '', z: '', busy: true, bgOn: !!pre.cutout, ...pre }; // the background stays until the owner asks for it to go: each removal is a paid image
   if (rvd.wish) cur = rvd; // the Brand and Size pickers edit this draft
   $('rvt').textContent = 'Review item'; $('rvadd').textContent = rvd.wish ? 'Add to wishlist' : rvd.from ? 'Add to wardrobe' : 'Add to closet';
-  $('rvbgrow').hidden = !!rvd.cutout; $('rvbgs').textContent = 'Optional. ' + (rvd.wish ? 'You can also do this when you add it to your closet.' : 'You can also do this later from Edit image.'); document.body.classList.add('rvopen');
+  $('rvbgrow').hidden = !!rvd.cutout; $('rvbgs').textContent = 'Optional. Clothes get the ghost mannequin look. ' + (rvd.wish ? 'You can also do this when you add it to your closet.' : 'You can also do this later from Edit image.'); document.body.classList.add('rvopen');
   rvEl.hidden = false; document.body.style.overflow = 'hidden'; $('rvimg').removeAttribute('src');
   $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', String(rvd.bgOn));
   rvRender();
@@ -1532,7 +1534,7 @@ $('peb').addEventListener('click', () => { const open = pemenu.hidden; if (open)
 document.addEventListener('click', e => { if (!e.target.closest('#pe')) closePe(false); });
 addEventListener('keydown', e => { if (e.key !== 'Escape' || (pemenu.hidden && pm.hidden)) return; e.stopImmediatePropagation(); if (pm.hidden) closePe(true); else leavePm(); }, true);
 // Reasons to pick from; /api/removebg turns the keys into instructions
-const PMWHY = [['cut', 'Cut off too much'], ['gap', 'Fill a gap'], ['bg', 'Left background in'], ['edge', 'Rough edges'], ['color', 'Color changed']];
+const PMWHY = [['cut', 'Cut off too much'], ['gap', 'Fill a gap'], ['bg', 'Left background in'], ['edge', 'Rough edges'], ['color', 'Color changed'], ['ghost', 'Not ghost mannequin']];
 $('pmwhy').innerHTML = PMWHY.map(([k, l]) => `<button type="button" class="chip" data-why="${k}" aria-pressed="false">${l}</button>`).join('');
 // The sheet's state. vers: the cutouts so far, at: the one showing, base: the one already in use (-1 when all are new), up: the Review item draft being fixed
 const pmAsk = () => ({ reasons: [...pd.why], note: $('pmsay').value.trim() });
@@ -1567,7 +1569,7 @@ async function pmFlat(src, magenta) {
 async function pmCut() {
   const d = pd, magenta = pmMagenta(d.item), old = d.vers[d.at], ask = old && pmAsk(); d.err = ''; d.busy = old ? 'Redoing background removal…' : 'Removing background…'; pmPaint(); $('pmb').scrollTop = 0;
   try {
-    const j = await rvApi('/api/removebg', { ...(old ? { ...(d.ref ? { image: d.ref } : {}), redo: { cutout: await pmFlat(old.url, magenta), ...ask } } : { image: d.small }), ...(magenta ? { key: 'magenta' } : {}) });
+    const j = await rvApi('/api/removebg', { ...(old ? { ...(d.ref ? { image: d.ref } : {}), redo: { cutout: await pmFlat(old.url, magenta), ...ask } } : { image: d.small, name: cutName(d.item) }), ...(magenta ? { key: 'magenta' } : {}) });
     const v = await rvKeyOut(j.image, magenta); if (pd !== d) return;
     d.vers.push(v); d.at = d.vers.length - 1; d.on = true; pmClear();
   } catch (e) { if (pd !== d) return; if (!d.vers.length) d.on = !d.k; d.err = e.status === 503 ? 'Background removal isn’t set up yet.' : (old ? 'That didn’t work: ' : 'The background wasn’t removed: ') + e.message; }
