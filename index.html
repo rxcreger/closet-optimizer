@@ -256,6 +256,9 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dhead:not(.acts) > :not(#dn){display:none}
 .dhead.acts{position:relative;justify-content:space-between;padding:16px}
 body:not(.desk) .dw > .dhead.acts{margin:0;padding:16px max(16px,calc(50% - 320px));background:var(--surface-page)}
+.desk .dhead.acts{padding:16px 0}
+.dacts{display:flex;align-items:center;gap:4px}
+.dacts .more{margin:0}
 .pe{position:relative}
 .pe .addmenu{right:auto;left:0;width:280px}
 .pe-b{position:relative;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:0;background:none;color:var(--pri);cursor:pointer}
@@ -561,8 +564,8 @@ body:not(.desk) #lvdlg.open{transform:none}
 <div class="bar"><button type="button" class="back" id="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="bartitle" id="bartitle">Edit Item</span><button type="button" class="more owner-only" id="more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button></div>
 <div class="hero"><img id="dimg" alt=""></div>
 <div class="dhead" id="dhead"><h2 id="dn" class="vh"></h2>
-<div class="pe owner-only" id="pe"><button type="button" class="pe-b" id="peb" aria-label="Edit image" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5H5A1.5 1.5 0 0 0 3.5 6V18A1.5 1.5 0 0 0 5 19.5H19A1.5 1.5 0 0 0 20.5 18V11.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/><path d="M18.5 1.5C19.05 4.29 19.71 4.95 22.5 5.5C19.71 6.05 19.05 6.71 18.5 9.5C17.95 6.71 17.29 6.05 14.5 5.5C17.29 4.95 17.95 4.29 18.5 1.5Z" fill="currentColor"/></svg></button>
-<div class="addmenu" id="pemenu" role="menu" aria-label="Edit image" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div></div>
+<div class="dacts owner-only" id="dacts"><div class="pe" id="pe"><button type="button" class="pe-b" id="peb" aria-label="Edit image" aria-haspopup="menu" aria-expanded="false" aria-controls="pemenu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5H5A1.5 1.5 0 0 0 3.5 6V18A1.5 1.5 0 0 0 5 19.5H19A1.5 1.5 0 0 0 20.5 18V11.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/><path d="M18.5 1.5C19.05 4.29 19.71 4.95 22.5 5.5C19.71 6.05 19.05 6.71 18.5 9.5C17.95 6.71 17.29 6.05 14.5 5.5C17.29 4.95 17.95 4.29 18.5 1.5Z" fill="currentColor"/></svg></button>
+<div class="addmenu" id="pemenu" role="menu" aria-label="Edit image" hidden><button type="button" class="opt" role="menuitem" id="pe-bg"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5M20 4v4.5h-4.5"/></svg><span>Redo background removal</span></button><button type="button" class="opt" role="menuitem" id="pe-new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/></svg><span>Replace item photo</span></button></div></div></div>
 <button type="button" class="mkout owner-only" id="mkout">Create Outfit</button></div>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
@@ -1051,7 +1054,13 @@ function autoTitle(i) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 const titleOf = i => i.ti || autoTitle(i);
-function setHead(title, acts) { $('dn').textContent = title; $('dn').className = acts ? 'vh' : 'dttl'; $('dhead').classList.toggle('acts', !!acts); }
+function setHead(title, acts) { $('dn').textContent = title; $('dn').className = acts ? 'vh' : 'dttl'; $('dhead').classList.toggle('acts', !!acts); placeMore(); }
+// More sits beside the image button on bigger screens, and in the bar everywhere else
+function placeMore() {
+  const to = document.body.classList.contains('desk') && $('dhead').classList.contains('acts') ? $('dacts') : document.querySelector('.dw > .bar');
+  if ($('more').parentNode !== to) { if (!msheet.hidden) closeMenu(false); to.append($('more')); }
+}
+new MutationObserver(placeMore).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 function fillRows(i) {
   if (i.wish) { wishRows(i); return; }
   if (i.outfit) { outfitRows(i); return; }
@@ -1543,7 +1552,8 @@ function openMenu() {
   clearTimeout(mclosing);
   const pop = !matchMedia('(pointer:coarse), (max-width:700px)').matches;
   msheet.classList.toggle('pop', pop); msbg.classList.toggle('clear', pop);
-  if (pop) msheet.style.top = ($('more').getBoundingClientRect().bottom + 4) + 'px'; else msheet.style.top = '';
+  const at = $('more').getBoundingClientRect(), left = pop && $('more').parentNode === $('dacts'); // beside the image button it opens to the right
+  msheet.style.top = pop ? at.bottom + 4 + 'px' : ''; msheet.style.left = left ? at.left + 'px' : ''; msheet.style.right = left ? 'auto' : '';
   msheet.hidden = msbg.hidden = false;
   void msheet.offsetHeight;
   msheet.classList.add('open'); msbg.classList.add('open');
