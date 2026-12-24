@@ -2,6 +2,8 @@
 // POST { image: "data:image/jpeg;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 //   -> { ok, image: "data:image/png;base64,..." }  the piece on a flat green background; the page cuts the green out.
 //   Add key: "magenta" for a magenta (#FF00FF) background instead, for pieces that are green themselves.
+//   Add redo: { cutout, reasons: ["cut", "gap"], note } to correct an earlier cutout: cutout is that cutout on the same flat
+//   background, image is the photo it was made from (leave image out if only the cutout is left).
 // Needs GEMINI_API_KEY (Google AI Studio, billing on) and CLOSET_EDIT_KEY in Vercel.
 const crypto = require('node:crypto');
 function keyMatches(header, key) {
@@ -19,6 +21,23 @@ async function readBody(req) {
 }
 const MODEL = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image';
 const PROMPT = 'Isolate the main clothing item, shoe, bag or accessory in this photo. Remove the person, mannequin, hanger, hands, hair, skin, other items and the whole background. Keep the item exactly as it is: same color, texture, shape, stitching and logos, with nothing added. Place it centered on a flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor. Leave a margin around it.';
+
+// What the owner can pick in the Redo background removal sheet (PMWHY in index.html), as the image model is told it
+const REASONS = {
+  cut: 'Too much was cut off: parts of the item are missing. Bring back every missing part.',
+  gap: 'There is a hole or gap in the item that should not be there. Fill it in.',
+  bg: 'Something that is not the item was left in, such as background, a hanger, a person or another item. Remove it.',
+  edge: 'The edges of the item are rough. Make them clean and smooth.',
+  color: 'The color of the item is off. Match its true color.',
+};
+function redoPrompt(redo, hasPhoto) {
+  const note = String(redo.note || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const asks = [...(Array.isArray(redo.reasons) ? redo.reasons : []).filter(k => Object.hasOwn(REASONS, k)).map(k => REASONS[k]), ...(note ? [`In the owner's words: "${note}"`] : [])];
+  if (!asks.length) return '';
+  const cut = hasPhoto ? 'Image 2' : 'This image', ref = hasPhoto ? 'Image 1 is the original photo. ' : '';
+  const how = hasPhoto ? 'using image 1 as the reference for what the item really looks like' : "continuing the item's own shape, material and pattern";
+  return `${ref}${cut} is a cutout of the main item on a flat chroma green (#00FF00) background, and it has mistakes. Fix all of these, ${how}:\n${asks.map((a, n) => `${n + 1}. ${a}`).join('\n')}\nChange nothing else: keep the same item, angle, position, size, color, texture, stitching and logos as in ${cut.toLowerCase()}, with nothing added. Return only the corrected cutout, complete and uncropped, on the same flat, pure chroma green (#00FF00) background with no shadow, no gradient and no floor.`;
+}
 
 // Same endpoint also handles { image, options } -> { ok, suggestion }: Gemini looks at the photo and picks
 // subcategory, colors, tags, mood, occasion and fabric from the lists in options (kept in one file to stay under the 12-function limit).
@@ -93,11 +112,15 @@ module.exports = async (req, res) => {
     let body; try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
     if (Array.isArray(body.outfit)) return suggestOutfit(body, gkey, res);
     if (body.options) return suggest(body, gkey, res);
-    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
-    if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
+    const redo = body.redo && typeof body.redo === 'object' ? body.redo : null;
+    const photos = (redo ? [body.image, redo.cutout] : [body.image]).filter((v, n) => !(redo && n === 0 && !v)).map(v => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')));
+    if (photos.some(m => !m)) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
+    const ask = redo ? redoPrompt(redo, photos.length > 1) : PROMPT;
+    if (!ask) return res.status(400).json({ ok: false, error: 'Say what should change' });
+    const text = body.key === 'magenta' ? ask.replaceAll('chroma green (#00FF00)', 'chroma magenta (#FF00FF)') : ask;
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: body.key === 'magenta' ? PROMPT.replace('chroma green (#00FF00)', 'chroma magenta (#FF00FF)') : PROMPT }, { inlineData: { mimeType: m[1], data: m[2] } }] }], generationConfig: { responseModalities: ['IMAGE'] } }),
+      body: JSON.stringify({ contents: [{ parts: [{ text }, ...photos.map(m => ({ inlineData: { mimeType: m[1], data: m[2] } }))] }], generationConfig: { responseModalities: ['IMAGE'] } }),
     });
     if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ ok: false, error: 'The image service said no' }); }
     const j = await r.json();
