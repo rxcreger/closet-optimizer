@@ -4,8 +4,11 @@
 // POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
 // POST -> { photo: { id: "w52", r, p, k }, image } gives a closet piece another photo, kept in its own row ("pw52") so the first photo stays; GET lists them as photos.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
+// POST -> { original: { id: "w52" or "x...", og }, image } keeps the photo as it was taken; without an image it returns { ok, image } (null when there is none).
+//         Originals are private (see _originals.js). The piece, wishlist piece or changed photo they belong to has the same og.
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
+const originalsAt = require('./_originals');
 
 function keyMatches(header, key) {
   const given = String(header || '').replace(/^Bearer\s+/i, '');
@@ -23,6 +26,8 @@ async function readBody(req) {
 const BUCKET = 'closet-photos';
 const LISTS = ['c', 't', 'f', 'o', 'm'];
 const CATS = ['tops', 'bottoms', 'dresses', 'jumpsuits', 'outerwear', 'shoes', 'bags', 'accessories', 'swimwear', 'other'];
+const isOg = v => /^[a-z0-9]{6,20}$/.test(String(v || ''));
+const withOg = raw => isOg(raw.og) ? { og: raw.og } : {}; // which stored original this photo was made from
 const str = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 // Keep only the fields the site understands, with sane lengths.
@@ -32,14 +37,14 @@ function clean(raw, id, photoUrl) {
   it.b = str(raw.b, 60); it.z = str(raw.z, 4); it.ti = str(raw.ti, 80);
   if (raw.wa) it.wa = str(raw.wa, 40); // when it was added to the wishlist, for the activity log
   it.x = 0; it.r = Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)); it.p = raw.p ? 1 : 0; it.v = 1; it.u = photoUrl;
-  return it;
+  return { ...it, ...withOg(raw) };
 }
 
 const isWish = id => /^x[a-z0-9]{1,12}$/.test(id);
 const webLink = v => { try { const u = new URL(String(v || '')); return /^https?:$/.test(u.protocol) ? u.href.slice(0, 2000) : ''; } catch { return ''; } };
 function cleanWish(raw, id, photoUrl) {
   const n = parseFloat(raw.pr);
-  return { id, a: str(raw.a, 40) || new Date().toISOString(), ti: str(raw.ti, 80) || 'Untitled item', b: str(raw.b, 60), link: webLink(raw.link), z: str(raw.z, 4), pr: Number.isFinite(n) && n >= 0 ? String(n) : '', r: Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)), p: raw.p ? 1 : 0, u: photoUrl };
+  return { id, a: str(raw.a, 40) || new Date().toISOString(), ti: str(raw.ti, 80) || 'Untitled item', b: str(raw.b, 60), link: webLink(raw.link), z: str(raw.z, 4), pr: Number.isFinite(n) && n >= 0 ? String(n) : '', r: Math.min(4, Math.max(0.25, Number(raw.r) || 0.75)), p: raw.p ? 1 : 0, u: photoUrl, ...withOg(raw) };
 }
 
 // An outfit: its name and tags, the picture of the canvas, and where each piece sits on it (see "outfits" in index.html)
@@ -57,7 +62,16 @@ function cleanOutfit(raw, id, photoUrl) {
 }
 
 const isPhoto = id => /^pw\d{1,5}$/.test(id);
-const cleanPhoto = (raw, id, photoUrl) => ({ id: id.slice(1), r: num(raw.r, .25, 4, .75), p: raw.p ? 1 : 0, k: raw.k ? 1 : 0, u: photoUrl });
+const cleanPhoto = (raw, id, photoUrl) => ({ id: id.slice(1), r: num(raw.r, .25, 4, .75), p: raw.p ? 1 : 0, k: raw.k ? 1 : 0, u: photoUrl, ...withOg(raw) });
+
+// A photo sent as a data URL
+function readPhoto(image, maxMb = 3.5) {
+  const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(image || ''));
+  if (!m) return { status: 400, error: 'Send the photo as a data URL' };
+  const bytes = Buffer.from(m[2], 'base64');
+  if (bytes.length > maxMb * 1024 * 1024) return { status: 413, error: 'Photo is too big' };
+  return { type: `image/${m[1]}`, ext: m[1] === 'jpeg' ? 'jpg' : m[1], bytes };
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -79,6 +93,7 @@ module.exports = async (req, res) => {
       if (!keyMatches(req.headers.authorization, editKey)) return res.status(401).json({ ok: false, error: 'Wrong edit key' });
       let body;
       try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
+      const originals = originalsAt(root, service);
       const photos = `${root}/storage/v1/object/public/${BUCKET}/`;
       const stored = async wid => {
         const r = await fetch(`${rest}?select=data&item_id=eq.${wid}`, { headers });
@@ -92,6 +107,16 @@ module.exports = async (req, res) => {
         const r = await fetch(`${rest}?item_id=eq.${gone}`, { method: 'DELETE', headers });
         if (!r.ok) throw new Error(`Removing it said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         if (old && String(old.u).startsWith(photos + gone + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${old.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
+        if (isWish(gone)) await originals.removeAll(gone).catch(e => console.error(e));
+        return res.status(200).json({ ok: true });
+      }
+      if (body.original) {
+        const { id: of, og } = body.original;
+        if (!(isWish(String(of)) || /^w\d{1,5}$/.test(String(of))) || !isOg(og)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+        if (!body.image) return res.status(200).json({ ok: true, image: await originals.read(`${of}/${og}`) });
+        const p = readPhoto(body.image, 3.2); // small enough to fit in an answer too, where it is a third bigger
+        if (p.error) return res.status(p.status).json({ ok: false, error: p.error });
+        await originals.save(`${of}/${og}`, p.type, p.bytes);
         return res.status(200).json({ ok: true });
       }
       const photo = !!body.photo, raw = body.photo || body.item || {};
@@ -101,7 +126,7 @@ module.exports = async (req, res) => {
       if (wish && !body.image) {
         const old = await stored(id);
         if (!old) return res.status(404).json({ ok: false, error: 'That item is no longer on the wishlist' });
-        const item = { ...cleanWish(raw, id, old.u), a: old.a, r: old.r, p: old.p };
+        const item = { ...cleanWish({ ...raw, og: old.og }, id, old.u), a: old.a, r: old.r, p: old.p };
         const r = await fetch(`${rest}?item_id=eq.${id}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ data: item }) });
         if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true, item });
@@ -109,19 +134,17 @@ module.exports = async (req, res) => {
       if (!photo && !wish && !outfit && !/^w\d{1,5}$/.test(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
       if (outfit && !(Array.isArray(raw.lay) && raw.lay.length)) return res.status(400).json({ ok: false, error: 'Add at least one item first' });
       const before = outfit || photo ? await stored(id) : null; // saving an outfit or a changed photo again replaces its picture
-      const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
-      if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
-      const bytes = Buffer.from(m[2], 'base64');
-      if (bytes.length > 3.5 * 1024 * 1024) return res.status(413).json({ ok: false, error: 'Photo is too big' });
-      const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
-      const path = `${id}-${Date.now().toString(36)}.${ext}`;
-      const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': `image/${m[1]}`, 'x-upsert': 'true' }, body: bytes });
+      const p = readPhoto(body.image);
+      if (p.error) return res.status(p.status).json({ ok: false, error: p.error });
+      const path = `${id}-${Date.now().toString(36)}.${p.ext}`;
+      const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': p.type, 'x-upsert': 'true' }, body: p.bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
       const item = (photo ? cleanPhoto : wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
       if (before && before.a) item.a = before.a;
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
       if (!r.ok) throw new Error(`Saving the ${outfit ? 'outfit' : photo ? 'photo' : 'piece'} said ${r.status}: ${(await r.text()).slice(0, 160)}`);
       if (before && String(before.u).startsWith(photos + id + '-')) await fetch(`${root}/storage/v1/object/${BUCKET}/${before.u.slice(photos.length)}`, { method: 'DELETE', headers }).catch(() => {});
+      if (photo && before && before.og && item.og && before.og !== item.og) await originals.remove(`${item.id}/${before.og}`).catch(e => console.error(e)); // replaced by another photo
       return res.status(200).json(photo ? { ok: true, photo: item } : { ok: true, item });
     }
     res.setHeader('Allow', 'GET, POST');

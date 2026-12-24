@@ -1380,6 +1380,19 @@ async function rvApi(path, payload) {
   if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); const e = new Error(r.status === 503 ? 'Not set up yet' : (j.error || 'Something went wrong')); e.status = r.status; throw e; }
   return j;
 }
+// The photo as it was taken, kept privately on the server so a later fix can look at it. og ties it to the piece it belongs to.
+const ogNew = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const ogSave = (id, og, image) => rvApi('/api/items', { original: { id, og }, image }).then(() => true, () => false); // the piece is saved either way
+const OGMISS = ' The original photo wasn’t saved, so later fixes will work from the cutout.';
+async function ogLoad(id, og) { // { url, small }, or null when there is none
+  if (!og) return null;
+  try { const { image } = await rvApi('/api/items', { original: { id, og } }); return image ? { url: image, small: (await rvLoad(await rvLoadImg(image))).small } : null; } catch (e) { return null; }
+}
+// Saves the draft's original next to the draft: the photo picked, or the one a wishlist piece was cut out of
+function rvKeep(d) {
+  const image = d.org ? d.org.url : d.cutout ? '' : d.url; if (!image) return Promise.resolve(true);
+  d.og = d.og || ogNew(); return ogSave(d.id, d.og, image);
+}
 async function rvRemoveBg() {
   const d = rvd; if (!d || d.cut) return;
   try { const j = await rvApi('/api/removebg', { image: d.small }); d.cut = await rvKeyOut(j.image); d.bgOn = true; }
@@ -1446,18 +1459,19 @@ async function rvAdd() {
   if (!rvd.s) { rvOpenPanel('s'); return; }
   const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
   rvClosePanel(); rvBusy(true, 'Adding to your closet…');
-  const d = rvd, useCut = d.bgOn && d.cut, ti = rvTitle(); d.saving = true;
-  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ...(rvd.wa ? { wa: rvd.wa } : {}), ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
+  const d = rvd, useCut = d.bgOn && d.cut, ti = rvTitle(), keep = rvKeep(d); d.saving = true;
+  const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ...(rvd.wa ? { wa: rvd.wa } : {}), ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1, og: d.og }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error((j.error || 'Could not save')); }
+    const kept = await keep;
     if (d.left) { rvUndo(d); return; }
     const it = j.item; it.h = hay(it); ITEMS.unshift(it); rvSave();
     const from = d.from; if (rvd === d) { rvBusy(false); rvEnd(); }
     if (from) { dropWish(from); cur = null; location.hash = ''; route(); goTab('closet'); }
     render(); window.scrollTo({ top: 0 });
-    rvToast('Added to your closet', ti + ' is now in My Closet.');
+    rvToast('Added to your closet', ti + ' is now in My Closet.' + (kept ? '' : OGMISS));
   } catch (e) { if (d.left) { rvUndo(d); return; } d.saving = false; if (rvd === d) rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
 $('rvbg').addEventListener('click', rvToggleBg);
@@ -1563,18 +1577,19 @@ async function openPm(file, up) {
   const i = up || cur, d = pd = { item: i, up, k: file ? 1 : 0, on: true, vers: [], at: 0, base: -1, why: new Set(), busy: 'Opening the photo…' };
   clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : 'Redo background removal'; $('pmsay').value = ''; pmPaint();
   pm.hidden = pmbg.hidden = false; void pm.offsetHeight; pm.classList.add('open'); pmbg.classList.add('open'); $('pmx').focus({ preventScroll: true });
-  if (up) { Object.assign(d, { ref: up.cutout ? null : up.small, url: up.url, vers: [up.cut], base: 0, busy: '' }); pmPaint(); return; }
+  if (up) { Object.assign(d, { ref: up.org ? up.org.small : up.cutout ? null : up.small, url: up.url, vers: [up.cut], base: 0, busy: '' }); pmPaint(); return; }
   const web = src => /^https?:/.test(src);
   const load = src => new Promise((ok, no) => { const m = new Image(); if (web(src)) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = web(src) ? src + '?copy=1' : src; }); // a fresh request, so the browser lets us read the photo
   try {
     if (!file) {
       const now = imgOf(i), src = photo0(i), im = await load(now), ph = await rvLoad(im); if (pd !== d) return;
-      if (pmClearBg(im)) { // already a cutout: start from it, with the photo the piece came with as the reference when that is another picture of the same piece
-        const first = now !== src && !(PHS[i.id] || {}).k ? await load(src).then(rvLoad).catch(() => null) : null; if (pd !== d) return;
+      const own = PHS[i.id] || {}, og = own.k ? own.og : i.og; // k: the photo was replaced, so the piece's first photo and its original are another picture
+      if (pmClearBg(im)) { // already a cutout: start from it, with its original as the reference, or else the photo the piece came with
+        const first = await ogLoad(i.id, og) || (now !== src && !own.k ? await load(src).then(rvLoad).catch(() => null) : null); if (pd !== d) return;
         Object.assign(d, { url: ph.url, ref: first && first.small, vers: [{ url: ph.url, ratio: ph.ratio }], base: 0, busy: '' }); pmPaint(); return;
       }
-      file = im;
-    }
+      file = im; d.org = !!own.k && !og; // saving the cutout would lose this photo
+    } else d.org = true;
     const ph = await rvLoad(file); if (pd !== d) return;
     Object.assign(d, ph, { ref: ph.small }); await pmCut();
   } catch (e) { if (pd === d) { d.busy = ''; d.err = e.message; pmPaint(); } }
@@ -1610,10 +1625,12 @@ $('pmsave').addEventListener('click', async () => {
   if (d.up) { if (rvd === d.up) { rvd.cut = cut; rvd.bgOn = true; closePm(false); rvShowImg(); $('rvfix').focus({ preventScroll: true }); } return; }
   d.saving = true; d.err = ''; d.busy = 'Saving…'; pmPaint();
   try {
-    const { photo: { id, ...x } } = await rvApi('/api/items', { photo: { id: i.id, k: d.k || (PHS[i.id] || {}).k || 0, r: cut ? cut.ratio : d.ratio, p: cut ? 0 : 1 }, image: cut ? cut.url : d.url });
+    if (d.org) d.og = d.og || ogNew();
+    const keep = d.org ? ogSave(i.id, d.og, d.url) : true, own = PHS[i.id] || {};
+    const { photo: { id, ...x } } = await rvApi('/api/items', { photo: { id: i.id, k: d.k || own.k || 0, og: d.og || own.og, r: cut ? cut.ratio : d.ratio, p: cut ? 0 : 1 }, image: cut ? cut.url : d.url }), kept = await keep;
     pver++; PHS[id] = x; savePhotos(); applyPhotos(); pics.delete(id); render();
     if (cur === i) heroPhoto(i);
-    d.saving = false; closePm(); rvToast('Photo saved', titleOf(i) + ' has its new photo.');
+    d.saving = false; closePm(); rvToast('Photo saved', titleOf(i) + ' has its new photo.' + (kept ? '' : OGMISS));
   } catch (e) { d.saving = false; d.busy = ''; d.err = 'Not saved: ' + e.message; pmPaint(); }
 });
 addEventListener('hashchange', () => { closePe(false); closePm(false); });
@@ -2158,8 +2175,8 @@ $('wadd').addEventListener('click', async () => {
   if (!owner || !cur || !cur.wish) return;
   const w = cur;
   try {
-    const im = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = imgOf(w) + (/^https?:/.test(w.u || '') ? '?copy=1' : ''); }); // a fresh request, so the browser lets us read the photo
-    rvStart(im, { from: w.id, wa: w.a, ti: cleanName(w.ti), b: w.b || '', z: w.z || '', cutout: !w.p });
+    const org = w.p ? null : ogLoad(w.id, w.og), im = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = imgOf(w) + (/^https?:/.test(w.u || '') ? '?copy=1' : ''); }); // a fresh request, so the browser lets us read the photo
+    rvStart(im, { from: w.id, wa: w.a, ti: cleanName(w.ti), b: w.b || '', z: w.z || '', cutout: !w.p, org: await org });
   } catch (e) { rvToast('Could not open the item', e.message, true); }
 });
 /* add: pick a photo, then Next opens the review step */
@@ -2209,14 +2226,14 @@ $('rvf').addEventListener('click', e => { const b = e.target.closest('[data-open
 async function wishAdd() {
   const link = cleanLink(rvd.link);
   if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wf-link').focus(); return; }
-  const d = rvd, cut = d.bgOn && d.cut; d.saving = true;
-  const w = { id: rvd.id, a: rvNow(), ti: cleanName(rvd.ti), b: rvd.b || '', link, z: rvd.z || '', pr: money(rvd.pr).replace(/[$,]/g, ''), u: cut ? cut.url : rvd.url, r: cut ? cut.ratio : rvd.ratio, p: cut ? 0 : 1 };
+  const d = rvd, cut = d.bgOn && d.cut, keep = rvKeep(d); d.saving = true;
+  const w = { id: rvd.id, a: rvNow(), ti: cleanName(rvd.ti), b: rvd.b || '', link, z: rvd.z || '', pr: money(rvd.pr).replace(/[$,]/g, ''), u: cut ? cut.url : rvd.url, r: cut ? cut.ratio : rvd.ratio, p: cut ? 0 : 1, og: d.og };
   rvBusy(true, 'Adding to your wishlist…');
   try {
-    const { u: image, ...item } = w, j = await rvApi('/api/items', { item, image });
+    const { u: image, ...item } = w, j = await rvApi('/api/items', { item, image }), kept = await keep;
     if (d.left) { rvUndo(d); return; }
     WISH.unshift(j.item); saveWish(); if (rvd === d) { rvBusy(false); rvEnd(); } goTab('wishlist');
-    rvToast('Added to your wishlist', w.ti + ' is now in your wishlist.');
+    rvToast('Added to your wishlist', w.ti + ' is now in your wishlist.' + (kept ? '' : OGMISS));
   } catch (e) { if (d.left) { rvUndo(d); return; } d.saving = false; if (rvd === d) rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
 addEventListener('closet-owner', () => { closeWishAdd(false); if (tab === 'wishlist') render(); });
