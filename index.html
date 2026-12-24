@@ -346,6 +346,12 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dlg .btns{display:flex;gap:10px}
 .dlg .btns button{flex:1;height:48px;border-radius:0;border:1px solid var(--pri);background:var(--card);color:var(--ink);font:500 16px var(--sans);letter-spacing:.03em;cursor:pointer}
 .dlg .btns .danger{color:light-dark(#B3261E,#F2766E);border-color:currentColor}
+/* "Are you sure you want to leave?": the same dialog, sliding up from the bottom on phones */
+#lvbg{z-index:52}#lvdlg{z-index:53}.lvopen .rv-toast{z-index:51}
+body:not(.desk) #lvdlg{left:0;right:0;top:auto;bottom:0;width:auto;max-width:640px;margin:0 auto;border-radius:16px 16px 0 0;padding:8px 20px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:none}
+body:not(.desk) #lvdlg.open{transform:none}
+.desk #lvdlg .grab{display:none}
+@media (prefers-reduced-motion:reduce){body:not(.desk) #lvdlg{transition:none}}
 .bopts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .opt.none-opt{color:var(--ink2)}
 .opt.add-opt{color:var(--pri)}
@@ -568,6 +574,8 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 <button type="button" class="opt danger" role="menuitem" id="m-del">Delete</button></div>
 <div class="sbg" id="dsbg" hidden></div>
 <div class="dlg" id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgt" aria-describedby="dlgp" hidden><h3 id="dlgt">Delete this piece?</h3><p id="dlgp">This action is permanent and cannot be undone. This piece will be removed from your closet and every outfit it’s in.</p><div class="btns"><button type="button" id="dno">Cancel</button><button type="button" class="danger" id="dyes">Delete item</button></div></div>
+<div class="sbg" id="lvbg" hidden></div>
+<div class="dlg" id="lvdlg" role="alertdialog" aria-modal="true" aria-labelledby="lvt" aria-describedby="lvp" hidden><div class="grab" aria-hidden="true"></div><h3 id="lvt">Are you sure you want to leave?</h3><p id="lvp"></p><div class="btns"><button type="button" id="lvno">Keep editing</button><button type="button" class="danger" id="lvyes">Leave</button></div></div>
 <div class="sbg" id="sbg" hidden></div>
 <div class="sheet tall side" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div class="grab" aria-hidden="true"></div><h3 id="sht">Category</h3><button type="button" class="cp-x sx" id="shx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="opts"></div></div>
 <div class="sbg" id="bsbg" hidden></div>
@@ -774,6 +782,33 @@ ITEMS.forEach(i => { if (Array.isArray(TGS[i.id])) i.t = TGS[i.id].map(String); 
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 let owner = !!store.get('wd-edit-key');
 document.documentElement.classList.toggle('owner', owner);
+/* ---- "Are you sure you want to leave?": asked before the Review item step or unsaved wishlist edits are dropped ---- */
+const lvdlg = $('lvdlg'), lvbg = $('lvbg');
+let lvGo = null, lvBack = null, lvClosing = 0;
+function askLeave(text, go) {
+  if (lvGo) return;
+  clearTimeout(lvClosing); lvGo = go; lvBack = document.activeElement; $('lvp').textContent = text;
+  lvdlg.hidden = lvbg.hidden = false; void lvdlg.offsetHeight; lvdlg.classList.add('open'); lvbg.classList.add('open'); document.body.classList.add('lvopen');
+  $('lvno').focus({ preventScroll: true });
+}
+function closeLeave(refocus = true) {
+  if (!lvGo) return;
+  lvGo = null; lvdlg.classList.remove('open'); lvbg.classList.remove('open'); document.body.classList.remove('lvopen');
+  if (document.body.classList.contains('desk')) lvdlg.hidden = lvbg.hidden = true; else lvClosing = setTimeout(() => { lvdlg.hidden = lvbg.hidden = true; }, 300);
+  if (refocus && lvBack && lvBack.isConnected) lvBack.focus({ preventScroll: true });
+}
+$('lvno').addEventListener('click', () => closeLeave()); lvbg.addEventListener('click', () => closeLeave());
+$('lvyes').addEventListener('click', () => { const go = lvGo; closeLeave(false); if (go) go(); });
+addEventListener('keydown', e => {
+  if (!lvGo) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeLeave(); }
+  else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === $('lvno') ? $('lvyes') : $('lvno')).focus({ preventScroll: true }); }
+}, true);
+// The browser's own back button or swipe has already changed the address, so put it back and ask. Listed first, so no other hashchange handler runs.
+addEventListener('hashchange', e => {
+  if ($('detail').hidden || !wishEdited() || location.hash === '#' + cur.id) return;
+  e.stopImmediatePropagation(); history.pushState(null, '', '#' + cur.id); leaveWish();
+});
 let CATS = {};
 try { CATS = JSON.parse(localStorage.getItem('wd-cats')) || {}; } catch (e) {}
 let SUBO = {};
@@ -1105,7 +1140,8 @@ function setDetailTab(t) {
   $('drows').hidden = t !== 'about'; $('dstats').hidden = t !== 'stats';
 }
 tabKeys(document.querySelector('.dtabs'), setDetailTab);
-$('back').addEventListener('click', () => { if (history.length > 1 && location.hash) history.back(); else { location.hash = ''; } setTimeout(route, 50); });
+function goBack() { if (history.length > 1 && location.hash) history.back(); else { location.hash = ''; } setTimeout(route, 50); }
+$('back').addEventListener('click', () => { if (wishEdited()) leaveWish(); else goBack(); });
 // Close goes all the way out to the list; Back goes one step (a piece opened from an outfit goes back to it)
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden) $('back').click(); });
 addEventListener('hashchange', () => { closeSheet(); route(); });
@@ -1323,7 +1359,7 @@ async function rvToggleBg() {
   if (!rvd || rvd.busy) return;
   if (rvd.bgOn) { rvd.bgOn = false; rvShowImg(); return; }
   if (rvd.cut) { rvd.bgOn = true; rvShowImg(); return; }
-  rvBusy(true, 'Removing background…'); await rvRemoveBg(); rvBusy(false); rvShowImg();
+  const d = rvd; rvBusy(true, 'Removing background…'); await rvRemoveBg(); if (rvd === d) { rvBusy(false); rvShowImg(); }
 }
 // pre: { wish } adds to the wishlist; { from, cut } moves a wishlist piece into the closet
 async function rvStart(file, pre = {}) {
@@ -1335,17 +1371,33 @@ async function rvStart(file, pre = {}) {
   rvEl.hidden = false; document.body.style.overflow = 'hidden'; $('rvimg').removeAttribute('src');
   $('rvscr').hidden = false; $('rvscrt').textContent = 'Preparing your piece'; $('rvbg').setAttribute('aria-checked', 'true');
   rvRender();
+  const d = rvd;
   try {
-    const ph = await rvLoad(file); Object.assign(rvd, ph);
+    const ph = await rvLoad(file); if (rvd !== d) return; Object.assign(rvd, ph);
     if (rvd.cutout) rvd.cut = { url: rvd.url, ratio: rvd.ratio };
-    rvd.id = rvd.wish ? 'x' + Date.now().toString(36) : 'w' + (Math.max(0, ...ITEMS.map(i => parseInt(String(i.id).slice(1), 10) || 0)) + 1);
-    const d = rvd; d.url0 = d.url; $('rvimg').src = d.url; $('rvx').focus({ preventScroll: true });
+    // a deleted piece's number is never used again, or the new piece would count as deleted too
+    rvd.id = rvd.wish ? 'x' + Date.now().toString(36) : 'w' + (Math.max(0, ...[...ITEMS.map(i => i.id), ...DEL].map(id => parseInt(String(id).slice(1), 10) || 0)) + 1);
+    d.url0 = d.url; $('rvimg').src = d.url; $('rvx').focus({ preventScroll: true });
     rvBusy(true, rvd.cutout ? 'Filling in the details…' : 'Removing background…');
     await Promise.all(rvd.wish ? [rvRemoveBg()] : [rvRemoveBg(), rvSuggest()]);
     if (rvd === d) { rvBusy(false); rvShowImg(); rvRender(); }
-  } catch (e) { rvEnd(); rvToast('Could not open the photo', e.message, true); }
+  } catch (e) { if (rvd !== d) return; rvEnd(); rvToast('Could not open the photo', e.message, true); }
 }
-function rvEnd() { if (rvd) closeBrands(); if (rvd && rvd.wish) { closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
+// Leaving while the piece is being saved: it is marked removed right away, and taken off the server once that save has finished
+function rvLeave() {
+  if (!rvd) return;
+  askLeave(rvd.wish ? 'This item hasn’t been added to your wishlist. If you leave now, it won’t be saved.' : 'This piece hasn’t been added to your closet. If you leave now, it won’t be saved.', () => {
+    const d = rvd; if (!d) return;
+    d.left = true;
+    if (d.saving && d.wish) { WDEL.push(d.id); saveWish(); } else if (d.saving) { DEL.push(d.id); DPEND[d.id] = 1; saveDel(); }
+    rvEnd();
+  });
+}
+function rvUndo(d) {
+  if (d.wish) { if (!WDEL.includes(d.id)) WDEL.push(d.id); saveWish(); pushWishDel(); }
+  else { DPEND[d.id] = 1; saveDel(); pushDel(d.id); }
+}
+function rvEnd() { closeLeave(false); if (rvd) closeBrands(); if (rvd && rvd.wish) { closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
 function rvNow() { const d = new Date(), p = n => String(n).padStart(2, '0'), o = -d.getTimezoneOffset(), a = Math.abs(o); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o >= 0 ? '+' : '-'}${p(a / 60 | 0)}:${p(a % 60)}`; }
 async function rvAdd() {
   if (!rvd || rvd.busy) return;
@@ -1353,23 +1405,24 @@ async function rvAdd() {
   if (!rvd.s) { rvOpenPanel('s'); return; }
   const key = editKey(); if (!key) { rvToast('Sign in first', 'Tap your avatar to sign in.'); return; }
   rvClosePanel(); rvBusy(true, 'Adding to your closet…');
-  const useCut = rvd.bgOn && rvd.cut, ti = rvTitle();
+  const d = rvd, useCut = d.bgOn && d.cut, ti = rvTitle(); d.saving = true;
   const item = { id: rvd.id, a: rvNow(), n: ONE[rvd.g] || 'Uncategorized', g: rvd.g, s: rvd.s, c: rvd.c, t: rvd.t, f: rvd.f, o: rvd.o, m: rvd.m, b: rvd.b || '', z: rvd.z || '', ...(rvd.wa ? { wa: rvd.wa } : {}), ti: rvd.ti || '', r: useCut ? rvd.cut.ratio : rvd.ratio, p: useCut ? 0 : 1 }; // cutouts are fitted inside the frame (12px+ margin), full photos fill it
   try {
     const r = await fetch('/api/items', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify({ item, image: useCut ? rvd.cut.url : rvd.url }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) { if (r.status === 401) rejectKey(); throw new Error((j.error || 'Could not save')); }
+    if (d.left) { rvUndo(d); return; }
     const it = j.item; it.h = hay(it); ITEMS.unshift(it); rvSave();
-    const from = rvd.from; rvBusy(false); rvEnd();
+    const from = d.from; if (rvd === d) { rvBusy(false); rvEnd(); }
     if (from) { dropWish(from); cur = null; location.hash = ''; route(); goTab('closet'); }
     render(); window.scrollTo({ top: 0 });
     rvToast('Added to your closet', ti + ' is now in My Closet.');
-  } catch (e) { rvBusy(false); rvToast('Could not add it', e.message, true); }
+  } catch (e) { if (d.left) { rvUndo(d); return; } d.saving = false; if (rvd === d) rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
 $('rvbg').addEventListener('click', rvToggleBg);
 $('rvadd').addEventListener('click', rvAdd);
-$('rvdisc').addEventListener('click', () => rvEnd());
-$('rvx').addEventListener('click', () => rvEnd());
+$('rvdisc').addEventListener('click', rvLeave);
+$('rvx').addEventListener('click', rvLeave);
 $('rvpx').addEventListener('click', rvClosePanel); $('rvpd').addEventListener('click', rvClosePanel); $('rvsbg').addEventListener('click', rvClosePanel);
 $('rvf').addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]'); if (rm) { rvd[rm.dataset.rm].splice(+rm.dataset.n, 1); rvRender(); return; }
@@ -1394,7 +1447,7 @@ $('rvpb').addEventListener('keydown', e => {
   const a = rvd[rvedit]; if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v);
   rvPanelBody(); $('rvq').focus({ preventScroll: true });
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvEnd(); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvLeave(); } }, true);
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
 function pullItems() {
@@ -1527,7 +1580,8 @@ function closeMenu(refocus = true) {
   $('more').setAttribute('aria-expanded', 'false');
   if (refocus) $('more').focus({ preventScroll: true });
 }
-function openConfirm() { const w = cur && cur.wish, of = cur && cur.outfit; $('dlgt').textContent = w ? 'Remove from your wishlist?' : of ? 'Delete this outfit?' : 'Delete this piece?'; $('dlgp').textContent = w ? 'This is permanent and cannot be undone.' : of ? 'This action is permanent. Its pieces will stay in your closet.' : 'This action is permanent and cannot be undone. This piece will be removed from your closet and every outfit it’s in.'; $('dyes').textContent = w ? 'Remove' : 'Delete item'; closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
+const emptiedNote = id => { const l = emptiedBy(id); return !l.length ? '' : l.length === 1 ? ` “${l[0].ti}” has no other pieces, so that outfit will be deleted too.` : ` ${l.length} outfits have no other pieces, so they will be deleted too.`; };
+function openConfirm() { const w = cur && cur.wish, of = cur && cur.outfit; $('dlgt').textContent = w ? 'Remove from your wishlist?' : of ? 'Delete this outfit?' : 'Delete this piece?'; $('dlgp').textContent = w ? 'This is permanent and cannot be undone.' : of ? 'This action is permanent. Its pieces will stay in your closet.' : 'This action is permanent and cannot be undone. This piece will be removed from your closet and every outfit it’s in.' + emptiedNote(cur && cur.id); $('dyes').textContent = w ? 'Remove' : 'Delete item'; closeMenu(false); dlg.hidden = dsbg.hidden = false; dsbg.classList.add('open'); $('dno').focus({ preventScroll: true }); }
 function closeConfirm() { if (dlg.hidden) return; dlg.hidden = dsbg.hidden = true; dsbg.classList.remove('open'); if (!$('detail').hidden) $('more').focus({ preventScroll: true }); }
 function pushDel(id) {
   if (delOff || !(id in DPEND)) return Promise.resolve();
@@ -1543,11 +1597,13 @@ function deleteItem(id) {
   if (owner && cur && cur.outfit) { dropOutfit(id); cur = null; closeConfirm(); location.hash = ''; route(); render(); return; }
   if (owner && cur && cur.wish) { dropWish(id); cur = null; closeConfirm(); location.hash = ''; route(); render(); return; }
   if (!owner || !ITEMS.some(i => i.id === id)) return;
+  emptiedBy(id).forEach(o => dropOutfit(o.id)); // the dialog said so
   if (!DEL.includes(id)) DEL.push(id);
   DPEND[id] = 1; saveDel();
   dropItems(); cur = null;
   closeConfirm(); location.hash = ''; route(); render();
   pushDel(id);
+  fixOutfits().then(ok => { if (!ok && owner) rvToast('Outfit not updated yet', 'The deleted piece will come off it the next time you open your closet online.', true); });
 }
 function pullDel() {
   if (delOff) return;
@@ -1556,7 +1612,7 @@ function pullDel() {
     if (!ids.length) return;
     DEL.push(...ids); saveDel(); dropItems();
     if (cur && DEL.includes(cur.id)) { cur = null; location.hash = ''; }
-    route(); render();
+    route(); render(); fixOutfits();
   }).catch(s => { if (s === 503 || s === 404) delOff = true; });
 }
 $('more').addEventListener('click', () => msheet.hidden ? openMenu() : closeMenu());
@@ -1950,12 +2006,12 @@ function pushWishDel() {
 // The server's list replaces this device's copy, unless something changed here while it was loading
 function pullWish(list, v) {
   if (!Array.isArray(list) || v !== wver) return;
-  const next = list.filter(w => w && w.id && w.u && !WDEL.includes(w.id));
+  const next = list.filter(w => w && w.id && w.u && !WDEL.includes(w.id)), edited = wsaving || wishEdited();
   if (JSON.stringify(next) !== JSON.stringify(WISH)) {
     WISH = next; saveWish();
     if (tab !== 'closet') render();
     if ($('detail').hidden && location.hash) route();
-    else if (cur && cur.wish && !rvd && (!owner || $('wsave').disabled)) { // refresh the open item, unless it has unsaved edits
+    else if (cur && cur.wish && !rvd && !edited) { // refresh the open item, unless it has unsaved edits
       const w = WISH.find(x => x.id === cur.id);
       if (w) { cur = { ...w, wish: true }; fillRows(cur); } else { cur = null; location.hash = ''; route(); }
     }
@@ -2003,10 +2059,19 @@ function wishRows(i) {
   }
   wishDirty();
 }
+function wishEdited() {
+  if (!owner || !cur || !cur.wish || rvd) return false;
+  const s = WISH.find(w => w.id === cur.id);
+  return !!s && WKEYS.some(k => k === 'pr' ? money(cur.pr) !== money(s.pr) : String(cur[k] || '').trim() !== String(s[k] || ''));
+}
 function wishDirty() {
   if (!cur || !cur.wish || !$('rv').hidden) return;
-  const s = WISH.find(w => w.id === cur.id); if (!s) return;
-  $('wsave').disabled = !cleanName(cur.ti) || !WKEYS.some(k => k === 'pr' ? money(cur.pr) !== money(s.pr) : String(cur[k] || '').trim() !== String(s[k] || ''));
+  $('wsave').disabled = !!wsaving || !cleanName(cur.ti) || !wishEdited();
+}
+let wsaving = null; // the save that is running, if any
+function leaveWish() {
+  if (wsaving) { wsaving.then(ok => { if (ok) goBack(); }); return; } // let the save finish; if it fails, the edits are still here
+  askLeave('Your changes to this item won’t be saved.', () => { cur = { ...WISH.find(w => w.id === cur.id), wish: true }; goBack(); });
 }
 $('drows').addEventListener('input', e => { const k = e.target.dataset.w; if (k && cur && cur.wish) { cur[k] = e.target.value; wishDirty(); } });
 $('drows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.w) { e.preventDefault(); e.target.blur(); } });
@@ -2015,14 +2080,16 @@ $('wsave').addEventListener('click', async () => {
   const k = WISH.findIndex(w => w.id === (cur && cur.id)); if (!owner || k < 0) return;
   const link = cleanLink(cur.link);
   if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wi-link').focus(); return; }
+  if (wsaving) return;
   const { wish, linkEdit, ...w } = cur, b = $('wsave'); b.disabled = true; b.textContent = 'Saving…';
+  let ok = false, done; wsaving = new Promise(f => { done = f; });
   try {
     const { item } = await rvApi('/api/items', { item: { ...w, ti: cleanName(w.ti), link, pr: money(w.pr).replace(/[$,]/g, '') } });
     WISH = WISH.map(x => x.id === item.id ? item : x); saveWish(); render();
     if (cur && cur.wish && cur.id === item.id) { cur = { ...item, wish: true }; fillRows(cur); }
-    rvToast('Changes saved', item.ti + ' is up to date.');
+    ok = true; rvToast('Changes saved', item.ti + ' is up to date.');
   } catch (e) { rvToast('Changes not saved', e.message, true); }
-  b.textContent = 'Save changes'; wishDirty();
+  wsaving = null; b.textContent = 'Save changes'; wishDirty(); done(ok);
 });
 $('wadd').addEventListener('click', async () => {
   if (!owner || !cur || !cur.wish) return;
@@ -2079,14 +2146,15 @@ $('rvf').addEventListener('click', e => { const b = e.target.closest('[data-open
 async function wishAdd() {
   const link = cleanLink(rvd.link);
   if (link === null) { rvToast('Check the URL', 'It should look like store.com/item.', true); $('wf-link').focus(); return; }
-  const cut = rvd.bgOn && rvd.cut;
+  const d = rvd, cut = d.bgOn && d.cut; d.saving = true;
   const w = { id: rvd.id, a: rvNow(), ti: cleanName(rvd.ti), b: rvd.b || '', link, z: rvd.z || '', pr: money(rvd.pr).replace(/[$,]/g, ''), u: cut ? cut.url : rvd.url, r: cut ? cut.ratio : rvd.ratio, p: cut ? 0 : 1 };
   rvBusy(true, 'Adding to your wishlist…');
   try {
     const { u: image, ...item } = w, j = await rvApi('/api/items', { item, image });
-    WISH.unshift(j.item); saveWish(); rvBusy(false); rvEnd(); goTab('wishlist');
+    if (d.left) { rvUndo(d); return; }
+    WISH.unshift(j.item); saveWish(); if (rvd === d) { rvBusy(false); rvEnd(); } goTab('wishlist');
     rvToast('Added to your wishlist', w.ti + ' is now in your wishlist.');
-  } catch (e) { if (rvd) rvBusy(false); rvToast('Could not add it', e.message, true); }
+  } catch (e) { if (d.left) { rvUndo(d); return; } d.saving = false; if (rvd === d) rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
 addEventListener('closet-owner', () => { closeWishAdd(false); if (tab === 'wishlist') render(); });
 
@@ -2113,6 +2181,7 @@ function pullOutfits(list, v) {
     else if (cur && cur.outfit) { const o = OUTFITS.find(x => x.id === cur.id); if (o) { cur = { ...o, outfit: true }; $('dimg').src = o.u; fillRows(cur); } else { cur = null; location.hash = ''; route(); } }
   }
   if (ODEL.length) pushOutfitDel();
+  fixOutfits();
 }
 const piecesOf = o => (o.lay || []).map(p => ITEMS.find(i => i.id === p.i)).filter(Boolean);
 // Colors follow the pieces, so a color corrected on a piece shows up on its outfits too, unless they were edited on the outfit itself (cf)
@@ -2390,7 +2459,7 @@ async function openCanvas(o) {
   ocBase = d && o === d ? '' : ocState();
 }
 async function ocBusy(text, fn) { $('ocscrt').textContent = text; $('ocscr').hidden = false; try { return await fn(); } finally { $('ocscr').hidden = true; } }
-function endCanvas() { askN++; nameAsk = 0; closeOgs(); closeDiscard(); closePick(); oc.hidden = true; ocd = null; P = []; sel = null; undo = []; ocDraw(); store.set(DRAFT, null); lockPage(); if ($('detail').hidden) addbtn.focus({ preventScroll: true }); }
+function endCanvas() { askN++; nameAsk = 0; closeOgs(); closeDiscard(); closePick(); oc.hidden = true; ocd = null; P = []; sel = null; undo = []; ocDraw(); store.set(DRAFT, null); lockPage(); fixOutfits(); if ($('detail').hidden) addbtn.focus({ preventScroll: true }); }
 function closeCanvas() {
   if (oc.hidden || !$('ocscr').hidden) return;
   if (ocState() === ocBase || (!P.length && !ocd.id)) { endCanvas(); return; }
@@ -2402,12 +2471,42 @@ function closeDiscard() { $('ocdlg').hidden = $('ocdbg').hidden = true; }
 $('ocx').addEventListener('click', closeCanvas);
 $('ocdno').addEventListener('click', () => { closeDiscard(); $('ocx').focus({ preventScroll: true }); }); $('ocdbg').addEventListener('click', closeDiscard);
 $('ocdyes').addEventListener('click', endCanvas);
-function drawOutfit() {
+function drawOutfit(list = P, of = pics) {
   const c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1440, x = c.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
-  P.forEach(p => { const w = p.w * W, h = hOf(p) * H; x.drawImage(pics.get(p.i).el, p.x * W - w / 2, p.y * H - h / 2, w, h); });
+  list.forEach(p => { const pic = of.get(p.i), w = p.w * W, h = w / pic.r; x.drawImage(pic.el, p.x * W - w / 2, p.y * H - h / 2, w, h); });
   const u = c.toDataURL('image/webp', .9); return u.startsWith('data:image/webp') ? u : c.toDataURL('image/jpeg', .92);
 }
+/* A deleted piece comes off its outfits by itself: each one is redrawn from the pieces that are left and saved.
+   Outfits still listing a deleted piece are what is left to do, so anything that fails (offline, a photo that didn't load) is tried again on the next visit. */
+const cutOutfits = () => OUTFITS.filter(o => (o.lay || []).some(p => DEL.includes(p.i)) && o.lay.some(p => !DEL.includes(p.i)));
+const emptiedBy = id => OUTFITS.filter(o => (o.lay || []).some(p => p.i === id) && o.lay.every(p => p.i === id || DEL.includes(p.i)));
+let fixing = null;
+function fixOutfits() {
+  if (fixing) return fixing;
+  if (!owner || !editKey() || !oc.hidden || !cutOutfits().length) return Promise.resolve(true);
+  fixing = (async () => {
+    const tried = new Set(); let ok = true;
+    for (let o; (o = cutOutfits().find(x => !tried.has(x.id)));) {
+      tried.add(o.id);
+      try {
+        const lay = o.lay.filter(p => !DEL.includes(p.i)), of = new Map();
+        for (const p of lay) { const pic = await loadPic(p.i); if (!pic) throw new Error('A piece isn’t loaded yet'); of.set(p.i, pic); }
+        if (!owner || !oc.hidden || !OUTFITS.includes(o)) { ok = false; continue; } // being edited, or changed meanwhile
+        const c = o.cf ? o.c : [...new Set(lay.flatMap(p => (itemOf(p.i) || { c: [] }).c))];
+        const { item } = await rvApi('/api/items', { item: { ...o, c, lay }, image: drawOutfit(lay, of) });
+        if (!OUTFITS.includes(o)) continue;
+        OUTFITS = OUTFITS.map(x => x === o ? item : x); saveOutfits();
+        if (tab !== 'closet' || F.free) render();
+        if (cur && cur.outfit && cur.id === item.id && !$('detail').hidden) { cur = { ...item, outfit: true }; $('dimg').src = item.u; fillRows(cur); }
+      } catch (e) { ok = false; }
+    }
+    if (oc.hidden) pics.clear();
+    return ok;
+  })().finally(() => { fixing = null; });
+  return fixing;
+}
+addEventListener('online', () => fixOutfits());
 $('ocsave').addEventListener('click', async () => {
   if (!P.length || !ocd || !$('ocscr').hidden) return;
   const ideas = localIdeas(), d = ocd, isNew = !d.id;
