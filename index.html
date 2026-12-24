@@ -246,8 +246,31 @@ body:not(.desk) .dw > .wacts{margin:0 0 calc(-40px - env(safe-area-inset-bottom)
 .pm-ph img:not([src]){display:none}
 .pm-r{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:12px}
 .pm-r b{font-weight:500}
-.pm-again{height:44px;padding:0;border:0;background:none;color:var(--pri);font-size:14px;font-weight:500;letter-spacing:.03em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.pm-again[hidden],.pm-r [hidden]{display:none}
+.pm-r [hidden]{display:none}
+#pm{display:flex;flex-direction:column;max-height:calc(100dvh - 24px - env(safe-area-inset-top))}#pm[hidden]{display:none}
+#pm .wm-h,#pm .wm-f,#pm .grab{flex:none}#pm .wm-b{flex:1;min-height:0;overflow:auto;padding-top:8px}
+.pm-ph{flex:none}#pm .pm-ph{height:min(34dvh,440px)}#pm.tries .pm-ph{height:min(21dvh,300px)}.desk #pm .pm-ph{height:min(40dvh,440px)}.desk #pm.tries .pm-ph{height:min(30dvh,300px)}
+.pm-og{position:absolute;right:8px;bottom:8px;height:36px;padding:0 12px;border:0;border-radius:0;background:rgba(255,255,255,.88);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pm-og::after{content:"";position:absolute;inset:-4px}
+.pm-vs{display:flex;gap:8px;margin:10px -2px 0;padding:2px;overflow-x:auto}
+.pm-v{flex:none;width:64px;padding:0;border:0;background:none;color:var(--ink2);font-size:12px;line-height:16px;cursor:pointer}
+.pm-v img{display:block;width:64px;height:64px;margin-bottom:4px;padding:4px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.pm-v[aria-pressed=true]{color:var(--ink);font-weight:500}.pm-v[aria-pressed=true] img{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.pm-q{margin:14px 0 10px;font-weight:500}
+.pm-why{display:flex;flex-wrap:wrap;gap:8px}.pm-why .chip{height:36px;padding:0 14px;border-radius:18px;font-size:14px;cursor:pointer}
+#pmsay{display:block;width:100%;height:60px;margin-top:12px;padding:8px 12px;border:1px solid var(--strong);border-radius:0;background:var(--card);color:var(--ink);font:16px/22px var(--sans);resize:none}
+#pmsay:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+#pm .wm-f{grid-template-columns:minmax(0,1fr)}
+.pm-vs[hidden],.pm-og[hidden],.pm-fix[hidden],.pm-r[hidden]{display:none}
+.desk #pm{left:auto;right:0;top:0;bottom:0;width:min(400px,100vw);max-height:none;padding:0;border-left:1px solid var(--line);box-shadow:-8px 0 32px rgba(0,0,0,.12);opacity:1;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.desk #pm.open{transform:none}
+.desk #pm .wm-h{height:56px;border-bottom:1px solid var(--line)}.desk #pm .wm-b{padding-top:16px}.desk #pm .wm-f{padding:12px 20px 20px;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.desk #pm{transition:none}}
+#pmbg{z-index:40}.rvopen #pmbg{z-index:46}.rvopen #pm{z-index:47}
+.rv-fix{position:absolute;left:4px;bottom:4px;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:0;border-radius:0;background:rgba(255,255,255,.88);color:var(--pri);font:500 14px/20px var(--sans);letter-spacing:.03em;cursor:pointer}
+.rv-fix[hidden]{display:none}.rv-fix:active{background:var(--line)}
+@media(hover:hover){.rv-fix:hover{background:var(--hover-sub)}}
+.rv-ph.fixable img{height:calc(100% - 52px)}
 h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 /* item header: a piece's owner gets the image button and Create Outfit (the title is only read out); visitors, outfits and wishlist items get the title */
 .dhead{display:flex;align-items:center;gap:10px;margin:16px 0 0}
@@ -675,20 +698,23 @@ body:not(.desk) #lvdlg.open{transform:none}
 </div>
 <div class="rv" id="rv" role="dialog" aria-modal="true" aria-labelledby="rvt" hidden>
 <div class="rv-head"><button type="button" class="rv-ib" id="rvx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2 id="rvt">Review item</h2></div>
-<div class="rv-body" id="rvbody"><div class="rv-left"><div class="rv-ph"><img id="rvimg" alt="Your photo"><div class="rv-scr" id="rvscr" role="status" hidden><div class="rv-spin"></div><div id="rvscrt">Preparing your piece</div></div></div>
+<div class="rv-body" id="rvbody"><div class="rv-left"><div class="rv-ph" id="rvph"><img id="rvimg" alt="Your photo"><button type="button" class="rv-fix" id="rvfix" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5H5A1.5 1.5 0 0 0 3.5 6V18A1.5 1.5 0 0 0 5 19.5H19A1.5 1.5 0 0 0 20.5 18V11.5"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 5 4.5"/><path d="M18.5 1.5C19.05 4.29 19.71 4.95 22.5 5.5C19.71 6.05 19.05 6.71 18.5 9.5C17.95 6.71 17.29 6.05 14.5 5.5C17.29 4.95 17.95 4.29 18.5 1.5Z" fill="currentColor"/></svg>Redo background removal</button><div class="rv-scr" id="rvscr" role="status" hidden><div class="rv-spin"></div><div id="rvscrt">Preparing your piece</div></div></div>
 <div class="rv-bg" id="rvbgrow"><div><b>Remove background</b><small>Cuts the piece out from its photo.</small></div><button type="button" class="rv-tgl" id="rvbg" role="switch" aria-checked="false" aria-label="Remove background"></button></div></div>
 <div class="rv-fields" id="rvf"></div></div>
 <div class="rv-foot"><button type="button" class="rv-btn rv-disc" id="rvdisc">Discard</button><button type="button" class="rv-btn rv-add" id="rvadd">Add to closet</button></div>
 <div class="rv-sbg" id="rvsbg" hidden></div>
 <aside class="rv-panel" id="rvp" role="dialog" aria-modal="true" aria-labelledby="rvpt" hidden><div class="rv-ph3"><h3 id="rvpt"></h3><button type="button" class="rv-ib" id="rvpx" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="rv-pb" id="rvpb"></div><div class="rv-pf" id="rvpf"><button type="button" class="rv-btn rv-add" id="rvpd" style="width:100%">Done</button></div></aside>
 </div>
-<div class="sbg" id="pmbg" style="z-index:40" hidden></div>
+<div class="sbg" id="pmbg" hidden></div>
 <div class="wm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmt" hidden><div class="grab" aria-hidden="true"></div>
 <div class="wm-h"><h3 id="pmt"></h3><button type="button" class="cp-x" id="pmx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="wm-b" style="padding-top:8px"><div class="pm-ph"><img id="pmimg" alt="New photo"><div class="rv-scr" id="pmscr" role="status" hidden><div class="rv-spin"></div><div id="pmscrt"></div></div></div>
-<div class="pm-r"><b id="pmtl">Remove background</b><button type="button" class="rv-tgl" id="pmbgt" role="switch" aria-checked="false" aria-labelledby="pmtl"></button><button type="button" class="pm-again" id="pmagain">Try again</button></div><p class="aerr" id="pmerr" role="alert"></p></div>
+<div class="wm-b" id="pmb"><div class="pm-ph"><img id="pmimg" alt="New photo"><button type="button" class="pm-og" id="pmog" hidden>Hold to see original</button><div class="rv-scr" id="pmscr" role="status" hidden><div class="rv-spin"></div><div id="pmscrt"></div></div></div>
+<div class="pm-r" id="pmr"><b id="pmtl">Remove background</b><button type="button" class="rv-tgl" id="pmbgt" role="switch" aria-checked="false" aria-labelledby="pmtl"></button></div>
+<div class="pm-vs" id="pmvs" role="group" aria-label="Versions" hidden></div>
+<div class="pm-fix" id="pmfix" hidden><div class="pm-q" id="pmq">What should change?</div><div class="pm-why" id="pmwhy" role="group" aria-labelledby="pmq"></div><textarea id="pmsay" maxlength="300" aria-label="Describe what should change" placeholder="Add details in your own words"></textarea></div>
+<p class="aerr" id="pmerr" role="alert"></p></div>
 <input type="file" id="pmfile" accept="image/*" hidden>
-<div class="wm-f"><button type="button" class="wbtn" id="pmno">Cancel</button><button type="button" class="wbtn pri" id="pmsave" disabled>Save photo</button></div></div>
+<div class="wm-f"><button type="button" class="wbtn pri" id="pmgo" disabled>Redo background removal</button><button type="button" class="wbtn pri" id="pmsave" hidden>Save photo</button></div></div>
 <div class="sbg" id="wmbg" hidden></div>
 <div class="wm" id="wm" role="dialog" aria-modal="true" aria-labelledby="wmt" hidden><div class="grab" aria-hidden="true"></div>
 <div class="wm-h"><h3 id="wmt">Add to wishlist</h3><button type="button" class="cp-x" id="wmx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.091" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1344,8 +1370,9 @@ async function rvKeyOut(src, magenta) { // magenta: the backdrop used for green 
   for (let f = .8; url.length > 3.4e6 && f > .2; f *= .8) { const m = document.createElement('canvas'); m.width = Math.round(w * f); m.height = Math.round(h * f); m.getContext('2d').drawImage(o, 0, 0, m.width, m.height); url = m.toDataURL('image/webp', 0.9); } // Safari writes big PNGs here
   return { url, ratio: w / h };
 }
-function rvShowImg() { $('rvimg').src = rvd.bgOn && rvd.cut ? rvd.cut.url : rvd.url; $('rvbg').setAttribute('aria-checked', String(!!rvd.bgOn)); }
-function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvReady(); }
+function rvFixable() { const on = !!(rvd && rvd.cut && rvd.bgOn && !rvd.busy); $('rvfix').hidden = !on; $('rvph').classList.toggle('fixable', on); }
+function rvShowImg() { rvFixable(); $('rvimg').src = rvd.bgOn && rvd.cut ? rvd.cut.url : rvd.url; $('rvbg').setAttribute('aria-checked', String(!!rvd.bgOn)); }
+function rvBusy(on, text) { $('rvscr').hidden = !on; if (text) $('rvscrt').textContent = text; rvd.busy = on; $('rvadd').disabled = on || !rvReady(); rvFixable(); }
 async function rvApi(path, payload) {
   const key = editKey(); if (!key) throw new Error('Sign in first');
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(payload) });
@@ -1411,7 +1438,7 @@ function rvUndo(d) {
   if (d.wish) { if (!WDEL.includes(d.id)) WDEL.push(d.id); saveWish(); pushWishDel(); }
   else { DPEND[d.id] = 1; saveDel(); pushDel(d.id); }
 }
-function rvEnd() { closeLeave(false); if (rvd) closeBrands(); if (rvd && rvd.wish) { closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
+function rvEnd() { closeLeave(false); closePm(false); if (rvd) closeBrands(); if (rvd && rvd.wish) { closeSizes(); cur = null; } document.body.classList.remove('rvopen'); rvClosePanel(); rvEl.hidden = true; $('rvpb').innerHTML = ''; document.body.style.overflow = $('detail').hidden ? '' : 'hidden'; rvd = null; }
 function rvNow() { const d = new Date(), p = n => String(n).padStart(2, '0'), o = -d.getTimezoneOffset(), a = Math.abs(o); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${o >= 0 ? '+' : '-'}${p(a / 60 | 0)}:${p(a % 60)}`; }
 async function rvAdd() {
   if (!rvd || rvd.busy) return;
@@ -1434,6 +1461,7 @@ async function rvAdd() {
   } catch (e) { if (d.left) { rvUndo(d); return; } d.saving = false; if (rvd === d) rvBusy(false); rvToast('Could not add it', e.message, true); }
 }
 $('rvbg').addEventListener('click', rvToggleBg);
+$('rvfix').addEventListener('click', () => { if (rvd && rvd.cut && !rvd.busy) openPm(null, rvd); });
 $('rvadd').addEventListener('click', rvAdd);
 $('rvdisc').addEventListener('click', rvLeave);
 $('rvx').addEventListener('click', rvLeave);
@@ -1461,7 +1489,7 @@ $('rvpb').addEventListener('keydown', e => {
   const a = rvd[rvedit]; if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v);
   rvPanelBody(); $('rvq').focus({ preventScroll: true });
 });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvLeave(); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && pm.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvLeave(); } }, true);
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
 function pullItems() {
@@ -1486,55 +1514,103 @@ function heroPhoto(i) { $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'f
 function closePe(refocus) { if (pemenu.hidden) return; pemenu.hidden = true; $('peb').setAttribute('aria-expanded', 'false'); if (refocus) $('peb').focus({ preventScroll: true }); }
 $('peb').addEventListener('click', () => { const open = pemenu.hidden; pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
 document.addEventListener('click', e => { if (!e.target.closest('#pe')) closePe(false); });
-addEventListener('keydown', e => { if (e.key !== 'Escape' || (pemenu.hidden && pm.hidden)) return; e.stopImmediatePropagation(); if (pm.hidden) closePe(true); else closePm(); }, true);
+addEventListener('keydown', e => { if (e.key !== 'Escape' || (pemenu.hidden && pm.hidden)) return; e.stopImmediatePropagation(); if (pm.hidden) closePe(true); else leavePm(); }, true);
+// Reasons to pick from; /api/removebg turns the keys into instructions
+const PMWHY = [['cut', 'Cut off too much'], ['gap', 'Fill a gap'], ['bg', 'Left background in'], ['edge', 'Rough edges'], ['color', 'Color changed']];
+$('pmwhy').innerHTML = PMWHY.map(([k, l]) => `<button type="button" class="chip" data-why="${k}" aria-pressed="false">${l}</button>`).join('');
+// The sheet's state. vers: the cutouts so far, at: the one showing, base: the one already in use (-1 when all are new), up: the Review item draft being fixed
+const pmAsk = () => ({ reasons: [...pd.why], note: $('pmsay').value.trim() });
+const pmNew = () => !!pd && pd.vers.length > (pd.base < 0 ? 0 : 1); // tries that would be lost by closing
+function pmClear() { pd.why.clear(); $('pmsay').value = ''; }
 function pmPaint() {
-  const cut = pd.on && pd.cut, src = cut ? pd.cut.url : pd.url || '';
+  const d = pd, cut = d.on && d.vers[d.at], src = cut ? cut.url : d.url || '', busy = !!d.busy, asked = d.why.size > 0 || !!$('pmsay').value.trim();
   if (src) $('pmimg').src = src; else $('pmimg').removeAttribute('src');
-  $('pmscr').hidden = !pd.busy; $('pmscrt').textContent = pd.busy || '';
-  $('pmbgt').hidden = $('pmtl').hidden = !pd.k; $('pmbgt').setAttribute('aria-checked', String(!!pd.on)); $('pmbgt').disabled = !!pd.busy;
-  $('pmagain').hidden = !!pd.busy || !pd.small || !pd.on;
-  $('pmsave').disabled = !!pd.busy || !(cut || (pd.k && pd.url && !pd.on)); $('pmerr').textContent = pd.err || '';
+  $('pmscr').hidden = !busy; $('pmscrt').textContent = d.busy || '';
+  $('pmr').hidden = !d.k; $('pmbgt').setAttribute('aria-checked', String(!!d.on)); $('pmbgt').disabled = busy;
+  $('pmog').hidden = !cut || !d.ref || busy;
+  const many = d.on && d.vers.length > 1; pm.classList.toggle('tries', many); $('pmvs').hidden = !many;
+  $('pmvs').innerHTML = many ? d.vers.map((v, n) => `<button type="button" class="pm-v" data-v="${n}" aria-pressed="${n === d.at}"${busy ? ' disabled' : ''}><img src="${esc(v.url)}" alt="">${n ? 'Try ' + n : d.base < 0 ? 'First' : 'Now'}</button>`).join('') : '';
+  $('pmfix').hidden = !cut; $('pmq').textContent = many ? 'Anything else to change?' : 'What should change?';
+  $('pmwhy').querySelectorAll('.chip').forEach(b => { const on = d.why.has(b.dataset.why); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = busy; }); $('pmsay').disabled = busy;
+  // one black button at a time: redo once something is asked for, otherwise save
+  const ready = cut ? d.at !== d.base : !!(d.k && d.url && !d.on), ask = !!cut && asked, retry = !cut && d.on && !!d.small;
+  $('pmgo').hidden = !(ask || retry || (cut && !ready)); $('pmgo').disabled = busy || !(ask || retry);
+  $('pmsave').hidden = !ready; $('pmsave').disabled = busy; $('pmsave').classList.toggle('pri', !ask); $('pmsave').textContent = d.up ? 'Use this photo' : 'Save photo';
+  $('pmerr').textContent = d.err || '';
 }
 // Green pieces go on a magenta backdrop, so the cutter doesn't take the piece out with the green
 function pmMagenta(i) { const c = (i.c || []).join(' '); return /green|teal|turquoise|mint|olive|khaki/i.test(c) && !/pink|purple|lilac|lavender|magenta|fuchsia/i.test(c); }
-async function pmCut() {
-  const d = pd, magenta = pmMagenta(d.item); d.err = ''; d.busy = 'Removing background…'; pmPaint();
-  try { const j = await rvApi('/api/removebg', { image: d.small, ...(magenta ? { key: 'magenta' } : {}) }); d.cut = await rvKeyOut(j.image, magenta); d.on = true; }
-  catch (e) { if (!d.cut) d.on = !d.k; d.err = e.status === 503 ? 'Background removal isn’t set up yet.' : 'The background wasn’t removed: ' + e.message; }
-  d.busy = ''; if (pd === d) pmPaint();
+// The cutout on its flat backdrop, with room around it for parts that have to come back
+async function pmFlat(src, magenta) {
+  const im = await rvLoadImg(src), s = Math.min(1, 820 / Math.max(im.width, im.height)), w = Math.round(im.width * s), h = Math.round(im.height * s), m = Math.round(Math.max(w, h) * .12);
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w + m * 2; c.height = h + m * 2;
+  x.fillStyle = magenta ? '#FF00FF' : '#00FF00'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, m, m, w, h);
+  return c.toDataURL('image/jpeg', .92);
 }
-// file: a photo to use instead; without one, the current photo gets a fresh cutout
-async function openPm(file) {
-  if (!owner || !cur || cur.wish || cur.outfit) return;
-  const i = cur, d = pd = { item: i, k: file ? 1 : 0, on: true, busy: 'Opening the photo…' };
-  clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : 'Redo background removal'; pmPaint();
-  pm.hidden = pmbg.hidden = false; void pm.offsetHeight; pm.classList.add('open'); pmbg.classList.add('open'); $('pmx').focus({ preventScroll: true });
+// The first cutout of a photo, or, with a cutout showing, that cutout corrected the way the owner asked
+async function pmCut() {
+  const d = pd, magenta = pmMagenta(d.item), old = d.vers[d.at], ask = old && pmAsk(); d.err = ''; d.busy = old ? 'Redoing background removal…' : 'Removing background…'; pmPaint(); $('pmb').scrollTop = 0;
   try {
-    if (!file) { // start from the uncut original when there is one, so repeated tries don't wear the photo down
-      const o = PHS[i.id], src = o && o.k ? o.u : photo0(i), web = /^https?:/.test(src);
-      file = await new Promise((ok, no) => { const m = new Image(); if (web) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = web ? src + '?copy=1' : src; }); // a fresh request, so the browser lets us read the photo
+    const j = await rvApi('/api/removebg', { ...(old ? { ...(d.ref ? { image: d.ref } : {}), redo: { cutout: await pmFlat(old.url, magenta), ...ask } } : { image: d.small }), ...(magenta ? { key: 'magenta' } : {}) });
+    const v = await rvKeyOut(j.image, magenta); if (pd !== d) return;
+    d.vers.push(v); d.at = d.vers.length - 1; d.on = true; pmClear();
+  } catch (e) { if (pd !== d) return; if (!d.vers.length) d.on = !d.k; d.err = e.status === 503 ? 'Background removal isn’t set up yet.' : (old ? 'That didn’t work: ' : 'The background wasn’t removed: ') + e.message; }
+  d.busy = ''; pmPaint(); $('pmvs').scrollLeft = 9999; if (d.err) $('pmerr').scrollIntoView({ block: 'nearest' });
+}
+// file: a photo to use instead; up: the Review item draft whose cutout needs fixing; with neither, the current photo of the open item
+async function openPm(file, up) {
+  if (!owner || (!up && (!cur || cur.wish || cur.outfit))) return;
+  const i = up || cur, d = pd = { item: i, up, k: file ? 1 : 0, on: true, vers: [], at: 0, base: -1, why: new Set(), busy: 'Opening the photo…' };
+  clearTimeout(pmclosing); $('pmt').textContent = file ? 'Replace item photo' : 'Redo background removal'; $('pmsay').value = ''; pmPaint();
+  pm.hidden = pmbg.hidden = false; void pm.offsetHeight; pm.classList.add('open'); pmbg.classList.add('open'); $('pmx').focus({ preventScroll: true });
+  if (up) { Object.assign(d, { ref: up.cutout ? null : up.small, url: up.url, vers: [up.cut], base: 0, busy: '' }); pmPaint(); return; }
+  const web = src => /^https?:/.test(src);
+  const load = src => new Promise((ok, no) => { const m = new Image(); if (web(src)) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('The photo didn’t load. Try again.')); m.src = web(src) ? src + '?copy=1' : src; }); // a fresh request, so the browser lets us read the photo
+  try {
+    if (!file) {
+      const now = imgOf(i), src = photo0(i), im = await load(now), ph = await rvLoad(im); if (pd !== d) return;
+      if (pmClearBg(im)) { // already a cutout: start from it, with the photo the piece came with as the reference when that is another picture of the same piece
+        const first = now !== src && !(PHS[i.id] || {}).k ? await load(src).then(rvLoad).catch(() => null) : null; if (pd !== d) return;
+        Object.assign(d, { url: ph.url, ref: first && first.small, vers: [{ url: ph.url, ratio: ph.ratio }], base: 0, busy: '' }); pmPaint(); return;
+      }
+      file = im;
     }
     const ph = await rvLoad(file); if (pd !== d) return;
-    Object.assign(d, ph); await pmCut();
+    Object.assign(d, ph, { ref: ph.small }); await pmCut();
   } catch (e) { if (pd === d) { d.busy = ''; d.err = e.message; pmPaint(); } }
+}
+// A cutout has see-through corners; a photo with its background doesn't
+function pmClearBg(im) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 40; x.drawImage(im, 0, 0, 40, 40);
+  return [[0, 0], [39, 0], [0, 39], [39, 39]].filter(([a, b]) => x.getImageData(a, b, 1, 1).data[3] < 128).length > 1;
 }
 function closePm(refocus = true) {
   if (pm.hidden || (pd && pd.saving)) return;
+  const back = pd && pd.up ? 'rvfix' : 'peb';
   pd = null; pm.classList.remove('open'); pmbg.classList.remove('open');
-  pmclosing = setTimeout(() => { pm.hidden = pmbg.hidden = true; $('pmimg').removeAttribute('src'); }, 280);
-  if (refocus) $('peb').focus({ preventScroll: true });
+  pmclosing = setTimeout(() => { pm.hidden = pmbg.hidden = true; $('pmimg').removeAttribute('src'); $('pmvs').innerHTML = ''; }, 280);
+  if (refocus) $(back).focus({ preventScroll: true });
 }
+function leavePm() { if (pd && !pd.saving && pmNew()) askLeave('Your new version of this photo won’t be saved.', () => closePm()); else closePm(); }
 $('pe-bg').addEventListener('click', () => { closePe(false); openPm(); });
 $('pe-new').addEventListener('click', () => { closePe(true); $('pmfile').click(); });
 $('pmfile').addEventListener('change', () => { const f = $('pmfile').files[0]; $('pmfile').value = ''; if (f) openPm(f); });
-[$('pmx'), $('pmno'), pmbg].forEach(b => b.addEventListener('click', () => closePm()));
-$('pmagain').addEventListener('click', () => { if (pd && !pd.busy) pmCut(); });
-$('pmbgt').addEventListener('click', () => { if (!pd || pd.busy) return; pd.err = ''; if (!pd.on && !pd.cut) { pd.on = true; pmCut(); } else { pd.on = !pd.on; pmPaint(); } });
+[$('pmx'), pmbg].forEach(b => b.addEventListener('click', leavePm));
+$('pmgo').addEventListener('click', () => { if (pd && !pd.busy) pmCut(); });
+$('pmwhy').addEventListener('click', e => { const b = e.target.closest('[data-why]'); if (!b || !pd || pd.busy) return; const k = b.dataset.why; if (!pd.why.delete(k)) pd.why.add(k); pmPaint(); });
+$('pmsay').addEventListener('input', () => { if (pd) pmPaint(); });
+$('pmvs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b || !pd || pd.busy) return; pd.at = +b.dataset.v; pmPaint(); $('pmvs').children[pd.at].focus({ preventScroll: true }); });
+const pmPeek = on => { if (!pd) return; const v = pd.vers[pd.at]; if (on || v) $('pmimg').src = on ? pd.ref : v.url; };
+$('pmog').addEventListener('pointerdown', () => pmPeek(true)); ['pointerup', 'pointercancel', 'pointerleave', 'blur', 'keyup'].forEach(t => $('pmog').addEventListener(t, () => pmPeek(false)));
+$('pmog').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pmPeek(true); } }); $('pmog').addEventListener('contextmenu', e => e.preventDefault());
+$('pmbgt').addEventListener('click', () => { if (!pd || pd.busy) return; pd.err = ''; if (!pd.on && !pd.vers.length) { pd.on = true; pmCut(); } else { pd.on = !pd.on; pmPaint(); } });
 $('pmsave').addEventListener('click', async () => {
   const d = pd; if (!d || d.busy) return;
-  const cut = d.on && d.cut, i = d.item; d.saving = true; d.err = ''; d.busy = 'Saving…'; pmPaint();
+  const cut = d.on && d.vers[d.at], i = d.item;
+  if (d.up) { if (rvd === d.up) { rvd.cut = cut; rvd.bgOn = true; closePm(false); rvShowImg(); $('rvfix').focus({ preventScroll: true }); } return; }
+  d.saving = true; d.err = ''; d.busy = 'Saving…'; pmPaint();
   try {
-    const { photo: { id, ...x } } = await rvApi('/api/items', { photo: { id: i.id, k: d.k || (PHS[i.id] || {}).k || 0, r: cut ? d.cut.ratio : d.ratio, p: cut ? 0 : 1 }, image: cut ? d.cut.url : d.url });
+    const { photo: { id, ...x } } = await rvApi('/api/items', { photo: { id: i.id, k: d.k || (PHS[i.id] || {}).k || 0, r: cut ? cut.ratio : d.ratio, p: cut ? 0 : 1 }, image: cut ? cut.url : d.url });
     pver++; PHS[id] = x; savePhotos(); applyPhotos(); pics.delete(id); render();
     if (cur === i) heroPhoto(i);
     d.saving = false; closePm(); rvToast('Photo saved', titleOf(i) + ' has its new photo.');
