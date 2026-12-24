@@ -3,6 +3,7 @@
 // POST -> { id } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"  (marks the piece deleted for every device)
 // Same env vars as /api/categories.
 const crypto = require('node:crypto');
+const originalsAt = require('./_originals');
 
 function keyMatches(header, key) {
   const given = String(header || '').replace(/^Bearer\s+/i, '');
@@ -48,6 +49,7 @@ module.exports = async (req, res) => {
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       // A piece uploaded through the Review step also lives in new_items: remove that row so it can't come back.
       await fetch(`${url.replace(/\/$/, '')}/rest/v1/new_items?item_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers }).catch(() => {});
+      await originalsAt(url.replace(/\/$/, ''), service).removeAll(id).catch(e => console.error(e)); // and the private photos it was cut out of
       return res.status(200).json({ ok: true });
     }
 
