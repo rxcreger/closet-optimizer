@@ -276,6 +276,13 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dhead{display:flex;align-items:center;gap:10px;margin:16px 0 0}
 .dttl{flex:1;min-width:0;overflow-wrap:anywhere;font:400 24px/29px var(--serif);margin:0}
 .dhead:not(.acts) > :not(#dn){display:none}
+/* the outfit's name: tap it, or its pencil, to type a new one in place */
+.nmbtn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:text}
+.nmbtn::before{content:"";position:absolute;inset:-8px 0}
+.nmbtn > :first-child{min-width:0}
+.nmbtn svg{flex:none;color:var(--muted)}
+.nmin{display:block;width:100%;height:29px;margin:0;padding:0 30px 0 0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:var(--ink);font:inherit;box-shadow:0 1px 0 var(--pri)}
+.nmin::placeholder{color:var(--muted)}
 .dhead.acts{position:relative;justify-content:space-between;padding:16px}
 body:not(.desk) .dw > .dhead.acts{margin:0;padding:16px max(16px,calc(50% - 320px));background:var(--surface-page)}
 .dacts{display:flex;align-items:center;gap:4px}
@@ -1076,7 +1083,8 @@ function autoTitle(i) {
 }
 const titleOf = i => i.ti || autoTitle(i);
 const isDesk = () => document.body.classList.contains('desk');
-function setHead(title, acts) { $('dn').textContent = title; $('dn').className = acts ? 'vh' : 'dttl'; $('dhead').classList.toggle('acts', !!acts); placeMore(); }
+let nameEdit = null; // the open outfit's name field, while it is being typed in
+function setHead(title, acts) { nameEdit = null; $('dn').textContent = title; $('dn').className = acts ? 'vh' : 'dttl'; $('dhead').classList.toggle('acts', !!acts); placeMore(); }
 // More sits beside the image button (or the title) on bigger screens, where the bar has Close, and in the bar on phones
 function placeMore() {
   const to = isDesk() ? $($('dhead').classList.contains('acts') ? 'dacts' : 'dhead') : document.querySelector('.dw > .bar');
@@ -2186,7 +2194,7 @@ function leaveEdits() {
   if (save) { save.then(ok => { if (ok) goBack(); }); return; } // let the save finish; if it fails, the edits are still here
   askLeave(`Your changes to this ${cur.outfit ? 'outfit' : 'item'} won’t be saved.`, () => { cur = cur.outfit ? { ...savedOutfit(), outfit: true } : { ...WISH.find(w => w.id === cur.id), wish: true }; goBack(); });
 }
-$('drows').addEventListener('input', e => { const k = e.target.dataset.w; if (k && cur && (cur.wish || cur.outfit)) { cur[k] = e.target.value; cur.wish ? wishDirty() : outfitDirty(); } });
+$('drows').addEventListener('input', e => { const k = e.target.dataset.w; if (k && cur && cur.wish) { cur[k] = e.target.value; wishDirty(); } });
 $('drows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.w) { e.preventDefault(); e.target.blur(); } });
 $('drows').addEventListener('click', e => { if (e.target.closest('#wpen') && cur) { cur.linkEdit = true; fillRows(cur); $('wi-link').focus(); $('wi-link').select(); return; } const r = e.target.closest('.wrow'); if (r && !e.target.closest('input')) r.querySelector('input').focus(); });
 $('wsave').addEventListener('click', async () => {
@@ -2313,14 +2321,33 @@ function renderOutfits() {
 }
 function outfitRows(o) {
   setHead(o.ti || 'Untitled outfit');
+  if (owner) nameHead();
   if (!owner) {
     $('drows').innerHTML = row('Colors', chips(outfitColors(o), true)) + row('Occasion', chips(o.o || [])) + row('Mood', chips(o.m || [])) + row('Season', chips(o.sn || [])) + row('Tags', chips(o.t || []));
     return;
   }
-  $('drows').innerHTML = `<div class="row pick wrow"><dt><label for="oi-ti">Name</label></dt><dd><input class="win" id="oi-ti" data-w="ti" value="${esc(o.ti || '')}" placeholder="Add a name" autocomplete="off" maxlength="80">${CHEV}</dd></div>`
-    + lookRow('c', 'colbtn', outfitColors(o)) + lookRow('o', 'ocbtn', o.o || []) + lookRow('m', 'mdbtn', o.m || []) + lookRow('sn', 'snbtn', o.sn || []) + lookRow('t', 'tgbtn', o.t || []);
+  $('drows').innerHTML = lookRow('c', 'colbtn', outfitColors(o)) + lookRow('o', 'ocbtn', o.o || []) + lookRow('m', 'mdbtn', o.m || []) + lookRow('sn', 'snbtn', o.sn || []) + lookRow('t', 'tgbtn', o.t || []);
   outfitDirty();
 }
+// The outfit's name is edited in the title itself. Leaving it blank puts the last name back; Escape undoes the typing.
+function nameHead() { $('dn').innerHTML = `<button type="button" class="nmbtn" id="oname"><span>${cleanName(cur.ti) ? esc(cleanName(cur.ti)) : 'Add a name'}</span><span class="vh">, edit name</span>${CHEV}</button>`; }
+function editName() {
+  const was = cur.ti, id = cur.id;
+  $('dn').innerHTML = `<textarea class="nmin" id="oi-ti" rows="1" maxlength="80" aria-label="Outfit name" placeholder="Add a name" autocomplete="off" enterkeyhint="done">${esc(was || '')}</textarea>`;
+  const t = $('oi-ti'), fit = () => { t.style.height = '0'; t.style.height = Math.round(t.scrollHeight / 29) * 29 + 'px'; };
+  nameEdit = t;
+  const end = (keep, refocus) => {
+    if (nameEdit !== t) return; nameEdit = null;
+    if (!cur || cur.id !== id) return; // another page opened meanwhile
+    cur.ti = keep && cleanName(t.value) || was;
+    nameHead(); outfitDirty(); if (refocus && isDesk()) $('oname').focus();
+  };
+  t.addEventListener('input', () => { cur.ti = t.value; fit(); outfitDirty(); });
+  t.addEventListener('keydown', e => { if (e.isComposing) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(e.key === 'Enter', true); } });
+  t.addEventListener('blur', () => end(true));
+  fit(); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}
+$('dn').addEventListener('click', e => { if (e.target.closest('#oname') && cur && cur.outfit && !osaving) editName(); });
 // One row with a pencil, the same as on a piece's page. The outfit page and the canvas both use it.
 const LOOKROWS = { c: ['Colors', 'colors', 'colors'], o: ['Occasion', 'occasions', 'occasion'], m: ['Mood', 'moods', 'mood'], sn: ['Season', 'seasons', 'season'], t: ['Tags', 'tags', 'tags'] }; // label, "Add …", picker
 const lookRow = (k, id, v) => `<div class="row pick"><dt id="${id}k">${LOOKROWS[k][0]}</dt><dd><button type="button" class="catbtn" id="${id}" data-look="${k}" aria-haspopup="dialog" aria-labelledby="${id}k ${id}v"><span id="${id}v" class="colv">${v.length ? chips(v, k === 'c') : `<span class="add">Add ${LOOKROWS[k][1]}</span>`}</span>${CHEV}</button></dd></div>`;
