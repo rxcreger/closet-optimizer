@@ -794,6 +794,12 @@ const ONE = { tops: 'Top', bottoms: 'Bottoms', dresses: 'Dress', jumpsuits: 'Jum
 // Pieces imported without a type are named "Uncategorized"; once moved to a category, show that instead.
 const photo0 = i => i.u || `img/${i.id}.webp?v=${i.v||2}`; // the photo it came with
 const imgOf = i => i.pu || photo0(i);
+// Photos kept in Supabase are shown through Vercel's image service: small copies that Vercel and the phone hold on to,
+// so the full-size file isn't downloaded from Supabase on every visit. Sizes and quality must be listed in vercel.json.
+const FIT = '/_vercel/image?', sized = (u, w) => /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/closet-photos\//.test(u || '') ? `${FIT}url=${encodeURIComponent(u)}&w=${w}&q=80` : u;
+const small = u => sized(u, 640), large = u => sized(u, 1200); // tiles and thumbnails; item page and outfit canvas
+// If the image service can't answer (free allowance used up, or running locally), show the stored photo itself
+addEventListener('error', e => { const m = e.target, a = m && m.tagName === 'IMG' && m.getAttribute('src') || ''; if (a.startsWith(FIT)) m.src = new URLSearchParams(a.slice(FIT.length)).get('url'); }, true);
 // Photos changed later with Edit Image: { w52: { u, r, p, k } }, k = 1 when it's a different photo, not just a new cutout
 let PHS = {}; try { PHS = JSON.parse(localStorage.getItem('wd-photos')) || {}; } catch (e) {}
 function applyPhotos() { let n = 0; ITEMS.forEach(i => { const o = PHS[i.id]; if (o && o.u && i.pu !== o.u) { i.pu = o.u; i.r = o.r; i.p = o.p; n++; } }); return n; }
@@ -1035,7 +1041,7 @@ function render() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const list = sortItems(ITEMS.filter(i => (group === 'all' || i.g === group) && words.every(w => i.h.includes(w)) && passFilters(i, F)), F.sort);
   paintFilterButton();
-  $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span></a>`).join('');
+  $('grid').innerHTML = list.map(i => `<a class="tile" href="#${i.id}"><span class="ph"><img src="${esc(small(imgOf(i)))}"${i.p ? ' class="full"' : ''} alt="${esc(nm(i))}" loading="lazy" decoding="async"></span></a>`).join('');
   $('empty').hidden = list.length > 0; $('emptyp').textContent = 'No pieces match that.'; $('reset').textContent = 'Reset Filters'; $('reset').hidden = false;
   if (tab === 'stats') renderStats();
 }
@@ -1116,7 +1122,7 @@ function route() {
   if (d.hidden || !cur || cur.id !== id) backTo = !d.hidden && cur && cur.outfit && !of ? 'Outfit' : ''; // a piece opened from its outfit goes back there
   d.classList.toggle('wish', w || of); $('wacts').hidden = !w; $('oacts').hidden = !of; const backName = backTo || (w ? 'Wishlist' : of ? 'Outfits' : 'Closet'); $('back').setAttribute('aria-label', 'Back to ' + backName); $('bartitle').textContent = of ? 'Edit Outfit' : 'Edit Item';
   $('m-lb').hidden = $('m-st').hidden = w || of;
-  $('dimg').src = imgOf(i); $('dimg').className = i.p || of ? 'full' : ''; $('dimg').alt = w || of ? i.ti : nm(i);
+  $('dimg').src = large(imgOf(i)); $('dimg').className = i.p || of ? 'full' : ''; $('dimg').alt = w || of ? i.ti : nm(i);
   if (w || of) { cur = { ...i, [w ? 'wish' : 'outfit']: true }; fillRows(cur); setDetailTab('about'); d.hidden = false; d.scrollTop = d.firstElementChild.scrollTop = 0; document.body.style.overflow = 'hidden'; $(isDesk() ? 'dx' : 'back').focus({ preventScroll: true }); return; }
   cur = i; fillRows(i); fillStats(i); setDetailTab('about');
   d.hidden = false; d.scrollTop = d.firstElementChild.scrollTop = 0; document.body.style.overflow = 'hidden'; $(isDesk() ? 'dx' : 'back').focus({ preventScroll: true });
@@ -1172,7 +1178,7 @@ function renderStats() {
     const all = logOpen.has(k) || list.length <= LOG_SHOW + 1, shown = all ? list : list.slice(0, LOG_SHOW);
     const wl = k.startsWith('wish '), of = k.startsWith('outfit '), n = list.length;
     return `<li class="st-e"><div class="st-top"><time class="st-what" datetime="${esc(when(k))}">${fmtDay(d)}</time><span class="st-n">${wl || of ? n + (wl ? ' item' : ' outfit') + (n === 1 ? '' : 's') : addedText(n)}</span></div><span class="st-when">${wl ? 'Added to wishlist · ' : of ? 'Outfit created · ' : k === IMPORT_AT ? 'First import · ' : ''}${fmtTime(d)}</span>`
-      + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${esc(i.id)}"><img src="${esc(imgOf(i))}"${i.p ? ' class="full"' : ''} alt="${esc(wl || of ? i.ti || '' : nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
+      + `<div class="st-th">${shown.map(i => `<a class="st-t" href="#${esc(i.id)}"><img src="${esc(small(imgOf(i)))}"${i.p ? ' class="full"' : ''} alt="${esc(wl || of ? i.ti || '' : nm(i))}" loading="lazy" decoding="async"></a>`).join('')}`
       + `${all ? '' : `<button type="button" class="st-more" data-k="${esc(k)}" aria-label="Show ${list.length - shown.length} more">+${list.length - shown.length}</button>`}</div></li>`;
   }).join('') : '<li class="st-empty">No uploads yet.</li>';
 }
@@ -1561,7 +1567,7 @@ addEventListener('visibilitychange', () => { if (document.visibilityState === 'v
 const pm = $('pm'), pmbg = $('pmbg'), pemenu = $('pemenu');
 let pver = 0, pd = null, pmclosing = 0;
 const savePhotos = () => { try { localStorage.setItem('wd-photos', JSON.stringify(PHS)); } catch (e) {} };
-function heroPhoto(i) { $('dimg').src = imgOf(i); $('dimg').className = i.p ? 'full' : ''; }
+function heroPhoto(i) { $('dimg').src = large(imgOf(i)); $('dimg').className = i.p ? 'full' : ''; }
 const pmName = i => i.p ? 'Remove background' : 'Redo background removal'; // p: the photo still has its background
 function closePe(refocus) { if (pemenu.hidden) return; pemenu.hidden = true; $('peb').setAttribute('aria-expanded', 'false'); if (refocus) $('peb').focus({ preventScroll: true }); }
 $('peb').addEventListener('click', () => { const open = pemenu.hidden; if (open) $('pe-bgt').textContent = pmName(cur); pemenu.hidden = !open; $('peb').setAttribute('aria-expanded', String(open)); if (open) $('pe-bg').focus({ preventScroll: true }); });
@@ -2157,7 +2163,7 @@ const EXPAND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 function renderWish() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const list = WISH.filter(w => words.every(x => (w.ti + ' ' + (w.b || '')).toLowerCase().includes(x)));
-  $('grid').innerHTML = list.map(w => `<a class="tile" href="#${esc(w.id)}"><span class="ph"><img src="${esc(imgOf(w))}"${w.p ? ' class="full"' : ''} alt="" loading="lazy" decoding="async"></span><span class="nm nm2">${esc([w.b, w.ti].filter(Boolean).join(' '))}</span>${money(w.pr) ? `<span class="pr">${money(w.pr)}</span>` : ''}</a>`).join('');
+  $('grid').innerHTML = list.map(w => `<a class="tile" href="#${esc(w.id)}"><span class="ph"><img src="${esc(small(imgOf(w)))}"${w.p ? ' class="full"' : ''} alt="" loading="lazy" decoding="async"></span><span class="nm nm2">${esc([w.b, w.ti].filter(Boolean).join(' '))}</span>${money(w.pr) ? `<span class="pr">${money(w.pr)}</span>` : ''}</a>`).join('');
   $('empty').hidden = list.length > 0;
   $('emptyp').textContent = WISH.length ? 'No wishlist items match that.' : 'Nothing on your wishlist yet.';
   $('reset').textContent = q ? 'Show everything' : 'Add wishlist item'; $('reset').hidden = !q && !owner;
@@ -2296,7 +2302,7 @@ function pullOutfits(list, v) {
     OUTFITS = next; saveOutfits();
     if (tab !== 'closet' || F.free) render(); // Insights counts outfits, and the closet can show only pieces in none
     if ($('detail').hidden) { if (location.hash) route(); }
-    else if (cur && cur.outfit) { const o = OUTFITS.find(x => x.id === cur.id); if (o) { cur = { ...o, outfit: true }; $('dimg').src = o.u; fillRows(cur); } else { cur = null; location.hash = ''; route(); } }
+    else if (cur && cur.outfit) { const o = OUTFITS.find(x => x.id === cur.id); if (o) { cur = { ...o, outfit: true }; $('dimg').src = large(o.u); fillRows(cur); } else { cur = null; location.hash = ''; route(); } }
   }
   if (ODEL.length) pushOutfitDel();
   fixOutfits();
@@ -2310,7 +2316,7 @@ function renderOutfits() {
   const list = OUTFITS.filter(o => { const h = outfitHay(o); return words.every(w => h.includes(w)) && passFilters(o, OF, OFACETS); })
     .sort((a, b) => (new Date(a.a) - new Date(b.a)) * (OF.sort === 'old' ? 1 : -1));
   paintFilterButton();
-  $('grid').innerHTML = list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('');
+  $('grid').innerHTML = list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(small(o.u))}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('');
   const narrowed = !!q || nSel({ ...OF, sort: 'new' }) > 0;
   $('empty').hidden = list.length > 0;
   $('emptyp').textContent = OUTFITS.length ? 'No outfits match that.' : 'No outfits yet.';
@@ -2358,8 +2364,9 @@ function clearBackdrop(im) {
 async function loadPic(id) {
   if (pics.has(id)) return pics.get(id);
   const it = itemOf(id); if (!it) return null;
-  const src = imgOf(it), web = /^https?:/.test(src);
-  const im = await new Promise((ok, no) => { const m = new Image(); if (web) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('A photo didn’t load')); m.src = web ? src + (src.includes('?') ? '&' : '?') + 'copy=1' : src; }); // a fresh request, so the browser lets us read the photo
+  const src = imgOf(it), fit = large(src);
+  const load = u => new Promise((ok, no) => { const m = new Image(), web = /^https?:/.test(u); if (web) m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = () => no(new Error('A photo didn’t load')); m.src = web ? u + (u.includes('?') ? '&' : '?') + 'copy=1' : u; }); // a fresh request, so the browser lets us read the photo
+  const im = await load(fit).catch(e => { if (fit === src) throw e; return load(src); });
   const el = clearBackdrop(im), r = el.width / el.height;
   const aw = Math.max(1, Math.round(r < 1 ? 120 * r : 120)), ah = Math.max(1, Math.round(aw / r));
   const c = document.createElement('canvas'); c.width = aw; c.height = ah;
@@ -2516,7 +2523,7 @@ function ocMeta() {
 // Bigger screens: rows like the item page's. The pieces also pick themselves out on the canvas.
 function ocRows() {
   const l = P.map(p => itemOf(p.i)).filter(Boolean), pickRow = ([k, label], v) => `<div class="row pick"><dt id="ocr-${k}l">${label}</dt><dd><button type="button" class="catbtn" id="ocr-${k}" data-og="${k}" aria-haspopup="dialog" aria-labelledby="ocr-${k}l ocr-${k}v"><span class="colv" id="ocr-${k}v">${v.length ? chips(v, k === 'c') : '<span class="add">Not added</span>'}</span>${CHEV}</button></dd></div>`;
-  $('ocrows').innerHTML = `<div class="row"><dt>Pieces</dt><dd class="op-dd${l.length ? '' : ' none'}">${l.length ? `<div class="op-th">${l.map(i => `<button type="button" class="st-t oc-pt" data-i="${i.id}" aria-pressed="${!!sel && sel.i === i.id}" aria-label="Select ${esc(titleOf(i))}"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></button>`).join('')}</div>` : 'Not added'}</dd></div>`
+  $('ocrows').innerHTML = `<div class="row"><dt>Pieces</dt><dd class="op-dd${l.length ? '' : ' none'}">${l.length ? `<div class="op-th">${l.map(i => `<button type="button" class="st-t oc-pt" data-i="${i.id}" aria-pressed="${!!sel && sel.i === i.id}" aria-label="Select ${esc(titleOf(i))}"><img src="${esc(small(imgOf(i)))}"${i.p ? ' class="full"' : ''} alt=""></button>`).join('')}</div>` : 'Not added'}</dd></div>`
     + pickRow(CLIST, ocColors()) + OLISTS.map(x => pickRow(x, ocd[x[0]])).join('');
 }
 $('ocrows').addEventListener('click', e => {
@@ -2617,7 +2624,7 @@ function fixOutfits() {
         if (!OUTFITS.includes(o)) continue;
         OUTFITS = OUTFITS.map(x => x === o ? item : x); saveOutfits();
         if (tab !== 'closet' || F.free) render();
-        if (cur && cur.outfit && cur.id === item.id && !$('detail').hidden) { cur = { ...item, outfit: true }; $('dimg').src = item.u; fillRows(cur); }
+        if (cur && cur.outfit && cur.id === item.id && !$('detail').hidden) { cur = { ...item, outfit: true }; $('dimg').src = large(item.u); fillRows(cur); }
       } catch (e) { ok = false; }
     }
     if (oc.hidden) pics.clear();
@@ -2708,14 +2715,14 @@ function pkRender() {
   $('pkcats').querySelectorAll('.cat').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === pkg)));
   const words = pkq.toLowerCase().split(/\s+/).filter(Boolean);
   const list = sortItems(ITEMS.filter(i => (pkg === 'all' || i.g === pkg) && words.every(w => i.h.includes(w)) && passFilters(i, PF)), PF.sort);
-  $('pkg').innerHTML = list.map(i => `<button type="button" class="tile pt" data-i="${i.id}" aria-pressed="${picked.has(i.id)}" aria-label="${esc(titleOf(i))}"><span class="ph"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt="" loading="lazy" decoding="async">${PKCHECK}</span></button>`).join('');
+  $('pkg').innerHTML = list.map(i => `<button type="button" class="tile pt" data-i="${i.id}" aria-pressed="${picked.has(i.id)}" aria-label="${esc(titleOf(i))}"><span class="ph"><img src="${esc(small(imgOf(i)))}"${i.p ? ' class="full"' : ''} alt="" loading="lazy" decoding="async">${PKCHECK}</span></button>`).join('');
   $('pke').hidden = list.length > 0; paintFilterButton('pick'); pkFoot();
 }
 const pkKey = () => [...picked].sort().join();
 function pkFoot() { const n = picked.size, b = $('pkadd'); b.textContent = n ? `Add to outfit (${n})` : 'Add to outfit'; b.disabled = pkKey() === pkWas; pkTray(); }
 function pkOpen(on) { $('pkbar').setAttribute('aria-expanded', String(on)); $('pkall').hidden = !on; }
 function pkTray() {
-  const l = [...picked].reverse().map(itemOf).filter(Boolean), pic = i => `<span class="st-t"><img src="${imgOf(i)}"${i.p ? ' class="full"' : ''} alt=""></span>`; // newest first
+  const l = [...picked].reverse().map(itemOf).filter(Boolean), pic = i => `<span class="st-t"><img src="${esc(small(imgOf(i)))}"${i.p ? ' class="full"' : ''} alt=""></span>`; // newest first
   $('pktray').hidden = !l.length; if (!l.length) pkOpen(false);
   $('pkcnt').textContent = `${l.length} selected`;
   // up to 5 thumbnails on phones, as many as fit on bigger screens; the rest become "+8", which needs 28px

@@ -1,4 +1,24 @@
 {
+  "images": {
+    "sizes": [
+      640,
+      1200
+    ],
+    "qualities": [
+      80
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "^[a-z0-9]+\\.supabase\\.co$",
+        "pathname": "^/storage/v1/object/public/closet-photos/.*$"
+      }
+    ]
+  },
   "headers": [
     {
       "source": "/sw.js",
