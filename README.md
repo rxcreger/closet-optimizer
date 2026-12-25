@@ -30,6 +30,9 @@ Redo background removal (on the photo in the Review item step, and in the image 
 
 The photo each cutout was made from is kept too, so later corrections can look at it. It is saved on upload, for wishlist items and on Replace item photo, at up to 1400 pixels. Originals can show a room or a person, so they go in a private bucket, `closet-originals`, which `/api/items` makes the first time and only opens for the edit key. Deleting a piece deletes its originals. Pieces added before this have none, and their corrections work from the cutout.
 
+## Photo downloads
+Photos in the `closet-photos` bucket are shown through Vercel's image service (`/_vercel/image`, set up under `images` in `vercel.json`): 640 pixels wide in lists, 1200 on the item page and outfit canvas. Vercel keeps each copy for 31 days and the service worker keeps it on the device, so Supabase's cached egress stays low. If the service fails, the page loads the stored photo directly. Editing a photo always uses the full-size file.
+
 ## Outfits
 Add > Create Outfit opens the canvas. Outfits are public and read-only; making, editing and deleting them needs the edit key. They are saved by `/api/items` in the same `new_items` table and `closet-photos` bucket, with ids that start with `o`: the name and tags, where each piece sits on the canvas, and a picture of it. An outfit's colors follow its pieces until they are edited on the canvas (`cf` marks that). Suggested names and tags come from the pieces' own tags, and from Gemini (`/api/removebg` with `outfit`) when `GEMINI_API_KEY` is set.
 

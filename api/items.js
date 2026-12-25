@@ -137,7 +137,8 @@ module.exports = async (req, res) => {
       const p = readPhoto(body.image);
       if (p.error) return res.status(p.status).json({ ok: false, error: p.error });
       const path = `${id}-${Date.now().toString(36)}.${p.ext}`;
-      const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': p.type, 'x-upsert': 'true' }, body: p.bytes });
+      // Every photo gets its own file name, so browsers can keep it for a year. Without this header Supabase says no-cache.
+      const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': p.type, 'Cache-Control': 'max-age=31536000', 'x-upsert': 'true' }, body: p.bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
       const item = (photo ? cleanPhoto : wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
       if (before && before.a) item.a = before.a;
