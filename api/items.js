@@ -1,7 +1,7 @@
 // Vercel function: /api/items  (new pieces added through the Review item step, the wishlist, and outfits)
 // GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ], outfits: [ ... ] }   (public, like the rest of the closet)
 // Wishlist pieces and outfits share the new_items table; their ids start with "x" and "o", closet pieces with "w".
-// POST -> { item } without an image updates a wishlist piece; { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
+// POST -> { item } without an image updates a wishlist piece, or an outfit's name, colors and tags (its picture and pieces stay); { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
 // POST -> { photo: { id: "w52", r, p, k }, image } gives a closet piece another photo, kept in its own row ("pw52") so the first photo stays; GET lists them as photos.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // POST -> { original: { id: "w52" or "x...", og }, image } keeps the photo as it was taken; without an image it returns { ok, image } (null when there is none).
@@ -123,10 +123,10 @@ module.exports = async (req, res) => {
       const id = (photo ? 'p' : '') + String(raw.id || '');
       if (photo && !isPhoto(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
       const wish = isWish(id), outfit = isOutfit(id);
-      if (wish && !body.image) {
+      if ((wish || outfit) && !body.image) {
         const old = await stored(id);
-        if (!old) return res.status(404).json({ ok: false, error: 'That item is no longer on the wishlist' });
-        const item = { ...cleanWish({ ...raw, og: old.og }, id, old.u), a: old.a, r: old.r, p: old.p };
+        if (!old) return res.status(404).json({ ok: false, error: wish ? 'That item is no longer on the wishlist' : 'That outfit was deleted' });
+        const item = outfit ? { ...cleanOutfit(raw, id, old.u), a: old.a, lay: old.lay } : { ...cleanWish({ ...raw, og: old.og }, id, old.u), a: old.a, r: old.r, p: old.p };
         const r = await fetch(`${rest}?item_id=eq.${id}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ data: item }) });
         if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true, item });
