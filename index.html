@@ -277,11 +277,11 @@ h2{font:400 28px/1.15 var(--serif);margin:18px 0 2px}
 .dttl{flex:1;min-width:0;overflow-wrap:anywhere;font:400 24px/29px var(--serif);margin:0}
 .dhead:not(.acts) > :not(#dn){display:none}
 /* the outfit's name: tap it, or its pencil, to type a new one in place */
-.nmbtn{position:relative;max-width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:text}
+.nmbtn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:text}
 .nmbtn::before{content:"";position:absolute;inset:-8px 0}
-.nmpen{margin-left:10px;white-space:nowrap}
-.nmpen svg{display:inline-block;vertical-align:-1px;color:var(--muted)}
-.nmin{display:block;width:100%;height:29px;margin:0;padding:0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:var(--ink);font:inherit;box-shadow:0 1px 0 var(--pri)}
+.nmbtn > :first-child{min-width:0}
+.nmbtn svg{flex:none;color:var(--muted)}
+.nmin{display:block;width:100%;height:29px;margin:0;padding:0 30px 0 0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:var(--ink);font:inherit;box-shadow:0 1px 0 var(--pri)}
 .nmin::placeholder{color:var(--muted)}
 .dhead.acts{position:relative;justify-content:space-between;padding:16px}
 body:not(.desk) .dw > .dhead.acts{margin:0;padding:16px max(16px,calc(50% - 320px));background:var(--surface-page)}
@@ -2330,7 +2330,7 @@ function outfitRows(o) {
   outfitDirty();
 }
 // The outfit's name is edited in the title itself. Leaving it blank puts the last name back; Escape undoes the typing.
-function nameHead() { $('dn').innerHTML = `<button type="button" class="nmbtn" id="oname">${cleanName(cur.ti) ? esc(cleanName(cur.ti)) : 'Add a name'}<span class="nmpen">\u2060${CHEV}</span><span class="vh">, edit name</span></button>`; }
+function nameHead() { $('dn').innerHTML = `<button type="button" class="nmbtn" id="oname"><span>${cleanName(cur.ti) ? esc(cleanName(cur.ti)) : 'Add a name'}</span><span class="vh">, edit name</span>${CHEV}</button>`; }
 function editName() {
   const was = cur.ti, id = cur.id;
   $('dn').innerHTML = `<textarea class="nmin" id="oi-ti" rows="1" maxlength="80" aria-label="Outfit name" placeholder="Add a name" autocomplete="off" enterkeyhint="done">${esc(was || '')}</textarea>`;
