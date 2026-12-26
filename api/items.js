@@ -3,6 +3,7 @@
 // Wishlist pieces and outfits share the new_items table; their ids start with "x" and "o", closet pieces with "w".
 // POST -> { item } without an image updates a wishlist piece, or an outfit's name, colors and tags (its picture and pieces stay); { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
 // POST -> { photo: { id: "w52", r, p, k }, image } gives a closet piece another photo, kept in its own row ("pw52") so the first photo stays; GET lists them as photos.
+// POST -> { title: { id: "w52", ti } } gives a closet piece another name, kept in its own row ("tw52"); an empty one brings its first name back. GET lists them as titles.
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // POST -> { original: { id: "w52" or "x...", og }, image } keeps the photo as it was taken; without an image it returns { ok, image } (null when there is none).
 //         Originals are private (see _originals.js). The piece, wishlist piece or changed photo they belong to has the same og.
@@ -61,6 +62,7 @@ function cleanOutfit(raw, id, photoUrl) {
   return it;
 }
 
+const isTitle = id => /^tw\d{1,5}$/.test(id);
 const isPhoto = id => /^pw\d{1,5}$/.test(id);
 const cleanPhoto = (raw, id, photoUrl) => ({ id: id.slice(1), r: num(raw.r, .25, 4, .75), p: raw.p ? 1 : 0, k: raw.k ? 1 : 0, u: photoUrl, ...withOg(raw) });
 
@@ -86,7 +88,7 @@ module.exports = async (req, res) => {
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       const rows = (await r.json()).filter(x => x.data);
       const pick = is => rows.filter(x => is(x.item_id)).map(x => x.data);
-      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id) && !isPhoto(id)), wishlist: pick(isWish), outfits: pick(isOutfit), photos: pick(isPhoto) });
+      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id) && !isPhoto(id) && !isTitle(id)), wishlist: pick(isWish), outfits: pick(isOutfit), photos: pick(isPhoto), titles: pick(isTitle) });
     }
     if (req.method === 'POST') {
       if (!editKey) return res.status(503).json({ ok: false, error: 'Not set up yet: add CLOSET_EDIT_KEY in Vercel' });
@@ -117,6 +119,15 @@ module.exports = async (req, res) => {
         const p = readPhoto(body.image, 3.2); // small enough to fit in an answer too, where it is a third bigger
         if (p.error) return res.status(p.status).json({ ok: false, error: p.error });
         await originals.save(`${of}/${og}`, p.type, p.bytes);
+        return res.status(200).json({ ok: true });
+      }
+      if (body.title) {
+        const id = 't' + String(body.title.id || ''), ti = str(body.title.ti, 80);
+        if (!isTitle(id)) return res.status(400).json({ ok: false, error: 'Bad item id' });
+        const r = ti
+          ? await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: { id: id.slice(1), ti } }) })
+          : await fetch(`${rest}?item_id=eq.${id}`, { method: 'DELETE', headers });
+        if (!r.ok) throw new Error(`Saving the name said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true });
       }
       const photo = !!body.photo, raw = body.photo || body.item || {};
