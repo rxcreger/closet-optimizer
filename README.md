@@ -33,6 +33,16 @@ The photo each cutout was made from is kept too, so later corrections can look a
 ## Outfits
 Add > Create Outfit opens the canvas. Outfits are public and read-only; making, editing and deleting them needs the edit key. They are saved by `/api/items` in the same `new_items` table and `closet-photos` bucket, with ids that start with `o`: the name and tags, where each piece sits on the canvas, and a picture of it. Its name, colors and tags can also be edited on the outfit's page, where Save changes sends them without a new picture. An outfit's colors follow its pieces until they are edited (`cf` marks that). Suggested names and tags come from the pieces' own tags, and from Gemini (`/api/removebg` with `outfit`) when `GEMINI_API_KEY` is set.
 
+## Navigation
+Phones get a bottom bar, desktops a side bar that is skinny until it is widened (the device remembers it). Both have Home, Closet (with the Closet and Outfits tabs), Wishlist and Insights, and an Add button when signed in. A link to a piece opens it over the Closet.
+
+## Outfit recs, ratings and style rules
+Home shows outfit recs to rate: Not for me, Like it or Love it. Signed in, new ones are made once a day when Home is opened (1 for today's weather, 3 for items that aren't in an outfit, 1 new combo; the numbers can be changed in Insights > Style rules). `/api/removebg` with `stylist` asks Gemini for ideas in one text request, and the page checks each idea against the style rules, swaps items already used that day, and fills any gaps by itself, so recs also work without `GEMINI_API_KEY`. "Get 5 more" is one more request, and so is each written rule (`rule`), which becomes an if/then rule to check before it is saved.
+
+Loved outfits are saved to Outfits; liked ones only when saved. Ratings that share a pattern 3 times become suggested rules, once the day's recs are rated. An outfit can be hidden from visitors (`hd`).
+
+Recs, ratings and rules are kept by `/api/items?stylist=1` (see `api/_stylist.js`) in a private bucket, `closet-stylist`, which is made the first time. Visitors see recs, ratings and the rules that are on, but never private comments. Preview deployments use their own file, and outfits saved from recs on a preview stay on that device, so trying things out never changes the live closet.
+
 ## Category, color, fabric, occasion, mood, tag, brand and size changes on every device
 Changing an item's category, colors, fabric, occasions, moods, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/fabrics`, `/api/occasions`, `/api/moods`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.
 

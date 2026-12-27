@@ -78,6 +78,84 @@ Reply with JSON only: {"names":[],"o":[],"m":[],"sn":[],"t":[]}`;
   return res.status(200).json({ ok: true, suggestion: { names, o: keep('o', 3), m: keep('m', 2), sn: keep('sn', 4), t: keep('t', 2) } });
 }
 
+// One text question to Gemini, answered in JSON; null when the answer can't be read
+async function askJson(prompt, gkey, temperature) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature, thinkingConfig: { thinkingBudget: 0 } } }),
+  });
+  if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return null; }
+  const txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
+  try { return JSON.parse(txt.replace(/^```(?:json)?|```$/g, '').trim()); } catch { return null; }
+}
+const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1]], outfits: [[ids]], loved: [[ids]], disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }] } }
+//   -> { ok, recs: [[{ ids, title, why }, ...], ...] }  a few ideas for each slot. The page checks every idea against the rules before showing it.
+async function stylistRecs(q, gkey, res) {
+  const ids = (v, n) => list(v, n).filter(x => /^w\d{1,5}$/.test(x));
+  const items = (Array.isArray(q.items) ? q.items : []).slice(0, 500).filter(Array.isArray).map(i => [line(i[0], 8), line(i[1], 80), line(i[2], 50), list(i[3], 5).join('/'), list(i[4], 8).join('/'), list(i[5], 8).join('/'), i[6] ? 1 : 0].join(' | '));
+  const slots = (Array.isArray(q.slots) ? q.slots : []).slice(0, 10).map((s, n) => `${n + 1}. ` + (s.k === 'today' ? `Today's outfit for this weather: ${line(q.weather, 80)}.` : s.k === 'free' ? `An outfit built around ${line(s.f, 8)}, which must be in it.` : 'A new combination of items that are already in outfits (1 in the last column) but not together yet.'));
+  if (!items.length || !slots.length) return res.status(400).json({ ok: false, error: 'Send items and slots' });
+  const looks = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => ids(x, 12).join(' ')).filter(Boolean).join('\n') || 'none';
+  const s = await askJson(`You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.
+
+CLOSET (id | name | category | colors | tags | occasions | already in an outfit)
+${items.join('\n')}
+
+OUTFITS THEY MADE THEMSELVES, one per line. Learn their style from these: how they mix colors, shapes, fabrics and how dressed up they go.
+${looks(q.outfits, 120)}
+
+OUTFIT RECS THEY LOVED
+${looks(q.loved, 40)}
+
+OUTFIT RECS THEY DID NOT LIKE
+${(Array.isArray(q.disliked) ? q.disliked : []).slice(0, 40).map(x => ids(x.ids, 12).join(' ') + (x.why ? ` (${line(x.why, 160)})` : '')).join('\n') || 'none'}
+
+THEIR STYLE RULES. Follow every one.
+${list(q.rules, 100).map(r => '- ' + line(r, 420)).join('\n') || 'none'}
+
+It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
+
+Make 3 different ideas for each of these:
+${slots.join('\n')}
+
+Every idea is a complete outfit of 3 to 6 items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag. Never copy or nearly copy an outfit above. Do not use an item in two different numbered outfits, except between the 3 ideas of the same number.
+title: 2 to 6 words in sentence case, specific to the outfit, with no puns, no emoji and no names of brands.
+why: one short plain sentence of at most 14 words about why these pieces work together, in the second person or with no person, for example "The brown leather warms up the cream pieces." Do not mention ids, rules or the weather.
+Reply with JSON only: {"recs":[[{"ids":[],"title":"","why":""}]]} with one inner list per numbered outfit, in the same order.`, gkey, 0.9);
+  if (!s || !Array.isArray(s.recs)) return res.status(502).json({ ok: false, error: 'The stylist could not answer' });
+  return res.status(200).json({ ok: true, recs: slots.map((_, n) => (Array.isArray(s.recs[n]) ? s.recs[n] : []).slice(0, 4).map(r => ({ ids: [...new Set(ids(r && r.ids, 10))], title: line(r && r.title, 60).replace(/["“”]/g, ''), why: line(r && r.why, 140) }))) });
+}
+
+// { rule: "in the owner's own words" } -> { ok, rule: { cond, verb, what } }, or { ok, ask: { q, options: [{ label, cond, verb, what }] } } when the words could mean several things
+async function stylistRule(body, gkey, res) {
+  const say = line(body.rule, 200);
+  if (!say) return res.status(400).json({ ok: false, error: 'Write the rule first' });
+  const s = await askJson(`Turn a person's style rule for their own closet into one if/then rule.
+The rule, in their words: ${JSON.stringify(say)}
+
+cond finishes the sentence "If ...". Use exactly one of these forms, or two joined by " and ":
+- "it’s any outfit rec"
+- "the season is winter" (or spring, summer, fall)
+- "the weather is cold" (or warm, mild)
+- "the occasion is festival" (or work, party, a night out, and so on)
+- "an outfit has <items>", with the items in plain words by color, material and type, such as "an outfit has black shoes", "an outfit has a print" or "an outfit has long pants"
+verb is one of: "in" (include), "out" (leave out), "pre" (prefer), "opt" (make optional).
+what names items in plain words by color, material and type, such as "navy pants", "a jacket", "gold jewelry" or "sandals". Keep their meaning, add nothing.
+Example: "Don’t wear black shoes with navy" -> {"cond":"an outfit has black shoes","verb":"out","what":"navy items"}
+Example: "Always add a belt to dresses" -> {"cond":"an outfit has a dress","verb":"in","what":"a belt"}
+
+Only when the words could mean clearly different things (such as "busy", "nice" or "cute"), ask instead: {"ask":"What does “busy” mean here?","options":[{"label":"Many prints","cond":"it’s any outfit rec","verb":"out","what":"a second print"},{"label":"Many colors","cond":"it’s any outfit rec","verb":"out","what":"a fourth color"},{"label":"Many accessories","cond":"it’s any outfit rec","verb":"out","what":"a third accessory"}]}
+with 2 or 3 options and labels of at most 4 words.
+Reply with JSON only: {"cond":"","verb":"","what":""} or the ask form.`, gkey, 0.1);
+  const rule = r => r && ['in', 'out', 'pre', 'opt'].includes(r.verb) && line(r.cond, 200) && line(r.what, 200) ? { cond: line(r.cond, 200).replace(/^if\s+/i, '').replace(/[.,]+$/, ''), verb: r.verb, what: line(r.what, 200).replace(/\.+$/, '') } : null;
+  const options = (s && Array.isArray(s.options) ? s.options : []).slice(0, 3).map(o => ({ label: line(o && o.label, 40), ...rule(o) })).filter(o => o.label && o.cond);
+  if (s && s.ask && options.length > 1) return res.status(200).json({ ok: true, ask: { q: line(s.ask, 120), options } });
+  const made = rule(s);
+  return made ? res.status(200).json({ ok: true, rule: made }) : res.status(502).json({ ok: false, error: 'Could not read that rule' });
+}
+
 async function suggest(body, gkey, res) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
   if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
@@ -118,7 +196,9 @@ module.exports = async (req, res) => {
   if (!keyMatches(req.headers.authorization, editKey)) return res.status(401).json({ ok: false, error: 'Wrong edit key' });
   try {
     let body; try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
-    if (Array.isArray(body.outfit)) return suggestOutfit(body, gkey, res);
+    if (Array.isArray(body.outfit)) return await suggestOutfit(body, gkey, res);
+    if (body.stylist && typeof body.stylist === 'object') return await stylistRecs(body.stylist, gkey, res);
+    if (body.rule !== undefined) return await stylistRule(body, gkey, res);
     if (body.options) return suggest(body, gkey, res);
     const redo = body.redo && typeof body.redo === 'object' ? body.redo : null;
     const photos = (redo ? [body.image, redo.cutout] : [body.image]).filter((v, n) => !(redo && n === 0 && !v)).map(v => /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')));
