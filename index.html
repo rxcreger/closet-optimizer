@@ -902,10 +902,11 @@ body:not(.desk) .hm-rec .bnr{order:-1}
 .sb::after{content:"";position:absolute;inset:-4px 0}
 .sb svg{flex:none}
 .sb.pri,.sb[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.sb.ter{background:var(--ter);border-color:var(--ter);color:#fff}.sb.ter:active{background:#4a2522;border-color:#4a2522}
 .sb.big{height:52px;padding:0 24px;font-size:16px;line-height:22px}.sb.big::after{display:none}
 .sb.full{width:100%}
 .sb:disabled{background:var(--beige2);border-color:var(--beige2);color:var(--muted);cursor:default}
-@media(hover:hover){.sb:not(.pri):not([aria-pressed=true]):not(:disabled):hover{background:var(--hover-sub)}.sb.pri:not(:disabled):hover{background:var(--hover-pri)}}
+@media(hover:hover){.sb.ter:hover{background:#542b28;border-color:#542b28}.sb:not(.pri):not(.ter):not([aria-pressed=true]):not(:disabled):hover{background:var(--hover-sub)}.sb.pri:not(:disabled):hover{background:var(--hover-pri)}}
 /* phones: the rating buttons stick above the bottom bar while the outfit rec is on screen, then scroll away with it */
 body:not(.desk) .stick{position:sticky;bottom:var(--navh);z-index:4;margin:0 -16px;padding:12px 16px 28px;background:var(--page);border-top:1px solid var(--line)}
 .caught,.making{display:flex;flex-direction:column;gap:20px}
@@ -3802,10 +3803,10 @@ function rulesTab() {
     : `<div class="rr v" role="row"><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div></div>`;
   const val = (l, v) => `<div class="vl"><span>${l}</span><span>${v}</span></div>`;
   let h = '';
-  if (sug.length) h += `<div class="bnr" style="padding:6px 8px 6px 16px"><p>${plural(sug.length, 'suggested rule')}</p><button type="button" class="sb pri" data-do="revOpen" aria-haspopup="dialog">Review</button></div>`;
+  if (sug.length) h += `<div class="bnr" style="padding:6px 8px 6px 16px"><p>${plural(sug.length, 'suggested rule')}</p><button type="button" class="sb ter" data-do="revOpen" aria-haspopup="dialog">Review</button></div>`;
   const old = CLASH && owner && rules.find(r => r.id === CLASH.old);
   if (old) h += `<section class="clash" aria-label="Rules that disagree"><h2>These two rules disagree</h2><div class="two"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="c12">New</div><div class="say">${esc(CLASH.rule.say)}</div><div class="lin">${esc(ruleLine(CLASH.rule))}</div></div>${penBtn('clashEdit', 'Edit new rule', '')}</div><div><div class="c12">Old</div><div class="say">${esc(old.say)}</div><div class="lin">${esc(ruleLine(old))}</div></div></div><div class="chs" role="group" aria-label="Keep">${pressChip('clashPick', 'new', 'Keep the new one', CLASH.keep !== 'old')}${pressChip('clashPick', 'old', 'Keep the old one', CLASH.keep === 'old')}</div><div><button type="button" class="sb pri" data-do="clashSave">Save</button></div></section>`;
-  h += `<section><div class="r-h"><h2 class="h-sec">Approved <small>${rules.length}</small></h2>${owner ? '<button type="button" class="sb pri" data-do="ruleNew" aria-haspopup="dialog">Write a rule</button>' : ''}</div><div class="tb" role="table" aria-label="Approved rules">${owner ? '<div class="rr hd c12" role="row"><span role="columnheader">On</span><span role="columnheader">Rule</span><span></span></div>' : ''}${rules.map(row).join('')}</div></section>`;
+  h += `<section><div class="r-h"><h2 class="h-sec">Approved <small>${rules.length}</small></h2>${owner ? '<button type="button" class="sb pri" data-do="ruleNew" aria-haspopup="dialog">Add Rule</button>' : ''}</div><div class="tb" role="table" aria-label="Approved rules">${owner ? '<div class="rr hd c12" role="row"><span role="columnheader">On</span><span role="columnheader">Rule</span><span></span></div>' : ''}${rules.map(row).join('')}</div></section>`;
   if (owner) h += `<section><div class="r-h"><h2 class="h-sec">How outfits are picked</h2></div><div class="how"><div><div class="hw-h"><h3>New recs each day <span class="lin">${sum} a day</span></h3>${penBtn('pkOpen', 'Edit new recs each day', 'mix', 'aria-haspopup="dialog"')}</div>${KINDS.map((l, i) => val(l, ST.mix[i])).join('')}</div><div><div class="hw-h"><h3>What counts as cold and warm</h3>${penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"')}</div>${val('Cold', `Below ${ST.cold}°`)}${val('Warm', `Above ${ST.warm}°`)}<p class="lin" style="margin:10px 0 0">Anything between is mild.</p></div><div><div class="hw-h"><h3>What your ratings teach</h3></div><ul class="why"><li>Love it counts more than Like it</li><li>A swap teaches what to change</li><li>Not for me makes similar outfits less likely</li></ul></div></div></section>`;
   return `<div class="rules" role="tabpanel" aria-labelledby="it-r">${h}</div>`;
 }
@@ -3831,7 +3832,7 @@ DO.ruleEdit = id => { const r = ownRules().find(x => x.id === id); if (r) openRu
 const rowsOf = t => Math.max(1, Math.ceil(String(t || '').length / (isDesk() ? 38 : 34)));
 const sameWords = () => W.was != null && W.r.say.trim() === W.was.trim();
 function drawRule() {
-  const r = W.r, back = RQ && W.step === 'write' ? 'revBack' : '', title = W.step === 'items' ? 'Items this covers' : W.step === 'check' ? 'Check your rule' : W.from === 'new' ? 'Write a rule' : 'Edit rule';
+  const r = W.r, back = RQ && W.step === 'write' ? 'revBack' : '', title = W.step === 'items' ? 'Items this covers' : W.step === 'check' ? 'Check your rule' : W.from === 'new' ? 'Add Rule' : 'Edit rule';
   if (W.step === 'items') {
     const sel = covers(r, W.part), gs = new Set(sel.map(id => PIECE(id).g)), subs = new Set(sel.map(id => PIECE(id).s)), more = W.all;
     const l = ITEMS.filter(i => gs.has(i.g) && (more || sel.includes(i.id) || subs.has(i.s) || W.shown.has(i.id))).sort((a, b) => W.shown.has(b.id) - W.shown.has(a.id));
