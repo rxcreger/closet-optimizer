@@ -3528,7 +3528,7 @@ function recTag(r) {
   return `<span class="rtag ${r.k}">${ic}${l}</span>`;
 }
 const recPic = (r, tag) => `<span class="rp" role="img" aria-label="${esc(itemsOf(r.lay).map(titleOf).join(', '))}">${r.lay.map(p => { const i = PIECE(p.i); return i ? `<img src="${esc(imgOf(i))}" alt="" decoding="async" style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.w * 100}%">` : ''; }).join('')}${tag ? recTag(r) : ''}</span>`;
-const recWhy = r => `<div class="whys"><h3>Reasoning</h3><ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}${r.ru ? `<li>Style rule used: <button type="button" class="lk" data-do="toRules">${esc(r.ru.say)}</button></li>` : ''}</ul></div>`;
+const recWhy = r => `<div class="whys"><h3>Reasoning:</h3><ul class="why">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}${r.ru ? `<li>Style rule used: <button type="button" class="lk" data-do="toRules">${esc(r.ru.say)}</button></li>` : ''}</ul></div>`;
 const recTags = r => { const l = [...r.sn, ...r.o]; return l.length ? `<div class="st-tags">${l.map(t => `<span class="st-tag">${esc(t)}</span>`).join('')}</div>` : ''; };
 const rateButtons = (on, act) => `<div class="rates" role="group" aria-label="Your rating">${Object.entries(RATE).map(([k, [l, ic]]) => `<button type="button" class="sb" data-do="${act}" data-v="${k}" ${act === 'rate' ? 'aria-haspopup="dialog"' : `aria-pressed="${on === k}"`}>${T18(ic)}${l}</button>`).join('')}</div>`;
 const pressChip = (act, v, l, on) => `<button type="button" class="ch" data-do="${act}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(l)}</button>`;
