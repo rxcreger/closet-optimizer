@@ -1201,13 +1201,16 @@ ITEMS.forEach(i => {
   i.h = hay(i);
 });
 const FACETS = { colors: i => i.c, tags: i => i.t, brands: i => i.b ? [i.b] : [], fabrics: i => i.f, occ: i => i.o, moods: i => i.m };
-const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Materials', occ: 'Occasion', moods: 'Mood', seasons: 'Season', free: 'Not in an outfit' };
+const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Materials', occ: 'Occasion', moods: 'Mood', seasons: 'Season', by: 'Created by', free: 'Not in an outfit' };
 // Outfits filter by their own tags. Seasons sit in the occasion list on pieces, and in their own field on outfits.
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
-const OFACETS = { colors: o => outfitColors(o), occ: o => o.o || [], moods: o => o.m || [], seasons: o => o.sn || [] };
+const OFACETS = { colors: o => outfitColors(o), occ: o => o.o || [], moods: o => o.m || [], seasons: o => o.sn || [], by: o => [recOf(o) ? 'ai' : 'me'] };
+const BY = ['me', 'ai'], byLabel = v => v === 'ai' ? 'AI Created' : 'Made by ' + (owner ? 'me' : 'Becca');
+const recOf = o => ST.recs.find(r => r.ox === o.id || r.of === o.id); // the outfit rec behind an outfit, also when the outfit was changed since
+const recsKnown = () => stGot || ST.recs.length > 0; // without the recs, every outfit would look made by hand
 const SORTS = [['new', 'Last added'], ['old', 'First added']];
 const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], moods: [], free: false, sort });
-const blankOF = (sort = 'new') => ({ colors: [], occ: [], moods: [], seasons: [], sort });
+const blankOF = (sort = 'new') => ({ by: [], colors: [], occ: [], moods: [], seasons: [], sort });
 const copyF = f => JSON.parse(JSON.stringify(f));
 let F = blankF(), OF = blankOF(), PF = blankF(); // the closet's filters, the outfits' and the select-items screen's
 try { const sv = JSON.parse(localStorage.getItem('wd-outfit-filters')) || {}; for (const k in OF) if (k === 'sort' ? sv.sort === 'old' : Array.isArray(sv[k])) OF[k] = k === 'sort' ? 'old' : sv[k].map(String); } catch (e) {}
@@ -1230,7 +1233,7 @@ const nSel = f => Object.keys(f).reduce((n, k) => n + (k === 'sort' ? (f.sort ==
 // One filters menu serves three lists: the closet, the outfits tab and the select-items screen
 const FMENU = {
   closet: { get: () => F, set: f => { F = f; saveF(); }, blank: blankF, rows: ['cats', 'sort', 'free', 'colors', 'tags', 'brands', 'fabrics', 'occ', 'moods'], facets: FACETS, all: () => ITEMS, inGroup: i => group === 'all' || i.g === group, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'piece', top: () => window.scrollTo({ top: 0 }) },
-  outfits: { get: () => OF, set: f => { OF = f; store.set('wd-outfit-filters', JSON.stringify(OF)); }, blank: blankOF, rows: ['sort', 'colors', 'occ', 'moods', 'seasons'], facets: OFACETS, all: () => OUTFITS, inGroup: () => true, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'outfit', top: () => window.scrollTo({ top: 0 }) },
+  outfits: { get: () => OF, set: f => { OF = f; store.set('wd-outfit-filters', JSON.stringify(OF)); }, blank: blankOF, rows: ['sort', 'by', 'colors', 'occ', 'moods', 'seasons'], facets: OFACETS, all: () => OUTFITS, inGroup: () => true, draw: () => render(), btn: 'fbtn', badge: 'fbadge', unit: 'outfit', top: () => window.scrollTo({ top: 0 }) },
 };
 FMENU.pick = { ...FMENU.closet, get: () => PF, set: f => { PF = f; }, inGroup: i => pkg === 'all' || i.g === pkg, draw: () => pkRender(), btn: 'pkf', badge: 'pkfb', top: () => { $('pkbody').scrollTop = 0; } };
 let fm = FMENU.closet;
@@ -1251,10 +1254,11 @@ function facetValues(k) {
   const n = new Map();
   fm.all().forEach(i => new Set(fm.facets[k](i)).forEach(v => n.set(v, (n.get(v) || 0) + 1)));
   // Colors, Fabric, Occasion and Mood always list every choice from their pickers, even ones no piece has yet
-  ({ colors: PALETTE.map(p => p[0]), fabrics: FABRIC_PICKS, occ: fm === FMENU.outfits ? OCCASIONS.filter(x => !SEASONS.includes(x)) : OCCASIONS, moods: MOODS, seasons: SEASONS }[k] || []).forEach(v => { if (!n.has(v)) n.set(v, 0); });
+  ({ colors: PALETTE.map(p => p[0]), fabrics: FABRIC_PICKS, occ: fm === FMENU.outfits ? OCCASIONS.filter(x => !SEASONS.includes(x)) : OCCASIONS, moods: MOODS, seasons: SEASONS, by: BY }[k] || []).forEach(v => { if (!n.has(v)) n.set(v, 0); });
   FD[k].forEach(v => { if (!n.has(v)) n.set(v, 0); }); // keep a selected value visible so it can be cleared
   const keys = [...n.keys()];
   if (k === 'colors') { const ord = PALETTE.map(p => p[0]); keys.sort((a, b) => ((ord.indexOf(a) + 1) || 999) - ((ord.indexOf(b) + 1) || 999) || byName(a, b)); }
+  else if (k === 'by') keys.sort((a, b) => BY.indexOf(a) - BY.indexOf(b));
   else if (k === 'occ' || k === 'moods' || k === 'seasons') { const L = { occ: OCCASIONS, moods: MOODS, seasons: SEASONS }[k], at = x => { const n = L.indexOf(x); return n < 0 ? 999 : n; }; keys.sort((a, b) => at(a) - at(b) || byName(a, b)); }
   else keys.sort(byName);
   return keys.map(v => [v, n.get(v)]);
@@ -1282,9 +1286,9 @@ function fRender() {
   html += secHTML('sort', `<div role="radiogroup" aria-label="Sort by">${SORTS.map(([v, l]) => optHTML('sort', v, FD.sort === v, l, null, true)).join('')}</div>`, SORTS.find(x => x[0] === FD.sort)[1]);
   for (const k of fm.rows.filter(k => k !== 'cats' && k !== 'sort')) {
     if (k === 'free') { html += `<div class="f-sec"><button type="button" class="f-row" role="switch" data-a="free" aria-checked="${FD.free}"><span class="f-lbl">${FNAMES.free}</span><span class="rv-tgl"></span></button></div>`; continue; }
-    const vals = facetValues(k);
-    const inner = vals.length ? `<div class="f-chips" role="group" aria-label="${FNAMES[k]}">${vals.map(([v, n]) => `<button type="button" class="cp-chip" data-a="v" data-f="${k}" data-v="${esc(v)}" aria-pressed="${FD[k].includes(v)}" aria-label="${esc(v)}, ${n} ${fm.unit}${n === 1 ? '' : 's'}">${k === 'colors' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(v)}</button>`).join('')}</div>` : `<p class="f-none">No ${FNAMES[k].toLowerCase()} added yet.</p>`;
-    html += secHTML(k, inner, FD[k].join(', '));
+    const vals = facetValues(k), lab = k === 'by' ? byLabel : v => v;
+    const inner = vals.length ? `<div class="f-chips" role="group" aria-label="${FNAMES[k]}">${vals.map(([v, n]) => `<button type="button" class="cp-chip" data-a="v" data-f="${k}" data-v="${esc(v)}" aria-pressed="${FD[k].includes(v)}" aria-label="${esc(lab(v))}, ${n} ${fm.unit}${n === 1 ? '' : 's'}">${k === 'colors' ? `<span class="sw" style="background:${swOf(v)}"></span>` : ''}${esc(lab(v))}</button>`).join('')}</div>` : `<p class="f-none">No ${FNAMES[k].toLowerCase()} added yet.</p>`;
+    html += secHTML(k, inner, FD[k].map(lab).join(', '));
   }
   // keep keyboard focus on the same control after redrawing
   const a = document.activeElement, keep = a && fpanel.contains(a) && a.dataset.a ? [a.dataset.a, a.dataset.f, a.dataset.v] : null;
@@ -2703,13 +2707,14 @@ function outfitColors(o) { if (o.cf) return o.c || []; const l = piecesOf(o); re
 const outfitHay = o => [o.ti, ...(o.o || []), ...(o.m || []), ...(o.sn || []), ...(o.t || []), ...outfitColors(o), ...piecesOf(o).flatMap(i => [titleOf(i), i.b, i.s, LABEL[i.g]])].join(' ').toLowerCase();
 function renderOutfits() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = OUTFITS.filter(o => { const h = outfitHay(o); return words.every(w => h.includes(w)) && passFilters(o, OF, OFACETS); })
+  const wait = OF.by.length > 0 && !recsKnown(); // who made what isn't known yet
+  const list = wait ? [] : OUTFITS.filter(o => { const h = outfitHay(o); return words.every(w => h.includes(w)) && passFilters(o, OF, OFACETS); })
     .sort((a, b) => (new Date(a.a) - new Date(b.a)) * (OF.sort === 'old' ? 1 : -1));
   paintFilterButton();
   $('grid').innerHTML = list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('');
   const narrowed = !!q || nSel({ ...OF, sort: 'new' }) > 0;
   $('empty').hidden = list.length > 0;
-  $('emptyp').textContent = OUTFITS.length ? 'No outfits match that.' : 'No outfits yet.';
+  $('emptyp').textContent = !OUTFITS.length ? 'No outfits yet.' : !wait ? 'No outfits match that.' : stLoaded ? 'This didn’t load. Refresh the page to try again.' : 'Loading…';
   $('reset').textContent = OUTFITS.length && narrowed ? 'Reset Filters' : 'Create outfit'; $('reset').hidden = !(OUTFITS.length && narrowed) && !owner;
 }
 function outfitRows(o) {
@@ -3240,7 +3245,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } dailyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { if (OF.by.length) render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
@@ -3776,15 +3781,15 @@ $('stats').addEventListener('keydown', e => { const h = e.target.closest('.hit')
 DO.rtView = v => { rtView = v; renderIns(); };
 // Who made each outfit: no rec behind it = made by hand; a rec with a swap, or with other pieces since = changed; the rest is just as the stylist made it
 function whoMade() {
-  const from = new Map(ST.recs.flatMap(r => [r.ox, r.of].filter(Boolean).map(id => [id, r]))), ids = l => (l || []).map(p => p.i).sort().join(), n = [0, 0, 0];
-  OUTFITS.forEach(o => { const r = from.get(o.id); n[!r ? 0 : (r.sx || []).length || ids(o.lay) !== ids(r.lay) ? 1 : 2]++; });
+  const ids = l => (l || []).map(p => p.i).sort().join(), n = [0, 0, 0];
+  OUTFITS.forEach(o => { const r = recOf(o); n[!r ? 0 : (r.sx || []).length || ids(o.lay) !== ids(r.lay) ? 1 : 2]++; });
   return n;
 }
 const pctOf = (v, t) => v && v / t < .01 ? '<1%' : (v < t ? Math.min(99, Math.round(v / t * 100)) : 100) + '%'; // equal numbers always show the same %
 function whoCard() {
   const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ink'], ['AI, changed by ' + me, 'strong'], ['AI, no changes', 'stone']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
   if (!OUTFITS.length) return wrap('<p class="none1">No outfits yet.</p>');
-  if (!stGot && !ST.recs.length) return wrap(stLoaded ? '<p class="none1">This didn’t load. Refresh the page to try again.</p>' : '<div class="wbar" aria-busy="true"></div>'); // without the recs, every outfit would look made by hand
+  if (!recsKnown()) return wrap(stLoaded ? '<p class="none1">This didn’t load. Refresh the page to try again.</p>' : '<div class="wbar" aria-busy="true"></div>');
   const n = whoMade();
   return wrap(`<div class="wbar" aria-hidden="true">${n.map((v, i) => v ? `<span style="flex:${v} 1 0;background:var(--${L[i][1]})"></span>` : '').join('')}</div><ul class="wl">${n.map((v, i) => `<li><span class="wn"><i style="background:var(--${L[i][1]})"></i>${L[i][0]}</span><span class="wo">${plural(v, 'outfit')}</span><b>${esc(pctOf(v, OUTFITS.length))}</b></li>`).join('')}</ul>`);
 }
