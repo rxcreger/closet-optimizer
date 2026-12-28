@@ -3743,7 +3743,7 @@ DO.recMore = async () => {
 
 /* a loved or saved rec becomes an outfit, made the same way as on the canvas. On a preview of the site it stays on this device. */
 const ofBusy = new Set(), ofGone = new Set();
-const isTrial = () => ST.trial || /-git-|localhost|127\.0\.0\.1/.test(location.hostname);
+const isTrial = () => ST.trial || /-git-(?!main-)|localhost|127\.0\.0\.1/.test(location.hostname);
 const newOutfitId = () => 'o' + Date.now().toString(36);
 let TRIAL = []; try { TRIAL = JSON.parse(store.get('wd-trial-outfits')) || []; } catch (e) {}
 const keepTrial = () => store.set('wd-trial-outfits', TRIAL.length ? JSON.stringify(TRIAL) : null);
