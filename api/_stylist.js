@@ -1,6 +1,6 @@
 // The stylist's outfit recs, their ratings and the style rules. Not a Vercel function (the name starts with "_"); /api/items hands them out and saves them.
 // They are one JSON file in a private bucket, so no SQL is needed. Preview deployments use their own file, so trying things there never changes the live site's recs or rules.
-// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm }
+// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm, cfg: { name: number } the settings that were changed (their names and limits are SETS in index.html) }
 const BUCKET = 'closet-stylist';
 const LIVE = process.env.VERCEL_ENV === 'production';
 const FILE = LIVE ? 'stylist.json' : 'stylist-preview.json';
@@ -39,11 +39,12 @@ function cleanRule(raw) {
   if (raw.sel && typeof raw.sel === 'object') { const s = {}; for (const k of ['cond', 'what']) if (Array.isArray(raw.sel[k])) s[k] = raw.sel[k].filter(isItem).slice(0, 400); if (Object.keys(s).length) r.sel = s; } // items picked by hand
   return r;
 }
-const blank = () => ({ recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75 });
+const blank = () => ({ recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {} });
+const cleanCfg = raw => Object.fromEntries(Object.entries(raw).filter(([k, v]) => /^[a-z][A-Za-z]{0,11}$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, Math.min(100, Math.max(0, v))]));
 
 // What visitors may see: no private comments, and no outfits hidden from them
 function forVisitors(s) {
-  return { ...s, gone: [], rules: s.rules && s.rules.filter(r => r.on), recs: s.recs.filter(r => !r.hd).map(r => r.pv ? { ...r, cm: '', pv: undefined } : r) };
+  return { ...s, gone: [], cfg: {}, rules: s.rules && s.rules.filter(r => r.on), recs: s.recs.filter(r => !r.hd).map(r => r.pv ? { ...r, cm: '', pv: undefined } : r) };
 }
 
 module.exports = (root, service) => {
@@ -66,7 +67,7 @@ module.exports = (root, service) => {
   }
   return {
     async get(isOwner) { const s = await read(); return { ...(isOwner ? s : forVisitors(s)), trial: !LIVE }; },
-    // Only what changed is sent: { recs: { id: rec or null to remove }, set: { rules, gone, mix, cold, warm } }
+    // Only what changed is sent: { recs: { id: rec or null to remove }, set: { rules, gone, mix, cold, warm, cfg } }
     async save(patch) {
       const s = await read(), recs = new Map(s.recs.map(r => [r.id, r])), set = patch.set && typeof patch.set === 'object' ? patch.set : {};
       for (const [id, raw] of Object.entries(patch.recs && typeof patch.recs === 'object' ? patch.recs : {}).slice(0, 200)) {
@@ -78,6 +79,7 @@ module.exports = (root, service) => {
       if (Array.isArray(set.gone)) s.gone = set.gone.filter(isRule).slice(-500);
       if (Array.isArray(set.mix) && set.mix.length === 3) s.mix = set.mix.map(n => Math.round(num(n, 0, 5, 0)));
       s.cold = num(set.cold, 20, 100, s.cold); s.warm = num(set.warm, 20, 110, s.warm);
+      if (set.cfg && typeof set.cfg === 'object' && !Array.isArray(set.cfg)) s.cfg = cleanCfg(set.cfg);
       await write(s);
     },
   };

@@ -71,7 +71,7 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 .ptab{position:relative;height:44px;padding:11px 0;border:0;background:none;font:400 16px/22px var(--sans);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .ptab[aria-selected=true]{font-weight:500;color:var(--ink);box-shadow:inset 0 -2px 0 var(--pri)}
 .ptab:focus-visible{border-radius:4px}
-html[data-tab=outfits] header .cats,html[data-tab=wishlist] header .cats,html[data-tab=wishlist] header .fbtn,html[data-tab=stats] main{display:none}
+html[data-tab=outfits] header .cats,html[data-tab=wishlist] header .cats,html[data-tab=wishlist] header .fbtn,html[data-tab=stats] main,html[data-tab=settings] main{display:none}
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;cursor:pointer}
@@ -166,12 +166,12 @@ button.chip{font-family:var(--sans);cursor:pointer}
 <div class="sn-add owner-only"><button type="button" class="nv nv-turn" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg><span class="nl">Add</span><span class="tip" aria-hidden="true">Add</span></button><div class="navmenu" role="menu" aria-label="Add" hidden><button type="button" class="opt" role="menuitem" data-add="up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button><button type="button" class="opt" role="menuitem" data-add="outfit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.5 6.2c.9.7.4 2.3-.8 2.3H4.3c-1.2 0-1.7-1.6-.8-2.3z"/></svg><span>Create Outfit</span></button><button type="button" class="opt" role="menuitem" data-add="wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist Item</span></button></div></div>
 <button type="button" class="nv" data-nav="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 10.5L12 4L20 10.5V19C20 19.3978 19.842 19.7794 19.5607 20.0607C19.2794 20.342 18.8978 20.5 18.5 20.5H15V15H9V20.5H5.5C5.10218 20.5 4.72064 20.342 4.43934 20.0607C4.15804 19.7794 4 19.3978 4 19V10.5Z"/></svg><span class="nl">Home</span><span class="tip" aria-hidden="true">Home</span></button>
 <button type="button" class="nv" data-nav="closet" aria-label="Closet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3.429H18A1.714 1.714 0 0 1 19.714 5.143V17.143A1.714 1.714 0 0 1 18 18.857H6A1.714 1.714 0 0 1 4.286 17.143V5.143A1.714 1.714 0 0 1 6 3.429Z"/><path d="M6.857 18.857V20.571M17.143 18.857V20.571"/><path class="d" d="M4.286 15.429H19.714M12 3.429V15.429M9.429 9.429V10.286M14.571 9.429V10.286"/></svg><span class="nl">Closet</span><span class="tip" aria-hidden="true">Closet</span></button>
-<button type="button" class="nv" data-nav="wishlist" aria-label="Wishlist"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M12 20C12 20 4.50001 15.4 4.50001 9.79999C4.47598 8.91239 4.74075 8.04098 5.25451 7.31678C5.76827 6.59257 6.50324 6.05473 7.34893 5.78411C8.19461 5.51349 9.10529 5.52473 9.94404 5.81613C10.7828 6.10752 11.5043 6.66334 12 7.39999C12.4957 6.66334 13.2172 6.10752 14.056 5.81613C14.8947 5.52473 15.8054 5.51349 16.6511 5.78411C17.4968 6.05473 18.2317 6.59257 18.7455 7.31678C19.2593 8.04098 19.524 8.91239 19.5 9.79999C19.5 15.4 12 20 12 20Z"/></svg><span class="nl">Wishlist</span><span class="tip" aria-hidden="true">Wishlist</span></button>
 <button type="button" class="nv" data-nav="stats" aria-label="Insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 13H8V20H4ZM10 4H14V20H10ZM16 9H20V20H16Z"/></svg><span class="nl">Insights</span><span class="tip" aria-hidden="true">Insights</span></button>
+<button type="button" class="nv nv-set" data-nav="settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M9.68 5.24Q9.89 5.11 9.93 4.87L10.27 2.65Q10.31 2.4 10.56 2.4L13.44 2.4Q13.69 2.4 13.73 2.65L14.07 4.87Q14.11 5.11 14.32 5.24L16.69 6.61Q16.91 6.73 17.14 6.64L19.24 5.82Q19.47 5.73 19.59 5.95L21.04 8.45Q21.16 8.67 20.97 8.82L19.21 10.22Q19.02 10.38 19.02 10.63L19.02 13.37Q19.02 13.62 19.21 13.78L20.97 15.18Q21.16 15.33 21.04 15.55L19.59 18.05Q19.47 18.27 19.24 18.18L17.14 17.36Q16.91 17.27 16.69 17.39L14.32 18.76Q14.11 18.89 14.07 19.13L13.73 21.35Q13.69 21.6 13.44 21.6L10.56 21.6Q10.31 21.6 10.27 21.35L9.93 19.13Q9.89 18.89 9.68 18.76L7.31 17.39Q7.09 17.27 6.86 17.36L4.76 18.18Q4.53 18.27 4.41 18.05L2.96 15.55Q2.84 15.33 3.03 15.18L4.79 13.78Q4.98 13.62 4.98 13.37L4.98 10.63Q4.98 10.38 4.79 10.22L3.03 8.82Q2.84 8.67 2.96 8.45L4.41 5.95Q4.53 5.73 4.76 5.82L6.86 6.64Q7.09 6.73 7.31 6.61Z"/><circle class="d" cx="12" cy="12" r="3.25"/></svg><span class="nl">Settings</span><span class="tip" aria-hidden="true">Settings</span></button>
 <button type="button" class="nv nv-w" id="navw" aria-expanded="false" aria-label="Expand menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5H20V19H4ZM9.5 5V19"/><path class="arw" d="M14 10L16 12L14 14"/></svg><span class="tip" aria-hidden="true">Expand</span></button>
 </nav>
 <header class="sub1">
-<div class="titlebar"><div class="ptabs" id="ctabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-outfits" data-tab="outfits" aria-selected="false" aria-controls="grid" tabindex="-1">Outfits</button></div><p id="wcount" style="margin:0"></p>
+<div class="titlebar"><div class="ptabs" id="ctabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-outfits" data-tab="outfits" aria-selected="false" aria-controls="grid" tabindex="-1">Outfits</button><button type="button" class="ptab" role="tab" id="t-wishlist" data-tab="wishlist" aria-selected="false" aria-controls="grid" tabindex="-1">Wishlist</button></div>
 <div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add" hidden>
 <button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button>
@@ -201,13 +201,14 @@ main{padding:4px 16px 40px}
 <main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p id="emptyp">No pieces match that.</p><button type="button" id="reset">Reset Filters</button></div></main>
 <section class="home" id="home" hidden></section>
 <section class="stpage" id="stats" aria-label="Insights" hidden></section>
+<section class="stpage" id="settings" aria-label="Settings" hidden></section>
 <div class="navdim" id="navdim" hidden></div>
 <nav class="bnav" aria-label="Main">
 <button type="button" class="nv" data-nav="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 10.5L12 4L20 10.5V19C20 19.3978 19.842 19.7794 19.5607 20.0607C19.2794 20.342 18.8978 20.5 18.5 20.5H15V15H9V20.5H5.5C5.10218 20.5 4.72064 20.342 4.43934 20.0607C4.15804 19.7794 4 19.3978 4 19V10.5Z"/></svg><span>Home</span></button>
 <button type="button" class="nv" data-nav="closet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3.429H18A1.714 1.714 0 0 1 19.714 5.143V17.143A1.714 1.714 0 0 1 18 18.857H6A1.714 1.714 0 0 1 4.286 17.143V5.143A1.714 1.714 0 0 1 6 3.429Z"/><path d="M6.857 18.857V20.571M17.143 18.857V20.571"/><path class="d" d="M4.286 15.429H19.714M12 3.429V15.429M9.429 9.429V10.286M14.571 9.429V10.286"/></svg><span>Closet</span></button>
 <div class="bn-add owner-only"><button type="button" class="bn-plus nv-turn" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><div class="navmenu" role="menu" aria-label="Add" hidden><button type="button" class="opt" role="menuitem" data-add="up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button><button type="button" class="opt" role="menuitem" data-add="outfit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.5 6.2c.9.7.4 2.3-.8 2.3H4.3c-1.2 0-1.7-1.6-.8-2.3z"/></svg><span>Create Outfit</span></button><button type="button" class="opt" role="menuitem" data-add="wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist Item</span></button></div></div>
-<button type="button" class="nv" data-nav="wishlist"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M12 20C12 20 4.50001 15.4 4.50001 9.79999C4.47598 8.91239 4.74075 8.04098 5.25451 7.31678C5.76827 6.59257 6.50324 6.05473 7.34893 5.78411C8.19461 5.51349 9.10529 5.52473 9.94404 5.81613C10.7828 6.10752 11.5043 6.66334 12 7.39999C12.4957 6.66334 13.2172 6.10752 14.056 5.81613C14.8947 5.52473 15.8054 5.51349 16.6511 5.78411C17.4968 6.05473 18.2317 6.59257 18.7455 7.31678C19.2593 8.04098 19.524 8.91239 19.5 9.79999C19.5 15.4 12 20 12 20Z"/></svg><span>Wishlist</span></button>
 <button type="button" class="nv" data-nav="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 13H8V20H4ZM10 4H14V20H10ZM16 9H20V20H16Z"/></svg><span>Insights</span></button>
+<button type="button" class="nv" data-nav="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M9.68 5.24Q9.89 5.11 9.93 4.87L10.27 2.65Q10.31 2.4 10.56 2.4L13.44 2.4Q13.69 2.4 13.73 2.65L14.07 4.87Q14.11 5.11 14.32 5.24L16.69 6.61Q16.91 6.73 17.14 6.64L19.24 5.82Q19.47 5.73 19.59 5.95L21.04 8.45Q21.16 8.67 20.97 8.82L19.21 10.22Q19.02 10.38 19.02 10.63L19.02 13.37Q19.02 13.62 19.21 13.78L20.97 15.18Q21.16 15.33 21.04 15.55L19.59 18.05Q19.47 18.27 19.24 18.18L17.14 17.36Q16.91 17.27 16.69 17.39L14.32 18.76Q14.11 18.89 14.07 19.13L13.73 21.35Q13.69 21.6 13.44 21.6L10.56 21.6Q10.31 21.6 10.27 21.35L9.93 19.13Q9.89 18.89 9.68 18.76L7.31 17.39Q7.09 17.27 6.86 17.36L4.76 18.18Q4.53 18.27 4.41 18.05L2.96 15.55Q2.84 15.33 3.03 15.18L4.79 13.78Q4.98 13.62 4.98 13.37L4.98 10.63Q4.98 10.38 4.79 10.22L3.03 8.82Q2.84 8.67 2.96 8.45L4.41 5.95Q4.53 5.73 4.76 5.82L6.86 6.64Q7.09 6.73 7.31 6.61Z"/><circle class="d" cx="12" cy="12" r="3.25"/></svg><span>Settings</span></button>
 </nav>
 <style>
 .stpage{padding:20px 16px 40px}
@@ -811,12 +812,10 @@ body.navwide{--snw:216px}
 .signin{height:36px;padding:0 14px;border:1px solid var(--pri);border-radius:0;background:var(--card);color:var(--ink);font:500 14px/20px var(--sans);letter-spacing:.03em;white-space:nowrap;cursor:pointer}
 html:not(.owner) .avbtn,html.owner .signin{display:none}
 header.sub1{padding:4px 16px 12px}
-html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=home] main{display:none}
+html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=settings] header.sub1,html[data-tab=home] main{display:none}
 .titlebar{border-bottom:1px solid var(--line);min-height:48px}
 .titlebar .ptabs{align-self:flex-end;margin:0;border:0} /* the chosen tab's underline touches the line under the row */
 .titlebar .addbtn{height:36px;padding:0 16px;font-size:14px;margin-bottom:4px}
-#wcount{display:none;font-size:14px;line-height:20px;color:var(--ink2)}
-html[data-tab=wishlist] #wcount{display:block}html[data-tab=wishlist] .titlebar{border:0}html[data-tab=wishlist] #ctabs{display:none}
 #addmenu{top:calc(100% + 4px);width:220px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:14;display:flex;align-items:flex-start;height:var(--navh);padding:0 4px;background:var(--nav);border-top:1px solid var(--line)}
 .nv{display:flex;align-items:center;border:0;background:none;color:var(--ink);font-family:var(--sans);cursor:pointer}
@@ -843,7 +842,8 @@ html[data-tab=wishlist] #wcount{display:block}html[data-tab=wishlist] .titlebar{
 body:not(.navwide) .snav .nl,body.navwide .snav .nv:not(.nv-w) .tip{display:none}
 .sn-add{position:relative}
 .snav .navmenu{left:calc(100% + 4px);top:0}
-.snav .nv-w{width:48px;margin-top:auto;color:var(--ink2)}
+.snav .nv-set{margin-top:auto}
+.snav .nv-w{width:48px;color:var(--ink2)}
 .tip{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:9;padding:4px 8px;border-radius:4px;background:var(--pri);color:var(--onpri);font:500 12px/16px var(--sans);white-space:nowrap;pointer-events:none;opacity:0}
 @media(hover:hover){.nv:hover>.tip{opacity:1}}.nv:focus-visible>.tip{opacity:1}
 .nv[aria-expanded=true]:not(.nv-w)>.tip,.nv.hush>.tip{opacity:0}
@@ -973,9 +973,8 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .ta:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.ta::placeholder{color:var(--muted)}
 .tgr{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:14px;line-height:20px}
 /* Insights */
-.stpage{padding-top:0}
-.itabs{margin:4px 0 20px}
-.desk .itabs{margin-top:0}
+.stpage{padding-top:8px}
+.desk .stpage{padding-top:0}
 .ov{display:flex;flex-direction:column;gap:16px}.desk .ov{gap:20px}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.desk .kp{gap:20px}
 .kp div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:12px;border:1px solid var(--line);background:var(--card)}.desk .kp div{padding:16px 20px}
@@ -1060,13 +1059,15 @@ body:not(.desk) .pgb,body:not(.desk) .a-f .gap{display:none}
 .rr.off .say{color:var(--ink2)}
 .rr.sr,.desk .rr.sr{grid-template-columns:minmax(0,1fr) auto}.sv{display:flex}
 .sv .ib{margin-right:-8px}.lockd{display:flex;justify-content:center;width:44px;margin-right:-8px;color:var(--ink2)}
-.teach{padding-left:18px;list-style:disc;max-width:720px}
+.rules .r-n{margin:-4px 0 12px;max-width:720px}.pval{display:inline-block;margin-right:16px}.pval b{font-weight:500;color:var(--ink);white-space:nowrap}
+.aip{margin:0;padding:12px;background:var(--page);font:12px/18px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.lk[disabled]{display:none}
 .clash{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--strong);background:var(--card)}
 .clash h2{margin:0;font:400 20px/26px var(--serif)}
 .clash .two{display:grid;gap:12px}.desk .clash .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .vl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
 .vl.st{padding:6px 0}.vl.sum{border:0;font-weight:500}
-.stp{display:flex;align-items:center;border:1px solid var(--strong);background:var(--card)}.stp span{min-width:36px;text-align:center}
+.stp{flex:none;display:flex;align-items:center;border:1px solid var(--strong);background:var(--card)}.stp span{min-width:36px;text-align:center}
 .qn{display:flex;align-items:center;justify-content:space-between;margin:-4px -8px 0;font-size:14px;line-height:20px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .qr{min-height:190px}
 .qr h3{margin:0;font:400 24px/30px var(--serif);text-wrap:balance}
@@ -1352,6 +1353,7 @@ function render() {
   paintNav();
   if (tab === 'home') { renderHome(); dailyRecs(); return; }
   if (tab === 'stats') { renderIns(); return; }
+  if (tab === 'settings') { renderSet(); return; }
   if (tab === 'wishlist') { renderWish(); return; }
   if (tab === 'outfits') { renderOutfits(); return; }
   document.querySelectorAll('header .cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
@@ -1456,7 +1458,7 @@ const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digi
 const addedText = n => n + (n === 1 ? ' item' : ' items') + ' added to closet';
 // The app opens on Home; a reload stays on the page it was on, and a link to a piece opens over the closet
 const session = { get: () => { try { return sessionStorage.getItem('wd-tab'); } catch (e) { return null; } }, set: v => { try { sessionStorage.setItem('wd-tab', v); } catch (e) {} } };
-let tab = ['home', 'closet', 'outfits', 'stats', 'wishlist'].includes(session.get()) ? session.get() : location.hash.length > 1 ? 'closet' : 'home';
+let tab = ['home', 'closet', 'outfits', 'stats', 'wishlist', 'settings'].includes(session.get()) ? session.get() : location.hash.length > 1 ? 'closet' : 'home';
 function tabKeys(list, pick) {
   list.addEventListener('click', e => { const b = e.target.closest('.ptab'); if (b) pick(b.dataset.tab); });
   list.addEventListener('keydown', e => {
@@ -1468,12 +1470,12 @@ function tabKeys(list, pick) {
 const selTabs = (list, t) => list.querySelectorAll('.ptab').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
 function setTab(t) {
   tab = t; session.set(t);
-  $('hi').hidden = t !== 'home'; $('ptt').hidden = t === 'home'; $('ptt').textContent = { wishlist: 'Wishlist', stats: 'Insights' }[t] || 'Closet';
+  $('hi').hidden = t !== 'home'; $('ptt').hidden = t === 'home'; $('ptt').textContent = { stats: 'Insights', settings: 'Settings' }[t] || 'Closet';
   const [ph, al] = { wishlist: ['Search by name or brand', 'Search your wishlist'], outfits: ['Search by name, piece or tag', 'Search your outfits'] }[t] || ['Search by type, color or style', 'Search your closet'];
   $('q').placeholder = ph; $('q').setAttribute('aria-label', al);
   document.documentElement.dataset.tab = t;
   selTabs($('ctabs'), t);
-  $('stats').hidden = t !== 'stats'; $('home').hidden = t !== 'home';
+  $('stats').hidden = t !== 'stats'; $('settings').hidden = t !== 'settings'; $('home').hidden = t !== 'home';
 }
 tabKeys($('ctabs'), t => { if (t !== tab) goTab(t); });
 // Each tab starts with an empty search
@@ -3221,7 +3223,35 @@ const ruleParts = r => r.also ? [r, { ...r.also, id: r.id, say: r.say, on: r.on 
 const ruleDo = p => p.verb === 'opt' ? `${p.what} is optional` : `${VERB[p.verb]} ${p.what}`;
 const ruleLine = r => r.also && r.also.cond === r.cond ? endDot(`If ${r.cond}, then ${ruleDo(r)} and ${ruleDo(r.also)}`) : ruleParts(r).map(p => endDot(`If ${p.cond}, then ${ruleDo(p)}`)).join(' ').replace(/(\. If) an outfit has/, '$1 it has');
 
-const ST0 = { recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, trial: false };
+const ST0 = { recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, trial: false };
+// Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Settings shows and edits them all, so nothing about picking is hidden in the code.
+// Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch. Only what was changed is saved (ST.cfg).
+const SETS = {
+  more: ['“Get more” button', '', [['mToday', 'Today’s outfit', 0, 0, 5, 1, 'n'], ['mFree', 'Unstyled item', 4, 0, 5, 1, 'n'], ['mCombo', 'New combo', 1, 0, 5, 1, 'n']]],
+  size: ['Items per outfit', '', [['iMin', 'At least', 3, 2, 4, 1, 'n'], ['iMax', 'At most', 6, 4, 8, 1, 'n']]],
+  keep: ['Unrated recs', 'Today’s Outfit is only for that day, so it always leaves the next day.', [['days', 'Days on Home', 15, 1, 30, 1, 'n']]],
+  sugg: ['Suggested rules', 'How many ratings need the same pattern before it becomes a suggested rule.', [['minr', 'Ratings', 3, 2, 10, 1, 'n']]],
+  rate: ['Your ratings', 'For every two items worn together. Similar types and colors get a smaller share. One pair can add at most 60% of the highest plus below, so a few pairs never decide everything.', [['love', 'Love it', 2, 0, 5, .5, '+'], ['own', 'Outfit you made', 1, 0, 5, .5, '+'], ['like', 'Like it', .7, 0, 5, .5, '+'], ['no', 'Not for me', 1.5, 0, 5, .5, '-'], ['swap', 'Item you swapped out', 1, 0, 5, .5, '-'], ['nope', 'Shares 2 or more items with a rec you passed on', 3, 0, 10, .5, '-']]],
+  pref: ['“Prefer” rules', 'Rules that say include or leave out are always followed, so they have no points.', [['preY', 'Rule followed', 2, 0, 10, .5, '+'], ['preN', 'Rule not followed', 1, 0, 10, .5, '-']]],
+  cold: ['Cold weather', '', [['cOut', 'Has a jacket or coat', 2.5, 0, 10, .5, '+'], ['cWarm', 'It’s a winter one', 1, 0, 10, .5, '+'], ['cNone', 'No jacket or coat', 4, 0, 10, .5, '-'], ['cSand', 'Sandals', 4, 0, 10, .5, '-'], ['cShort', 'Shorts', 4, 0, 10, .5, '-'], ['cSkirt', 'Skirt or mini dress', 1, 0, 10, .5, '-'], ['cSwim', 'Swimwear', 15, 0, 20, 1, '-']]],
+  mild: ['Mild weather', '', [['mSwim', 'Swimwear', 6, 0, 20, 1, '-']]],
+  warm: ['Warm weather', '', [['wOut', 'Jacket or coat', 3, 0, 10, .5, '-'], ['wKnit', 'Sweater or hoodie', 3, 0, 10, .5, '-'], ['wBoot', 'Boots', 1, 0, 10, .5, '-']]],
+  seas: ['Season tags', 'For each item that has a season tag.', [['sYes', 'Tagged for this season', .6, 0, 5, .2, '+'], ['sNo', 'Tagged for other seasons', 1.4, 0, 5, .2, '-']]],
+  look: ['Colors and prints', 'Neutrals, denim, navy, gold and silver don’t count as strong colors.', [['colMax', 'Strong colors allowed', 2, 0, 6, 1, 'n'], ['colOver', 'Each strong color over that', 1.2, 0, 10, .2, '-'], ['prMax', 'Prints allowed', 1, 0, 4, 1, 'n'], ['prOver', 'Each print over that', 2, 0, 10, .5, '-']]],
+  tags: ['Occasion and mood', 'For every two items that share a tag.', [['occ', 'Same occasion', .5, 0, 5, .1, '+'], ['mood', 'Same mood', .3, 0, 5, .1, '+']]],
+  free: ['Which unstyled item is next', 'The item with the most points gets an outfit.', [['fSeas', 'Tagged for other seasons', 3, 0, 10, .5, '-'], ['fNone', 'No season tag', 1, 0, 10, .5, '-'], ['fHad', 'Each time it was in a rec for unstyled items', 2, 0, 10, .5, '-'], ['fCold', 'Shorts, tanks or sandals when it’s cold', 2, 0, 10, .5, '-'], ['fRand', 'Luck, up to', 2, 0, 10, .5, '+']]],
+  idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n'], ['whole', 'Idea used with no swaps', 1, 0, 5, .5, '+']]],
+  back: ['When no AI idea fits', 'How often the app adds these when it puts an outfit together by itself.', [['bDress', 'Dress or jumpsuit', 20, 0, 100, 5, '%'], ['bCold', 'Jacket when it’s cold', 95, 0, 100, 5, '%'], ['bMild', 'Jacket when it’s mild', 55, 0, 100, 5, '%'], ['bWarm', 'Jacket when it’s warm', 8, 0, 100, 5, '%'], ['bAcc', 'Accessory', 45, 0, 100, 5, '%'], ['bBag', 'Bag, if no accessory', 40, 0, 100, 5, '%']]],
+  luck: ['Luck', 'Only for outfits the app puts together by itself, so they aren’t always the same.', [['luck', 'Random points, up to', .8, 0, 5, .2, '+']]],
+  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
+};
+const SETOF = Object.fromEntries(Object.values(SETS).flatMap(g => g[2]).map(s => [s[0], s]));
+let cfgFor = null, cfgNow = null;
+function cfg() { // the values in use
+  if (cfgFor !== ST.cfg || !cfgNow) { cfgFor = ST.cfg; const c = ST.cfg || {}; cfgNow = Object.fromEntries(Object.values(SETOF).map(([k, , d, lo, hi]) => [k, Number.isFinite(c[k]) ? Math.min(hi, Math.max(lo, c[k])) : d])); }
+  return cfgNow;
+}
+const cfgWith = o => Object.fromEntries(Object.entries({ ...cfg(), ...o }).filter(([k, v]) => v !== SETOF[k][2]));
 let ST = { ...ST0 }, stPend = { recs: {}, set: {} }, stLoaded = false, stGot = false, stOff = false, stSending = false;
 try { ST = { ...ST0, ...JSON.parse(store.get('wd-stylist') || '{}') }; ST.rules = withShoes(ST.rules); stPend = { recs: {}, set: {}, ...JSON.parse(store.get('wd-stylist-pending') || '{}') }; } catch (e) {}
 const stKeep = () => { store.set('wd-stylist', JSON.stringify(ST)); store.set('wd-stylist-pending', Object.keys(stPend.recs).length || Object.keys(stPend.set).length ? JSON.stringify(stPend) : null); };
@@ -3252,7 +3282,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
@@ -3337,8 +3367,8 @@ function ruleCheck(l, cx, rules = activeRules()) {
     } else {
       if (!w.length) continue; // nothing in the closet fits these words
       const hit = /\banother\b/.test(word) ? inIt.some(i => !c.includes(i.id)) : inIt.length > 0;
-      if (hit) { score += r.verb === 'pre' ? 2 : 0; used.push(r); } else if (r.verb === 'in') bad.push(r);
-      else { const gs = new Set(w.map(id => PIECE(id).g)); if (l.some(i => gs.has(i.g))) score -= 1; }
+      if (hit) { score += r.verb === 'pre' ? cfg().preY : 0; used.push(r); } else if (r.verb === 'in') bad.push(r);
+      else { const gs = new Set(w.map(id => PIECE(id).g)); if (l.some(i => gs.has(i.g))) score -= cfg().preN; }
     }
   }
   return { ok: !bad.length, score, used, bad };
@@ -3362,58 +3392,68 @@ const outfitOcc = l => topOf(l.flatMap(i => i.o || []).filter(x => !SEASONS.incl
 
 /* picking outfits. Each idea, from the AI or from here, has to pass the same checks. */
 function stylistMind() {
+  const w = cfg(), day = todayKey();
   const pair = new Map(), subs = new Map(), k2 = (a, b) => a < b ? a + '|' + b : b + '|' + a, add = (m, k, n) => m.set(k, (m.get(k) || 0) + n);
   const learn = (l, n) => l.forEach((a, x) => l.slice(x + 1).forEach(b => { add(pair, k2(a.id, b.id), n); add(subs, k2(a.g + a.s, b.g + b.s), n); a.c.slice(0, 2).forEach(c => b.c.slice(0, 2).forEach(d => add(subs, 'c' + k2(c, d), n * .5))); }));
-  OUTFITS.forEach(o => learn(piecesOf(o), 1));
-  const rated = ST.recs.filter(r => r.rt); rated.forEach(r => learn(itemsOf(r.lay), { love: 2, like: .7, no: -1.5 }[r.rt]));
+  OUTFITS.forEach(o => learn(piecesOf(o), w.own));
+  const rated = ST.recs.filter(r => r.rt); rated.forEach(r => {
+    learn(itemsOf(r.lay), { love: w.love, like: w.like, no: -w.no }[r.rt]);
+    (r.sx || []).forEach(([out, into]) => r.lay.forEach(p => { if (p.i !== into) add(pair, k2(out, p.i), -w.swap); })); // what was swapped out didn't go with the rest
+  });
   const sets = [...OUTFITS.map(o => (o.lay || []).map(p => p.i)), ...ST.recs.map(r => r.lay.map(p => p.i)), ...rated.flatMap(r => (r.sx || []).length ? [r.lay.map(p => (r.sx.find(x => x[1] === p.i) || [p.i])[0])] : [])];
-  return { pair, subs, k2, sets, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
+  const up = Math.max(w.own, w.love, w.like), down = Math.max(w.no, w.swap); // how far one pair can count, so a few pairs never decide everything
+  return { pair, subs, k2, sets, today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
 }
 const mainOf = l => l.filter(i => !['accessories', 'bags'].includes(i.g)).map(i => i.id);
 const seenBefore = (l, sets) => { const m = mainOf(l); return sets.some(s => { const same = m.filter(id => s.includes(id)).length; return same >= Math.max(2, m.length - (m.length > 3 ? 1 : 0)); }); };
 const usable = () => ITEMS.filter(i => !i.p && !DEL.includes(i.id) && i.g !== 'other'); // photos that still have their background would sit in the picture as a box
 function recCheck(l, cx, mind, taken) {
-  if (l.length < 2 || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p)) return null;
+  if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p)) return null;
   const c = { ...cx, o: outfitOcc(l) };
-  if (!wholeOutfit(l, c) || seenBefore(l, mind.sets)) return null;
+  if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today)) return null;
   const v = ruleCheck(l, c); return v.ok ? v : null;
 }
-function taste(l, cx, mind) {
+function taste(l, cx, mind) { // all the points are in SETS
+  const w = cfg(), cut = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v)), { cap } = mind;
   let s = 0; const g = k => l.filter(i => i.g === k), colors = new Set(l.flatMap(i => i.c).filter(c => !NEUTRAL.includes(c) && !['Denim', 'Navy', 'Gold', 'Silver'].includes(c)));
-  l.forEach((a, x) => l.slice(x + 1).forEach(b => { const p = mind.pair.get(mind.k2(a.id, b.id)) || 0; s += Math.max(-3, Math.min(1.2, p)) + Math.max(-1, Math.min(1.2, (mind.subs.get(mind.k2(a.g + a.s, b.g + b.s)) || 0) * .15)); a.c.slice(0, 2).forEach(c => b.c.slice(0, 2).forEach(d => { s += Math.max(-.5, Math.min(.5, (mind.subs.get('c' + mind.k2(c, d)) || 0) * .06)); })); if ((a.o || []).some(o => !SEASONS.includes(o) && (b.o || []).includes(o))) s += .5; if ((a.m || []).some(m => (b.m || []).includes(m))) s += .3; }));
-  s = s / Math.sqrt(l.length);
-  s -= Math.max(0, colors.size - 2) * 1.2; s -= Math.max(0, l.filter(isPrint).length - 1) * 2;
+  l.forEach((a, x) => l.slice(x + 1).forEach(b => {
+    s += cut(mind.pair.get(mind.k2(a.id, b.id)) || 0, cap.p) + cut((mind.subs.get(mind.k2(a.g + a.s, b.g + b.s)) || 0) * .15, cap.s);
+    a.c.slice(0, 2).forEach(c => b.c.slice(0, 2).forEach(d => { s += cut((mind.subs.get('c' + mind.k2(c, d)) || 0) * .06, cap.c); }));
+    if ((a.o || []).some(o => !SEASONS.includes(o) && (b.o || []).includes(o))) s += w.occ; if ((a.m || []).some(m => (b.m || []).includes(m))) s += w.mood;
+  }));
+  s = s / Math.sqrt(l.length); // so more items alone don't win
+  s -= Math.max(0, colors.size - w.colMax) * w.colOver; s -= Math.max(0, l.filter(isPrint).length - w.prMax) * w.prOver;
   const seasons = i => (i.o || []).filter(o => SEASONS.includes(o)), cold = cx.band === 'cold', warm = cx.band === 'warm';
-  l.forEach(i => { const v = seasons(i); if (v.length) s += v.includes(cx.season) ? .6 : -1.4; });
-  if (cold) { s += g('outerwear').length ? 2.5 : -4; if (g('outerwear').some(isWarmLayer)) s += 1; if (g('shoes').some(i => subIs(i, /sandal/))) s -= 4; if (g('bottoms').some(i => subIs(i, /short/))) s -= 4; if (g('bottoms').some(i => subIs(i, /skirt/)) || g('dresses').some(i => subIs(i, /mini/))) s -= 1; if (g('swimwear').length) s -= 9; }
-  if (warm) { s -= g('outerwear').length * 3; if (g('shoes').some(i => subIs(i, /boot/))) s -= 1; if (g('tops').some(i => subIs(i, /sweater|hoodie/))) s -= 3; }
-  if (!warm && g('swimwear').length) s -= 6;
-  if (mind.nos.some(n => l.filter(i => n.includes(i.id)).length > 1)) s -= 3;
+  l.forEach(i => { const v = seasons(i); if (v.length) s += v.includes(cx.season) ? w.sYes : -w.sNo; });
+  if (cold) { s += g('outerwear').length ? w.cOut : -w.cNone; if (g('outerwear').some(isWarmLayer)) s += w.cWarm; if (g('shoes').some(i => subIs(i, /sandal/))) s -= w.cSand; if (g('bottoms').some(i => subIs(i, /short/))) s -= w.cShort; if (g('bottoms').some(i => subIs(i, /skirt/)) || g('dresses').some(i => subIs(i, /mini/))) s -= w.cSkirt; }
+  if (warm) { s -= g('outerwear').length * w.wOut; if (g('shoes').some(i => subIs(i, /boot/))) s -= w.wBoot; if (g('tops').some(i => subIs(i, /sweater|hoodie/))) s -= w.wKnit; }
+  if (!warm && g('swimwear').length) s -= cold ? w.cSwim : w.mSwim;
+  if (mind.nos.some(n => l.filter(i => n.includes(i.id)).length > 1)) s -= w.nope;
   return s;
 }
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 function localIdea(slot, cx, mind, taken, tries = 900) {
-  const all = usable().filter(i => !taken.has(i.id)), by = g => all.filter(i => i.g === g), used = usedPieces(), seed = slot.f && PIECE(slot.f);
+  const all = usable().filter(i => !taken.has(i.id)), by = g => all.filter(i => i.g === g), used = usedPieces(), seed = slot.f && PIECE(slot.f), w = cfg(), odds = k => Math.random() * 100 < w[k];
   const G = Object.fromEntries(['tops', 'bottoms', 'dresses', 'jumpsuits', 'outerwear', 'shoes', 'bags', 'accessories'].map(g => [g, slot.k === 'combo' && by(g).some(i => used.has(i.id)) ? by(g).filter(i => used.has(i.id)) : by(g)]));
   let best = null;
   for (let n = 0; n < tries; n++) {
     const l = seed ? [seed] : [], add = g => { if (!l.some(i => i.g === g) && G[g].length) l.push(pickOne(G[g])); };
-    const one = seed && ['dresses', 'jumpsuits', 'swimwear'].includes(seed.g) ? seed.g : seed && ['tops', 'bottoms'].includes(seed.g) ? '' : Math.random() < .2 ? (G.dresses.length ? 'dresses' : 'jumpsuits') : '';
+    const one = seed && ['dresses', 'jumpsuits', 'swimwear'].includes(seed.g) ? seed.g : seed && ['tops', 'bottoms'].includes(seed.g) ? '' : odds('bDress') ? (G.dresses.length ? 'dresses' : 'jumpsuits') : '';
     if (one) { if (one !== 'swimwear') add(one); } else { add('tops'); add('bottoms'); }
     add('shoes');
-    if (cx.band === 'cold' ? Math.random() < .95 : cx.band === 'mild' ? Math.random() < .55 : Math.random() < .08) add('outerwear');
-    if (Math.random() < .45) add('accessories'); else if (Math.random() < .4) add('bags');
+    if (odds({ cold: 'bCold', mild: 'bMild', warm: 'bWarm' }[cx.band])) add('outerwear');
+    if (odds('bAcc')) add('accessories'); else if (odds('bBag')) add('bags');
     const v = recCheck(l, cx, mind, taken); if (!v) continue;
-    const s = taste(l, cx, mind) + v.score + Math.random() * .8;
+    const s = taste(l, cx, mind) + v.score + Math.random() * w.luck;
     if (!best || s > best.s) best = { l, v, s };
   }
   return best;
 }
 // Unstyled pieces to build around, the ones that fit the season first
 function freePicks(n, cx, taken) {
-  const used = usedPieces(), had = new Map(); ST.recs.forEach(r => { if (r.f) had.set(r.f, (had.get(r.f) || 0) + 1); });
+  const f = cfg(), used = usedPieces(), had = new Map(); ST.recs.forEach(r => { if (r.f) had.set(r.f, (had.get(r.f) || 0) + 1); });
   const l = usable().filter(i => !used.has(i.id) && !taken.has(i.id) && i.g !== 'accessories' && i.g !== 'bags' && (i.g !== 'swimwear' || cx.band === 'warm'));
-  const w = i => { const s = (i.o || []).filter(o => SEASONS.includes(o)); return (s.length ? (s.includes(cx.season) ? 0 : 3) : 1) + (had.get(i.id) || 0) * 2 + (cx.band === 'cold' && subIs(i, /short|tank|sandal/) ? 2 : 0) + Math.random() * 2; };
+  const w = i => { const s = (i.o || []).filter(o => SEASONS.includes(o)); return (s.length ? (s.includes(cx.season) ? 0 : f.fSeas) : f.fNone) + (had.get(i.id) || 0) * f.fHad + (cx.band === 'cold' && subIs(i, /short|tank|sandal/) ? f.fCold : 0) - Math.random() * f.fRand; };
   return l.map(i => [w(i), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
 const TYPEW = { tops: 'top', dresses: 'dress', jumpsuits: 'jumpsuit', outerwear: 'outerwear', shoes: 'shoes', bags: 'bag', accessories: 'accessory', swimwear: 'swimwear' };
@@ -3440,18 +3480,23 @@ async function layFor(ids) {
   if (out.length < l.length) throw new Error('A photo didn’t load');
   return out;
 }
+// What the AI gets: the closet, the rules, and the parts of Becca's history that are on in "What the AI reads"
+function stylistAsk(slots, cx, taken) {
+  const w = cfg(), used = usedPieces(), rated = ST.recs.filter(r => r.rt), name = id => { const i = PIECE(id); return i ? `${id} ${titleOf(i)}` : id; };
+  const looks = (rt, on) => !on ? [] : rated.filter(r => r.rt === rt).map(r => ({ ids: r.lay.map(p => p.i), why: [...(w.aiSwap ? (r.sx || []).map(([a, b]) => `they swapped out ${name(a)} for ${name(b)}`) : []), ...(w.aiSay ? [...(r.rs || []), r.cm] : [])].filter(Boolean).join('. ') }));
+  return {
+    items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0]),
+    outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
+    rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots,
+    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, reuse: !w.once } };
+}
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
-  const used = usedPieces(), ids = r => r.lay.map(p => p.i), rated = ST.recs.filter(r => r.rt);
-  const body = { stylist: {
-    items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0]),
-    outfits: OUTFITS.map(o => (o.lay || []).map(p => p.i)), loved: rated.filter(r => r.rt === 'love').map(ids), disliked: rated.filter(r => r.rt === 'no').map(r => ({ ids: ids(r), why: [...(r.rs || []), r.cm].filter(Boolean).join('. ') })),
-    rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots } };
   const stop = new Promise(ok => setTimeout(() => ok({}), 25000));
-  try { return (await Promise.race([rvApi('/api/removebg', body), stop])).recs || []; } catch (e) { return []; }
+  try { return (await Promise.race([rvApi('/api/removebg', { stylist: stylistAsk(slots, cx, taken) }), stop])).recs || []; } catch (e) { return []; }
 }
 let making = false, dailyTried = '';
-const newRecs = () => { const t = todayKey(), l = ST.recs.filter(r => !r.rt && itemsOf(r.lay).length === r.lay.length && (r.d === t || (r.k !== 'today' && r.d < t && Date.now() - dayOf(r.d) < 15 * 864e5))); return [...l.filter(r => r.d === t).reverse(), ...l.filter(r => r.d !== t)].slice(0, 20); };
+const newRecs = () => { const t = todayKey(), l = ST.recs.filter(r => !r.rt && itemsOf(r.lay).length === r.lay.length && (r.d === t || (r.k !== 'today' && r.d < t && Date.now() - dayOf(r.d) < cfg().days * 864e5))); return [...l.filter(r => r.d === t).reverse(), ...l.filter(r => r.d !== t)].slice(0, 20); };
 // mix: how many of [today's outfit, unstyled item, new combo]
 // An idea whose shoes or jacket went to an earlier rec today gets the best free piece of the same kind instead
 function mendIdea(l, slot, cx, mind, busy) {
@@ -3469,22 +3514,22 @@ async function makeRecs(mix) {
   making = true; if (tab === 'home') renderHome();
   let made = 0;
   try {
-    const cx = dayContext(), day = todayKey(), taken = new Set(ST.recs.filter(r => r.d === day).flatMap(r => r.lay.map(p => p.i))), mind = stylistMind();
-    const free = freePicks(mix[1], cx, taken), slots = [...Array(mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(mix[2] + mix[1] - free.length).fill({ k: 'combo' })];
+    const cx = dayContext(), day = todayKey(), today = new Set(ST.recs.filter(r => r.d === day).flatMap(r => r.lay.map(p => p.i))), mind = stylistMind(), once = cfg().once, taken = once ? today : new Set();
+    const free = freePicks(mix[1], cx, today), slots = [...Array(mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(mix[2] + mix[1] - free.length).fill({ k: 'combo' })];
     const ideas = await askStylist(slots, cx, taken), at = Date.now(), recs = {};
     // an unstyled piece belongs to its own rec, so the others leave it alone
-    const hold = new Set(slots.map(s => s.f).filter(Boolean));
+    const hold = new Set(once ? slots.map(s => s.f).filter(Boolean) : []);
     for (let n = 0; n < slots.length; n++) {
       const slot = slots[n], busy = new Set([...taken, ...[...hold].filter(f => f !== slot.f)]);
       let best = null;
       for (const idea of ideas[n] || []) {
         const l = idea.ids.map(PIECE).filter(Boolean); if (l.length !== idea.ids.length || (slot.f && !idea.ids.includes(slot.f))) continue;
         const whole = !l.some(i => busy.has(i.id)), fit = whole ? l : mendIdea(l, slot, cx, mind, busy), v = fit && recCheck(fit, cx, mind, busy); if (!v) continue;
-        const s = taste(fit, cx, mind) + v.score + (whole ? 1 : 0); if (!best || s > best.s) best = { l: fit, v, s, idea: whole || (l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why)) ? idea : null }; // words about a swapped piece go
+        const s = taste(fit, cx, mind) + v.score + (whole ? cfg().whole : 0); if (!best || s > best.s) best = { l: fit, v, s, idea: whole || (l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why)) ? idea : null }; // words about a swapped piece go
       }
       best = best || localIdea(slot, cx, mind, busy); if (!best) continue;
       let lay; try { lay = await layFor(best.l.map(i => i.id)); } catch (e) { continue; }
-      best.l.forEach(i => taken.add(i.id)); mind.sets.push(best.l.map(i => i.id));
+      if (once) best.l.forEach(i => taken.add(i.id)); for (const s of [mind.sets, mind.today]) s.push(best.l.map(i => i.id));
       const id = 'r' + (at + n).toString(36) + Math.random().toString(36).slice(2, 5);
       recs[id] = { id, d: day, a: new Date(at + n).toISOString(), k: slot.k, ...(slot.f ? { f: slot.f } : {}), ...dressRec(slot, best.l, best.v, cx, best.idea), ...(slot.k === 'today' && cx.t != null ? { wx: { t: cx.t, ic: cx.w.ic || '' } } : {}), lay }; made++;
     }
@@ -3504,8 +3549,7 @@ function dailyRecs() {
   makeRecs(m);
 }
 
-/* rules suggested by ratings: 3 that share a pattern make a suggestion, once the day's recs are reviewed */
-const MINR = 3;
+/* rules suggested by ratings: 3 (a setting) that share a pattern make a suggestion, once the day's recs are reviewed */
 function ratedPatterns() {
   const rated = ST.recs.filter(r => r.rt), out = [], n = (m, k, r) => m.set(k, [...(m.get(k) || []), r]);
   const swaps = new Map(), items = new Map(), pairs = new Map(), goods = new Map();
@@ -3515,7 +3559,7 @@ function ratedPatterns() {
     if (r.rt === 'no') { l.forEach(i => n(items, i.id, r)); if ((r.rs || []).includes('Colors')) [...new Set(l.flatMap(i => i.c.slice(0, 1)))].sort().forEach((c, x, a) => a.slice(x + 1).forEach(d => n(pairs, c + '|' + d, r))); }
     if (r.rt === 'love') { const t = l.filter(i => ['tops', 'bottoms', 'outerwear', 'dresses', 'shoes'].includes(i.g) && i.s); t.forEach((a, x) => t.slice(x + 1).forEach(b => n(goods, [a.s.toLowerCase(), b.s.toLowerCase()].sort().join('|'), r))); }
   });
-  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50), top = m => [...m].filter(x => x[1].length >= MINR).sort((a, b) => b[1].length - a[1].length);
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50), top = m => [...m].filter(x => x[1].length >= cfg().minr).sort((a, b) => b[1].length - a[1].length);
   const loved = rated.filter(r => r.rt === 'love');
   top(swaps).slice(0, 3).forEach(([k, r]) => { const [a, b] = k.split('|'); out.push(mkRule('p-sw-' + slug(k), `Pick ${b} over ${a}`, 'it’s any outfit rec', 'pre', b, `You swapped ${a} for ${b} in ${r.length} outfits.`)); });
   top(items).filter(([id]) => !loved.some(r => r.lay.some(p => p.i === id))).slice(0, 2).forEach(([id, r]) => { const w = pieceWord(PIECE(id)); out.push({ ...mkRule('p-no-' + id, `Leave out the ${w}`, 'it’s any outfit rec', 'out', 'the ' + w, `You passed on ${r.length} outfits with ${isPlural(PIECE(id)) ? 'them' : 'it'}.`), sel: { what: [id] } }); });
@@ -3540,6 +3584,7 @@ function clashOf(rule, all) {
 /* ---- Home: outfit recs to rate, and the past ones ---- */
 const RATE = { no: ['Not for me', IP.no, 'Not for me'], like: ['Like it', IP.like, 'Liked'], love: ['Love it', IP.love, 'Loved'] };
 const WHYNO = ['Colors', 'Proportions', 'Too dressy', 'Too casual', 'Wrong for the weather', 'Too close to one I have', 'Not me'], WHYLOVE = ['Colors', 'Proportions', 'The mood', 'Right for the occasion', 'Wouldn’t have thought of it', 'So me'];
+const moreMix = () => { const w = cfg(); return [w.mToday, w.mFree, w.mCombo]; };
 const REC = id => ST.recs.find(r => r.id === id);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, listOf = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
 const catIcon = g => { const s = document.querySelector(`header .cat[data-g=${g}] svg`); return s ? s.outerHTML : ''; };
@@ -3572,7 +3617,7 @@ function renderHome() {
   } else if (owner) {
     const mine = ST.recs.filter(x => x.rt && recDay(x) === t), c = k => mine.filter(x => x.rt === k).length, parts = [['love', 'loved'], ['like', 'liked'], ['no', 'passed on']].filter(([k]) => c(k)).map(([k, w]) => `${w} ${c(k)}`);
     top = !stLoaded && !ST.recs.length ? `<section class="making"><div class="mk-box">${SPIN}</div></section>`
-      : `<section class="caught"><div class="bnr"><p>You’re all caught up</p></div><div><h2 class="h-sec">${parts.length ? `You ${listOf(parts)} today` : 'No outfit recs left today'}</h2><button type="button" class="sb pri big" data-do="recMore">Get 5 more</button></div></section>`;
+      : `<section class="caught"><div class="bnr"><p>You’re all caught up</p></div><div><h2 class="h-sec">${parts.length ? `You ${listOf(parts)} today` : 'No outfit recs left today'}</h2><button type="button" class="sb pri big" data-do="recMore">Get ${moreMix().reduce((a, b) => a + b, 0)} more</button></div></section>`;
   }
   // everything that isn't waiting for a rating
   const wait = new Set(l.map(x => x.id)), all = ST.recs.filter(x => !wait.has(x.id) && (owner || !x.hd) && x.lay.some(p => PIECE(p.i))), hit = all.filter(x => hmFilter === 'all' || x.rt === hmFilter), days = [...new Set(hit.map(recDay))].sort().reverse();
@@ -3594,7 +3639,7 @@ function repaint(box, html) {
   if (on) { const l = [...box.querySelectorAll('[data-do]')], b = l.find(e => e.dataset.do === on[0] && e.dataset.v === on[1] && !e.disabled) || l.find(e => e.dataset.do === on[0] && !e.disabled); if (b) b.focus({ preventScroll: true }); }
 }
 const DO = {}; // what the buttons on Home, Insights and their sheets do: data-do="name" data-v="value"
-[$('home'), $('stats'), $('stsh')].forEach(box => box.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled && DO[b.dataset.do]) { e.preventDefault(); DO[b.dataset.do](b.dataset.v, b); } }));
+[$('home'), $('stats'), $('settings'), $('stsh')].forEach(box => box.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled && DO[b.dataset.do]) { e.preventDefault(); DO[b.dataset.do](b.dataset.v, b); } }));
 
 /* the sheet: a side panel or a window on bigger screens */
 let shOpen = '', shDraw = null, shShut = null, shBack = null, shT = 0;
@@ -3625,7 +3670,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.stopImmediatePropagation(); shShut(); }
   if (e.key === 'Tab') { const l = [...$('stsh').querySelectorAll('button, textarea, a[href]')].filter(x => x.offsetParent && !x.disabled), a = l[0], z = l[l.length - 1], at = document.activeElement; if (at === (e.shiftKey ? a : z) || !$('stsh').contains(at)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } }
 }, true);
-addEventListener('closet-owner', () => { closeSt(); if (!owner) { ST = { ...ST0 }; stPend = { recs: {}, set: {} }; stKeep(); } stLoaded = stGot = stOff = false; if (tab === 'home' || tab === 'stats') render(); pullStylist(); pullItems(); });
+addEventListener('closet-owner', () => { closeSt(); if (!owner) { ST = { ...ST0 }; stPend = { recs: {}, set: {} }; stKeep(); } stLoaded = stGot = stOff = false; if (['home', 'stats', 'settings'].includes(tab)) render(); pullStylist(); pullItems(); });
 const stTgl = (act, l, on) => `<div class="tgr"><span>${l}</span><button type="button" class="rv-tgl" role="switch" data-do="${act}" aria-label="${l}" aria-checked="${!!on}"></button></div>`;
 
 /* rating a rec */
@@ -3687,10 +3732,10 @@ DO.editOutfit = () => { const r = REC(R.id), o = r && OUTFITS.find(x => x.id ===
 DO.recGo = v => { const l = newRecs(), n = l.findIndex(r => r.id === hmId) + +v; if (l[n]) { hmId = l[n].id; renderHome(); } };
 DO.recSkip = () => { const l = newRecs(), n = l.findIndex(r => r.id === hmId); hmId = l[(n + 1) % l.length].id; renderHome(); window.scrollTo({ top: 0 }); };
 DO.pastFilter = v => { hmFilter = v; renderHome(); }; DO.pastMore = () => { hmDays += 14; renderHome(); };
-DO.toRules = () => { closeSt(); insTab = 'r'; goTab('stats'); };
+DO.toRules = () => { closeSt(); goTab('settings'); };
 DO.recMore = async () => {
-  const n = await makeRecs([0, 4, 1]); window.scrollTo({ top: 0 });
-  if (n < 5) rvToast(n ? `Only ${plural(n, 'more outfit')} today` : 'No more outfits today', 'Each item is used once a day at most, and every outfit has to fit your rules.', !n);
+  const m = moreMix(), n = await makeRecs(m); window.scrollTo({ top: 0 });
+  if (n < m[0] + m[1] + m[2]) rvToast(n ? `Only ${plural(n, 'more outfit')} today` : 'No more outfits today', (cfg().once ? 'Each item is used once a day at most, and every' : 'Every') + ' outfit has to fit your rules.', !n);
 };
 
 /* a loved or saved rec becomes an outfit, made the same way as on the canvas. On a preview of the site it stays on this device. */
@@ -3728,18 +3773,16 @@ async function hideOutfit(id, on) {
   OUTFITS = OUTFITS.map(x => x.id === id ? item : x); saveOutfits();
 }
 
-/* ---- Insights: Overview (numbers, two charts, activity) and Style rules ---- */
-let insTab = 'o', rtView = '', acPage = 0, acType = 'all', acQ = '', CLASH = null;
+/* ---- Insights: charts and activity ---- */
+let rtView = '', acPage = 0, acType = 'all', acQ = '', CLASH = null;
 try { CLASH = JSON.parse(store.get('wd-clash')); } catch (e) {}
 const share = (n, of) => !n ? 0 : Math.max(1, Math.floor(n / of * 100)); // rounded down, so 100% always means every piece
 function renderIns() {
   if (tab !== 'stats') return;
   const focusQ = document.activeElement && document.activeElement.id === 'acq', at = focusQ && $('acq').selectionStart;
-  repaint($('stats'), `<div class="ptabs itabs" role="tablist" aria-label="Insights">${[['o', 'Overview'], ['r', 'Style rules']].map(([k, l]) => `<button type="button" class="ptab" role="tab" id="it-${k}" data-do="insTab" data-v="${k}" aria-selected="${insTab === k}" tabindex="${insTab === k ? 0 : -1}">${l}</button>`).join('')}</div>${insTab === 'o' ? overview() : rulesTab()}`);
+  repaint($('stats'), overview());
   if (focusQ && $('acq')) { $('acq').focus({ preventScroll: true }); $('acq').setSelectionRange(at, at); }
 }
-DO.insTab = v => { insTab = v; renderIns(); window.scrollTo({ top: 0 }); };
-$('stats').addEventListener('keydown', e => { const b = e.target.closest('[role=tab]'); if (b && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); DO.insTab(insTab === 'o' ? 'r' : 'o'); $('it-' + insTab).focus(); } });
 const shortDay = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 // The share of the closet in an outfit at the end of each day, from when each piece and outfit was added
 function pctDays() {
@@ -3802,7 +3845,7 @@ function whoCard() {
 }
 function overview() {
   const card = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<div class="ov" role="tabpanel" aria-labelledby="it-o"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${pctCard()}${rateCard()}${whoCard()}</div>${activity()}</div>`;
+  return `<div class="ov"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${whoCard()}${rateCard()}${pctCard()}</div>${activity()}</div>`;
 }
 /* activity: everything added or rated, newest first */
 const PER = 20, EVENTS = { closet: ['Added to closet', 'closet'], outfit: ['Outfit created', 'outfit'], wish: ['Added to wishlist', 'wish'] };
@@ -3832,9 +3875,10 @@ DO.acType = v => { acType = v; acPage = 0; renderIns(); }; DO.acClear = () => { 
 DO.acGo = v => { acPage = +v; renderIns(); $('act').scrollIntoView({ block: 'start' }); }; // a new page starts at the top of the table
 $('stats').addEventListener('input', e => { if (e.target.id === 'acq') { acQ = e.target.value; acPage = 0; renderIns(); } });
 
-/* style rules */
+/* ---- Settings: style rules, and every number behind the outfit recs ---- */
+const renderSet = () => { if (tab === 'settings') repaint($('settings'), settingsPage()); };
 const penBtn = (act, l, v, more = '') => `<button type="button" class="ib x44" data-do="${act}" data-v="${v}" title="Edit" aria-label="${esc(l)}" ${more}>${T18(IP.pen)}</button>`;
-function rulesTab() {
+function settingsPage() {
   const rules = ownRules().filter(r => owner || r.on), sug = owner ? suggestions() : [], sum = ST.mix.reduce((a, b) => a + b, 0);
   const row = r => owner ? `<div class="rr${r.on ? '' : ' off'}" role="row"><div role="cell"><button type="button" class="rv-tgl" role="switch" data-do="ruleFlip" data-v="${r.id}" aria-label="Use the rule: ${esc(r.say)}" aria-checked="${r.on}"></button></div><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div><div role="cell">${penBtn('ruleEdit', 'Edit rule: ' + r.say, r.id, 'aria-haspopup="dialog"')}</div></div>`
     : `<div class="rr v" role="row"><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div></div>`;
@@ -3846,21 +3890,36 @@ function rulesTab() {
   h += `<section><div class="r-h"><h2 class="h-sec">AI Outfit Recommendation Rules</h2>${owner ? '<button type="button" class="sb pri" data-do="ruleNew" aria-haspopup="dialog">Add Rule</button>' : ''}</div><div class="tb" role="table" aria-label="AI Outfit Recommendation Rules">${owner ? '<div class="rr hd c12" role="row"><span role="columnheader">On</span><span role="columnheader">Rule</span><span></span></div>' : ''}${rules.map(row).join('')}</div></section>`;
   if (owner) {
     const set = (l, sub, act) => `<div class="rr sr" role="listitem"><div><div class="say">${l}</div><div class="lin">${sub}</div></div><div class="sv">${act}</div></div>`;
-    h += `<section><div class="r-h"><h2 class="h-sec">Outfit Rec Settings</h2></div><div class="tb" role="list" aria-label="Outfit Rec Settings">${set(`${plural(sum, 'new rec')} per day`, [['Today’s Outfit', 'Today’s Outfits'], ['Unstyled Item', 'Unstyled Items'], ['new combo', 'new combos']].map((w, i) => ST.mix[i] ? ST.mix[i] + ' ' + w[ST.mix[i] === 1 ? 0 : 1] : '').filter(Boolean).join(', '), penBtn('pkOpen', 'Edit new recs per day', 'mix', 'aria-haspopup="dialog"'))}${set('What counts as cold and warm', `Cold: below ${ST.cold}°, Warm: above ${ST.warm}°, Mild: anything between`, penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"'))}${LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>`)).join('')}</div></section>`;
-    h += `<section><div class="r-h"><h2 class="h-sec">What your ratings teach</h2></div><ul class="why teach"><li>Love it counts more than Like it.</li><li>Not for me makes those items, and similar types and colors, less likely together.</li><li>When you swap an item, the outfit you end up with is the one that counts.</li><li>${MINR} ratings with the same pattern become a suggested rule for you to review.</li></ul></section>`;
+    const w = cfg(), mixSay = m => [['Today’s Outfit', 'Today’s Outfits'], ['Unstyled Item', 'Unstyled Items'], ['new combo', 'new combos']].map((x, i) => m[i] ? m[i] + ' ' + x[m[i] === 1 ? 0 : 1] : '').filter(Boolean).join(', ');
+    const pen = (l, k) => penBtn('cfOpen', 'Edit ' + l, k, 'aria-haspopup="dialog"'), flip = (k, l) => `<button type="button" class="rv-tgl" role="switch" data-do="cfFlip" data-v="${k}" aria-label="${esc(l)}" aria-checked="${!!w[k]}"></button>`;
+    const pts = k => set(SETS[k][0], SETS[k][2].map(s => `<span class="pval">${s[1]} <b>${cfgSay(s, w[s[0]])}</b></span>`).join(' '), pen(SETS[k][0], k)), box = (title, note, rows) => `<section><div class="r-h"><h2 class="h-sec">${title}</h2></div>${note ? `<p class="lin r-n">${note}</p>` : ''}<div class="tb" role="list" aria-label="${title}">${rows.join('')}</div></section>`;
+    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip(r.id === 'b2' ? 'norep' : 'once', r.say), more = moreMix(), days = w.days;
+    h += box('Outfit Rec Settings', '', [
+      set(`${plural(sum, 'new rec')} per day`, mixSay(ST.mix), penBtn('pkOpen', 'Edit new recs per day', 'mix', 'aria-haspopup="dialog"')),
+      set(`“Get ${more[0] + more[1] + more[2]} more” button`, mixSay(more), pen('the Get more button', 'more')),
+      set(`${w.iMin} to ${w.iMax} items per outfit`, 'Counts shoes, bags and accessories', pen('items per outfit', 'size')),
+      set('What counts as cold and warm', `Cold: below ${ST.cold}°, Warm: above ${ST.warm}°, Mild: anything between`, penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"')),
+      set(`Unrated recs stay on Home for ${plural(days, 'day')}`, 'Today’s Outfit leaves the next day', pen('how long unrated recs stay', 'keep')),
+      set(`${w.minr} ratings with the same pattern suggest a rule`, 'You approve it before it’s used', pen('when a rule is suggested', 'sugg')),
+      ...LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), lock(r)))]);
+    h += box('How the AI scores outfit recs', 'The scoring is trained on you: every rating and swap changes the points. Outfits that break a rule are dropped, and the highest score wins.', ['rate', 'pref', 'cold', 'mild', 'warm', 'seas', 'look', 'tags', 'free', 'luck'].map(pts));
+    const n = k => ST.recs.filter(r => r.rt === k).length, said = ST.recs.filter(r => r.rt && ((r.rs || []).length || r.cm)).length, swaps = ST.recs.reduce((a, r) => a + (r.rt ? (r.sx || []).length : 0), 0), ai = (k, l, sub) => set(l, sub, flip(k, 'The AI reads: ' + l));
+    h += box('What the AI reads', 'Gemini suggests the outfits. It learns your style from what’s switched on below, including your newest ratings and comments. It also gets your closet, the weather and the rules that are on.', [
+      ai('aiOwn', 'Outfits I have', plural(OUTFITS.length, 'outfit')), ai('aiLove', 'Recs I loved', plural(n('love'), 'rec')), ai('aiLike', 'Recs I liked', plural(n('like'), 'rec')), ai('aiNo', 'Recs that were not for me', plural(n('no'), 'rec')),
+      ai('aiSwap', 'Items I swapped', plural(swaps, 'swap')), ai('aiSay', 'My reasons and comments', `From ${plural(said, 'rating')}`), pts('idea'), pts('back')]) + '<div><button type="button" class="sb" data-do="aiShow" aria-haspopup="dialog">See what the AI gets</button></div>';
   }
-  return `<div class="rules" role="tabpanel" aria-labelledby="it-r">${h}</div>`;
+  return `<div class="rules">${h}</div>`;
 }
 const KINDS = ['Today’s outfit', 'Unstyled item', 'New combo'];
 const ownRules = () => ST.rules || RULES0, strip = ({ basis, fresh, lock, ...r }) => ({ ...r, on: r.on !== false });
 function setRules(rules, gone, toast) { // toast: [title, detail]; Undo puts back what was there
   const was = { rules: ownRules(), gone: ST.gone }, wasClash = CLASH;
-  stSave({ set: { rules: rules.map(strip), ...(gone ? { gone } : {}) } }); if (tab === 'stats') renderIns();
-  if (toast) rvToast(toast[0], toast[1], false, () => { setClash(wasClash); stSave({ set: { rules: was.rules.map(strip), gone: was.gone } }); renderIns(); });
+  stSave({ set: { rules: rules.map(strip), ...(gone ? { gone } : {}) } }); renderSet();
+  if (toast) rvToast(toast[0], toast[1], false, () => { setClash(wasClash); stSave({ set: { rules: was.rules.map(strip), gone: was.gone } }); renderSet(); });
 }
 const setClash = c => { CLASH = c; store.set('wd-clash', c ? JSON.stringify(c) : null); };
 DO.ruleFlip = (id, b) => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.closest('.rr').classList.toggle('off', !on); stSave({ set: { rules: ownRules().map(r => strip(r.id === id ? { ...r, on } : r)) } }); };
-DO.clashPick = v => { setClash({ ...CLASH, keep: v }); renderIns(); };
+DO.clashPick = v => { setClash({ ...CLASH, keep: v }); renderSet(); };
 DO.clashSave = () => { const c = CLASH, neu = c.keep !== 'old', wasC = c; if (!neu) { const id = c.rule.id; setClash(null); setRules(ownRules(), [...ST.gone, id], ['Old rule kept', '']); return; } const was = ownRules(); setClash(null); setRules([c.rule, ...was.filter(r => r.id !== c.old && r.id !== c.rule.id)], null, ['New rule kept', '']); };
 DO.clashEdit = () => { const c = CLASH; openRule({ ...c.rule }, 'new'); };
 
@@ -3932,7 +3991,7 @@ DO.ruleSave = () => {
   closeSt(); const l = ownRules();
   if (from === 'own') { setRules(l.map(x => x.id === r.id ? { ...r, on: x.on } : x), null, ['Rule saved', '']); return; }
   if (CLASH && CLASH.rule.id === r.id) setClash(null);
-  if (!takeRule(r)) { renderIns(); window.scrollTo({ top: 0 }); return; }
+  if (!takeRule(r)) { renderSet(); window.scrollTo({ top: 0 }); return; }
   setRules([{ ...r, on: true }, ...l.filter(x => x.id !== r.id)], null, ['Rule approved', '']);
 };
 
@@ -3956,8 +4015,37 @@ DO.revBack = () => { W = null; openReview(); };
 DO.revSave = () => {
   const q = RQ, yes = q.list.filter(r => q.picks[r.id] === 'yes').map(r => q.edited[r.id] || r), no = q.list.filter(r => q.picks[r.id] === 'no').map(r => r.id), l = ownRules(), was = { rules: l.map(strip), gone: ST.gone }, wasC = CLASH;
   RQ = null; closeSt(); const add = yes.filter(r => takeRule(r));
-  stSave({ set: { rules: [...add, ...l].map(strip), gone: [...ST.gone, ...no] } }); renderIns();
-  rvToast('Review saved', [add.length && add.length + ' approved', no.length && no.length + ' dismissed', yes.length > add.length && '1 disagrees with another rule'].filter(Boolean).join(', '), false, () => { setClash(wasC); stSave({ set: was }); renderIns(); });
+  stSave({ set: { rules: [...add, ...l].map(strip), gone: [...ST.gone, ...no] } }); renderSet();
+  rvToast('Review saved', [add.length && add.length + ' approved', no.length && no.length + ' dismissed', yes.length > add.length && '1 disagrees with another rule'].filter(Boolean).join(', '), false, () => { setClash(wasC); stSave({ set: was }); renderSet(); });
+};
+
+/* the other settings: numbers in a sheet, switches on the page. Every change can be undone. */
+const cfgSay = (s, v) => s[6] === '%' ? v + '%' : (s[6] === '+' && v ? '+' : s[6] === '-' && v ? '−' : '') + v;
+let CF = null; // { k: the group, v: { key: value } }
+DO.cfOpen = k => { CF = { k, v: Object.fromEntries(SETS[k][2].map(s => [s[0], cfg()[s[0]]])) }; openSt('cfg', 'mid sm', drawCfg); };
+function drawCfg() {
+  const [title, note, l] = SETS[CF.k], v = CF.v, more = CF.k === 'more', sum = more ? l.reduce((a, s) => a + v[s[0]], 0) : 1, same = l.every(s => v[s[0]] === cfg()[s[0]]), first = l.every(s => v[s[0]] === s[2]);
+  const step = s => { const [k, name, , lo, hi] = s; return `<div class="vl st"><span>${name}</span><div class="stp"><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|-1" aria-label="Lower: ${name}"${v[k] <= lo ? ' disabled' : ''}>${T18(IP.minus)}</button><span aria-live="polite">${cfgSay(s, v[k])}</span><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|1" aria-label="Raise: ${name}"${v[k] >= hi ? ' disabled' : ''}>${T18(IP.plus)}</button></div></div>`; };
+  return { title, body: `${note ? `<p class="lin" style="margin:0">${note}</p>` : ''}<div>${l.map(step).join('')}${more ? `<div class="vl sum"><span>Total</span><span aria-live="polite">${sum}</span></div>` : ''}</div>`, foot: `<button type="button" class="sb pri big full" data-do="cfSave"${same || !sum ? ' disabled' : ''}>Save</button><button type="button" class="lk t44" data-do="cfReset"${first ? ' disabled' : ''}>Use the original numbers</button>` };
+}
+DO.cfStep = x => { // to the next round step, so 0.7 goes to 1 or 0.5
+  const [k, by] = x.split('|'), [, , , lo, hi, st] = SETOF[k], at = CF.v[k] / st, n = +by > 0 ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1;
+  CF.v[k] = Math.max(lo, Math.min(hi, +(n * st).toFixed(2))); drawSt();
+};
+DO.cfReset = () => { SETS[CF.k][2].forEach(s => { CF.v[s[0]] = s[2]; }); drawSt(); };
+function setCfg(o, title) { const was = ST.cfg || {}; stSave({ set: { cfg: cfgWith(o) } }); renderSet(); rvToast(title, '', false, () => { stSave({ set: { cfg: was } }); renderSet(); }); }
+DO.cfSave = () => { const { k, v } = CF; closeSt(); setCfg(v, SETS[k][0] + ' saved'); };
+DO.cfFlip = k => setCfg({ [k]: cfg()[k] ? 0 : 1 }, 'Setting saved');
+// The exact words the next request would hold; asking for them doesn't use the AI
+let AIS = null;
+DO.aiShow = async () => {
+  const me = AIS = {}; openSt('ai', 'mid', () => ({ title: 'What the AI gets', body: AIS.text ? `<p class="lin" style="margin:0">This is the text Gemini (${esc(AIS.model)}) would get for your next recs. Every item has an id, like w12.</p><pre class="aip">${esc(AIS.text)}</pre>` : AIS.err ? `<p class="none1">${esc(AIS.err)}</p>` : SPIN }));
+  try {
+    const cx = dayContext(), day = new Set(ST.recs.filter(r => r.d === todayKey()).flatMap(r => r.lay.map(p => p.i))), free = freePicks(ST.mix[1], cx, day);
+    const slots = [...Array(ST.mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(ST.mix[2] + ST.mix[1] - free.length).fill({ k: 'combo' })];
+    const j = await rvApi('/api/removebg', { stylist: { ...stylistAsk(slots, cx, cfg().once ? day : new Set()), show: 1 } }); me.text = j.prompt; me.model = j.model;
+  } catch (e) { me.err = 'This didn’t load. ' + (e.message || 'Try again.'); }
+  if (AIS === me && shOpen === 'ai') drawSt();
 };
 
 /* how many recs a day, and what's cold or warm */
@@ -3969,11 +4057,11 @@ function drawPick() {
   return { title: m ? 'New recs per day' : 'Cold and warm', body: m ? `<div>${KINDS.map((l, i) => step(i, l, PK.mix[i], !PK.mix[i], PK.mix[i] > 4)).join('')}<div class="vl sum"><span>Total</span><span aria-live="polite">${sum} a day</span></div></div>` : `<div>${step('cold', 'Cold, below', PK.cold + '°', PK.cold <= 30, PK.cold + 5 >= PK.warm)}${step('warm', 'Warm, above', PK.warm + '°', PK.warm - 5 <= PK.cold, PK.warm >= 95)}<p class="lin" style="margin:14px 0 0">Anything between is mild.</p></div>`, foot: `<button type="button" class="sb pri big full" data-do="pkSave"${same ? ' disabled' : ''}>Save</button>` };
 }
 DO.pkStep = v => { const [k, by] = v.split('|'); if (PK.kind === 'mix') PK.mix[k] = Math.max(0, Math.min(5, PK.mix[k] + +by)); else PK[k] += 5 * by; drawSt(); };
-DO.pkSave = () => { const p = PK, m = p.kind === 'mix', was = m ? { mix: ST.mix } : { cold: ST.cold, warm: ST.warm }; closeSt(); stSave({ set: m ? { mix: p.mix } : { cold: p.cold, warm: p.warm } }); renderIns(); rvToast(m ? 'New recs each day saved' : 'Cold and warm saved', '', false, () => { stSave({ set: was }); renderIns(); }); };
+DO.pkSave = () => { const p = PK, m = p.kind === 'mix', was = m ? { mix: ST.mix } : { cold: ST.cold, warm: ST.warm }; closeSt(); stSave({ set: m ? { mix: p.mix } : { cold: p.cold, warm: p.warm } }); renderSet(); rvToast(m ? 'New recs each day saved' : 'Cold and warm saved', '', false, () => { stSave({ set: was }); renderSet(); }); };
 
 /* ---- navigation: the side bar, the bottom bar and their Add menu ---- */
-const NAVTAB = { home: 'home', closet: 'closet', outfits: 'closet', wishlist: 'wishlist', stats: 'stats' }, ADDS = { up: 'a-up', outfit: 'a-outfit' };
-let closetTab = tab === 'outfits' ? 'outfits' : 'closet';
+const NAVTAB = { home: 'home', closet: 'closet', outfits: 'closet', wishlist: 'closet', stats: 'stats', settings: 'settings' }, ADDS = { up: 'a-up', outfit: 'a-outfit' };
+let closetTab = NAVTAB[tab] === 'closet' ? tab : 'closet';
 const navAdd = [...document.querySelectorAll('.nv-turn')], navMenus = navAdd.map(b => b.nextElementSibling);
 function closeNav(refocus) { navAdd.forEach((b, n) => { if (navMenus[n].hidden) return; navMenus[n].hidden = true; b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }); $('navdim').hidden = true; }
 navAdd.forEach((b, n) => b.addEventListener('click', () => { const open = navMenus[n].hidden; closeNav(); if (!open) return; closeAdd(false); navMenus[n].hidden = $('navdim').hidden = false; b.setAttribute('aria-expanded', 'true'); navMenus[n].querySelector('.opt').focus({ preventScroll: true }); }));
@@ -3983,15 +4071,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && navMenus.some(m => 
 addEventListener('closet-owner', () => closeNav());
 document.querySelectorAll('.nv[data-nav]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.nav === 'closet' ? closetTab : b.dataset.nav; if (b.getAttribute('aria-current') !== 'page') goTab(t); else window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 function paintNav() {
-  if (tab === 'closet' || tab === 'outfits') closetTab = tab;
+  if (NAVTAB[tab] === 'closet') closetTab = tab;
   document.querySelectorAll('.nv[data-nav]').forEach(b => { if (NAVTAB[tab] === b.dataset.nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('wcount').textContent = `${WISH.length} item${WISH.length === 1 ? '' : 's'}`;
 }
 function setWide(on) { document.body.classList.toggle('navwide', on); const b = $('navw'); b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', on ? 'Collapse menu' : 'Expand menu'); b.querySelector('.tip').textContent = on ? 'Collapse' : 'Expand'; b.querySelector('.arw').setAttribute('d', on ? 'M16 10L14 12L16 14' : 'M14 10L16 12L14 14'); }
 setWide(store.get('wd-nav') === 'wide');
 $('navw').addEventListener('click', () => { const on = !document.body.classList.contains('navwide'); setWide(on); store.set('wd-nav', on ? 'wide' : null); });
 $('signin').addEventListener('click', openAuth);
-new MutationObserver(m => { if (m.some(x => String(x.oldValue).split(' ').includes('desk') !== isDesk()) && (tab === 'home' || tab === 'stats')) render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+new MutationObserver(m => { if (m.some(x => String(x.oldValue).split(' ').includes('desk') !== isDesk()) && (['home', 'stats', 'settings'].includes(tab))) render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; dailyRecs(); if (stLoaded && !shOpen) pullStylist(); });
 addEventListener('closet-wx', () => { if (tab === 'home' && !shOpen) renderHome(); });
 addEventListener('online', stSend);

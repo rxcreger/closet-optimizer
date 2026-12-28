@@ -90,42 +90,52 @@ async function askJson(prompt, gkey, temperature) {
 }
 const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1]], outfits: [[ids]], loved: [[ids]], disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }] } }
+// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }], set: { ideas, temp, min, max, repeat, reuse } } }
+//   With show: 1 it only returns { ok, prompt, model }, without asking the AI.
 //   -> { ok, recs: [[{ ids, title, why }, ...], ...] }  a few ideas for each slot. The page checks every idea against the rules before showing it.
 async function stylistRecs(q, gkey, res) {
   const ids = (v, n) => list(v, n).filter(x => /^w\d{1,5}$/.test(x));
   const items = (Array.isArray(q.items) ? q.items : []).slice(0, 500).filter(Array.isArray).map(i => [line(i[0], 8), line(i[1], 80), line(i[2], 50), list(i[3], 5).join('/'), list(i[4], 8).join('/'), list(i[5], 8).join('/'), i[6] ? 1 : 0].join(' | '));
-  const slots = (Array.isArray(q.slots) ? q.slots : []).slice(0, 10).map((s, n) => `${n + 1}. ` + (s.k === 'today' ? `Today's outfit for this weather: ${line(q.weather, 80)}.` : s.k === 'free' ? `An outfit built around ${line(s.f, 8)}, which must be in it.` : 'A new combination of items that are already in outfits (1 in the last column) but not together yet.'));
+  const slots = (Array.isArray(q.slots) ? q.slots : []).slice(0, 15).map((s, n) => `${n + 1}. ` + (s.k === 'today' ? `Today's outfit for this weather: ${line(q.weather, 80)}.` : s.k === 'free' ? `An outfit built around ${line(s.f, 8)}, which must be in it.` : 'A new combination of items that are already in outfits (1 in the last column) but not together yet.'));
   if (!items.length || !slots.length) return res.status(400).json({ ok: false, error: 'Send items and slots' });
   const looks = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => ids(x, 12).join(' ')).filter(Boolean).join('\n') || 'none';
-  const s = await askJson(`You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.
+  const rated = v => (Array.isArray(v) ? v : []).slice(0, 40).map(x => ids(x && x.ids, 12).join(' ') + (x && x.why ? ` (${line(x.why, 240)})` : '')).filter(Boolean).join('\n') || 'none';
+  // The owner's settings (the Settings page)
+  const set = q.set && typeof q.set === 'object' ? q.set : {}, whole = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  const ideas = Math.round(whole(set.ideas, 1, 5, 3)), min = Math.round(whole(set.min, 2, 4, 3)), max = Math.round(whole(set.max, 4, 8, 6)), temp = whole(set.temp, 0, 2, 0.9);
+  const prompt = `You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.
 
 CLOSET (id | name | category | colors | tags | occasions | already in an outfit)
 ${items.join('\n')}
 
-OUTFITS THEY MADE THEMSELVES, one per line. Learn their style from these: how they mix colors, shapes, fabrics and how dressed up they go.
+OUTFITS THEY HAVE, one per line. Learn their style from these: how they mix colors, shapes, fabrics and how dressed up they go.
 ${looks(q.outfits, 120)}
 
 OUTFIT RECS THEY LOVED
-${looks(q.loved, 40)}
+${rated(q.loved)}
+
+OUTFIT RECS THEY LIKED, but loved less
+${rated(q.liked)}
 
 OUTFIT RECS THEY DID NOT LIKE
-${(Array.isArray(q.disliked) ? q.disliked : []).slice(0, 40).map(x => ids(x.ids, 12).join(' ') + (x.why ? ` (${line(x.why, 160)})` : '')).join('\n') || 'none'}
+${rated(q.disliked)}
 
 THEIR STYLE RULES. Follow every one.
 ${list(q.rules, 100).map(r => '- ' + line(r, 420)).join('\n') || 'none'}
 
 It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
 
-Make 3 different ideas for each of these:
+Make ${ideas} different idea${ideas === 1 ? '' : 's'} for each of these:
 ${slots.join('\n')}
 
-Every idea is a complete outfit of 3 to 6 items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag. Never copy or nearly copy an outfit above. Do not use an item in two different numbered outfits, except between the 3 ideas of the same number.
+Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}
 title: 2 to 6 words in sentence case, specific to the outfit, with no puns, no emoji and no names of brands.
 why: one short plain sentence of at most 14 words about why these pieces work together, in the second person or with no person, for example "The brown leather warms up the cream pieces." Do not mention ids, rules or the weather.
-Reply with JSON only: {"recs":[[{"ids":[],"title":"","why":""}]]} with one inner list per numbered outfit, in the same order.`, gkey, 0.9);
+Reply with JSON only: {"recs":[[{"ids":[],"title":"","why":""}]]} with one inner list per numbered outfit, in the same order.`;
+  if (q.show) return res.status(200).json({ ok: true, prompt, model: TEXT_MODEL }); // only the words, for the settings page
+  const s = await askJson(prompt, gkey, temp);
   if (!s || !Array.isArray(s.recs)) return res.status(502).json({ ok: false, error: 'The stylist could not answer' });
-  return res.status(200).json({ ok: true, recs: slots.map((_, n) => (Array.isArray(s.recs[n]) ? s.recs[n] : []).slice(0, 4).map(r => ({ ids: [...new Set(ids(r && r.ids, 10))], title: line(r && r.title, 60).replace(/["“”]/g, ''), why: line(r && r.why, 140) }))) });
+  return res.status(200).json({ ok: true, recs: slots.map((_, n) => (Array.isArray(s.recs[n]) ? s.recs[n] : []).slice(0, ideas).map(r => ({ ids: [...new Set(ids(r && r.ids, 10))], title: line(r && r.title, 60).replace(/["“”]/g, ''), why: line(r && r.why, 140) }))) });
 }
 
 // { rule: "in the owner's own words" } -> { ok, rule: { cond, verb, what } }, or { ok, ask: { q, options: [{ label, cond, verb, what }] } } when the words could mean several things
