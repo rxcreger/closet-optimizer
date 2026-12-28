@@ -41,7 +41,7 @@ Home shows outfit recs to rate: Not for me, Like it or Love it. Signed in, new o
 
 Loved outfits are saved to Outfits; liked ones only when saved. Ratings that share a pattern 3 times become suggested rules, once the day's recs are rated. An outfit can be hidden from visitors (`hd`).
 
-Recs, ratings and rules are kept by `/api/items?stylist=1` (see `api/_stylist.js`) in a private bucket, `closet-stylist`, which is made the first time. Visitors see recs, ratings and the rules that are on, but never private comments. Preview deployments use their own file, and outfits saved from recs on a preview stay on that device, so trying things out never changes the live closet.
+Recs, ratings and rules are kept by `/api/items?stylist=1` (see `api/_stylist.js`) in a private bucket, `closet-stylist`, which is made the first time. Visitors see recs, ratings and the rules that are on, including their comments (except ones marked private before that toggle was removed). Preview deployments use their own file, and outfits saved from recs on a preview stay on that device, so trying things out never changes the live closet.
 
 ## Category, color, fabric, occasion, mood, tag, brand and size changes on every device
 Changing an item's category, colors, fabric, occasions, moods, tags, brand or size saves it on the device right away, then sends it to `/api/categories`, `/api/colors`, `/api/fabrics`, `/api/occasions`, `/api/moods`, `/api/tags`, `/api/brands` or `/api/sizes`, which store it in Supabase so every device picks it up.

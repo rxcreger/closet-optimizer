@@ -1018,6 +1018,7 @@ body:not(.desk) .a-t .chs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
 @media(hover:hover){a.ar:hover{background:var(--page)}}
 .ar .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ar .t{font-size:14px;line-height:20px;font-weight:500}
+.acm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:2px 0 4px;font-size:14px;line-height:20px}
 .ath{position:relative;display:block;width:44px;height:44px;background:#fff;border:1px solid var(--line);overflow:hidden}
 .ath>img{width:100%;height:100%;object-fit:contain;padding:2px;display:block}
 .ath .rp{width:32px;height:42px;margin:0 auto;aspect-ratio:auto}
@@ -3155,7 +3156,7 @@ addEventListener('closet-owner', () => { if (!owner && cur && cur.outfit && save
 ITEMS.forEach(applyTitle);
 /* ---- the stylist: saved recs, ratings and rules ----
    ST.recs: { id, d day "2026-12-26", a made at, k today | free | combo, f the unstyled piece, ti, sn, o, why, ru { id, say } rule used, wx { t, ic }, lay as on outfits,
-              once rated: rt love | like | no, at, rs reasons, cm comment, pv private, hd hidden from visitors, sw / sx swaps, of outfit it was saved as }
+              once rated: rt love | like | no, at, rs reasons, cm comment, pv private (only on ratings from before 2026-12-28; there is no toggle any more), hd hidden from visitors, sw / sx swaps, of outfit it was saved as }
    Saved through /api/items as { stylist } (api/_stylist.js); this device keeps a copy, and what still has to be sent, so Home opens right away. */
 const T24 = p => ico(p, 24, 1), T18 = p => ico(p, 18, 1.333);
 function ico(p, s, w, cap = 'round') { return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="${cap}" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`; }
@@ -3608,7 +3609,7 @@ addEventListener('closet-owner', () => { closeSt(); if (!owner) { ST = { ...ST0 
 const stTgl = (act, l, on) => `<div class="tgr"><span>${l}</span><button type="button" class="rv-tgl" role="switch" data-do="${act}" aria-label="${l}" aria-checked="${!!on}"></button></div>`;
 
 /* rating a rec */
-let R = null; // the open rating: { id, past, rt, rs, cm, pv, hd, item: picked to change, sw: { out: in }, saved }
+let R = null; // the open rating: { id, past, rt, rs, cm, hd, item: picked to change, sw: { out: in }, saved }
 const recLay = () => REC(R.id).lay.map(p => R.sw[p.i] || p.i);
 function swapsFor(id) { // the closet's best other pieces of that kind
   const cx = dayContext(), mind = stylistMind(), me = PIECE(id), rest = recLay().filter(x => x !== (R.sw[id] || id)).map(PIECE), isJ = i => subIs(i, /jewel/);
@@ -3626,19 +3627,19 @@ function drawRate() {
     b += `<div><h3 class="lab">Tap an item to change it</h3><div class="pcs">${r.lay.map(p => { const i = PIECE(R.sw[p.i] || p.i); return i ? pcBtn('pickItem', i, R.item === p.i, p.i) : ''; }).join('')}</div></div>`;
     if (cut) { const l = swapsFor(cut.id); if (l.length) b += `<div><h3 class="lab">Swap the ${esc(pieceWord(cut))} for</h3><div class="pcs">${l.map(i => pcBtn('pickSwap', i, R.sw[cut.id] === i.id)).join('')}</div></div>`; }
   } else if (R.rt) b += `<div class="chs" role="group" aria-label="${R.rt === 'no' ? 'What’s off' : 'What works'}">${chipsOf.map(c => pressChip('pickWhy', c, c, R.rs.includes(c))).join('')}</div>`;
-  b += `<div><label class="lab" for="rcm" style="display:block">Comment</label><textarea class="ta" id="rcm" rows="2" maxlength="500" placeholder="Add a comment">${esc(R.cm)}</textarea></div><div>${stTgl('pv', 'Keep comment private', R.pv)}${R.past ? stTgl('hd', 'Hide outfit from visitors', R.hd) : ''}</div>`;
+  b += `<div><label class="lab" for="rcm" style="display:block">Comment</label><textarea class="ta" id="rcm" rows="2" maxlength="500" placeholder="Add a comment">${esc(R.cm)}</textarea></div>${R.past ? `<div>${stTgl('hd', 'Hide outfit from visitors', R.hd)}</div>` : ''}`;
   const like = !R.past && R.rt === 'like';
   return { title: R.past ? 'Your rating' : { no: 'What’s off?', like: 'Anything you’d change?', love: 'What works?' }[R.rt], body: b, foot: `<button type="button" class="sb pri big full" data-do="saveRate"${R.rt ? '' : ' disabled'}>${like ? 'Save to Outfits' : 'Save'}</button>${R.past ? '' : `<button type="button" class="lk t44" data-do="nextRate">${like ? 'Next outfit without saving' : 'Next outfit'}</button>`}` };
 }
 $('stsh').addEventListener('input', e => { if (e.target.id === 'rcm' && R) R.cm = e.target.value; });
-DO.rate = k => { R = { id: hmId, rt: k, rs: [], cm: '', pv: false, hd: false, item: '', sw: {}, saved: false }; if (REC(hmId)) openSt('rate', 'side', drawRate, () => k === 'love' ? endRate(true) : closeSt()); };
-DO.rated = id => { const r = REC(id); if (!r || !owner) return; R = { id, past: true, rt: r.rt || '', rs: [...(r.rs || [])], cm: r.cm || '', pv: !!r.pv, hd: !!r.hd, item: '', sw: {}, saved: inOutfits(r) }; openSt('rated', 'side', drawRate); };
+DO.rate = k => { R = { id: hmId, rt: k, rs: [], cm: '', hd: false, item: '', sw: {}, saved: false }; if (REC(hmId)) openSt('rate', 'side', drawRate, () => k === 'love' ? endRate(true) : closeSt()); };
+DO.rated = id => { const r = REC(id); if (!r || !owner) return; R = { id, past: true, rt: r.rt || '', rs: [...(r.rs || [])], cm: r.cm || '', hd: !!r.hd, item: '', sw: {}, saved: inOutfits(r) }; openSt('rated', 'side', drawRate); };
 DO.reRate = k => { if (R.rt !== k) { R.rs = []; R.rt = k; R.saved = k === 'love' ? true : k === 'no' ? false : R.saved; } drawSt(); };
 DO.addIt = () => { R.saved = true; drawSt(); };
 DO.pickWhy = v => { R.rs = R.rs.includes(v) ? R.rs.filter(x => x !== v) : [...R.rs, v]; drawSt(); };
 DO.pickItem = v => { R.item = R.item === v ? '' : v; drawSt(); };
 DO.pickSwap = v => { if (R.sw[R.item] === v) delete R.sw[R.item]; else { R.sw[R.item] = v; loadPic(v).catch(() => {}); } drawSt(); };
-DO.pv = () => { R.pv = !R.pv; drawSt(); }; DO.hd = () => { R.hd = !R.hd; drawSt(); };
+DO.hd = () => { R.hd = !R.hd; drawSt(); };
 DO.saveRate = () => R.past ? endPast() : endRate(true); DO.nextRate = () => endRate(false);
 DO.unrate = () => closeSt();
 // Love it counts as soon as it's tapped: closing its sheet keeps it, Undo drops it. Closing the other two drops them.
@@ -3649,14 +3650,14 @@ async function endRate(save) {
   const l = newRecs(), n = l.findIndex(x => x.id === d.id); hmId = (l[n + 1] || l[n - 1] || { id: '' }).id;
   let lay = r.lay;
   for (const [out, into] of sx) { const rest = lay.filter(p => p.i !== out), old = lay.find(p => p.i === out); let p = { ...old, i: into }; try { const q = place(into, await loadPic(into), rest); p = PIECE(into).g === 'accessories' ? { ...old, i: into, w: +q.w.toFixed(4) } : { i: into, x: +q.x.toFixed(4), y: +q.y.toFixed(4), w: +q.w.toFixed(4) }; } catch (e) {} lay = lay.map(x => x === old ? p : x); }
-  const next = { ...r, rt: d.rt, at: rvNow(), rs: d.rs, cm: d.cm.trim(), ...(d.pv ? { pv: 1 } : {}), lay, ...(sx.length ? { sx, sw: `Swapped the ${listOf(sx.map(([out]) => pieceWord(PIECE(out))))}` } : {}), ...(keep ? { of: newOutfitId() } : {}) };
+  const next = { ...r, rt: d.rt, at: rvNow(), rs: d.rs, cm: d.cm.trim(), lay, ...(sx.length ? { sx, sw: `Swapped the ${listOf(sx.map(([out]) => pieceWord(PIECE(out))))}` } : {}), ...(keep ? { of: newOutfitId() } : {}) };
   stSave({ recs: { [r.id]: next } }); if (keep) recToOutfit(next);
   rateBusy = false; closeSt(); renderHome(); window.scrollTo({ top: 0 });
   rvToast(said ? 'Feedback saved' : 'Rating saved', keep ? 'Outfit added to your outfits' : '', false, () => { if (keep) outOfOutfits(next.of); stSave({ recs: { [r.id]: r } }); hmId = r.id; render(); });
 }
 function endPast() {
-  const r = REC(R.id), d = R, was = inOutfits(r), first = !r.rt, { pv, hd, ...rest } = r;
-  const next = { ...rest, rt: d.rt, at: first ? rvNow() : r.at, rs: d.rs, cm: d.cm.trim(), ...(d.pv ? { pv: 1 } : {}), ...(d.hd ? { hd: 1 } : {}) };
+  const r = REC(R.id), d = R, was = inOutfits(r), first = !r.rt, { hd, ...rest } = r;
+  const next = { ...rest, rt: d.rt, at: first ? rvNow() : r.at, rs: d.rs, cm: d.cm.trim(), ...(d.hd ? { hd: 1 } : {}) };
   if (d.saved && !was) next.of = newOutfitId(); else if (!d.saved) delete next.of;
   stSave({ recs: { [r.id]: next } });
   if (d.saved && !was) recToOutfit(next); else if (!d.saved && was && !outfitChanged(r)) outOfOutfits(r.of); else if (d.saved && !!hd !== !!d.hd) hideOutfit(r.of, d.hd);
@@ -3775,17 +3776,17 @@ function events() {
   const l = [], add = (t, i, at, title) => l.push({ t, i, at: +new Date(at), n: addedAt(i), title, label: EVENTS[t][0], ic: IP[EVENTS[t][1]], sub: '' });
   ITEMS.forEach(i => { add('closet', i, i.a || IMPORT_AT, titleOf(i)); if (i.wa) add('wish', i, i.wa, titleOf(i)); });
   WISH.forEach(w => add('wish', w, w.a || IMPORT_AT, [w.b, w.ti].filter(Boolean).join(' '))); OUTFITS.forEach(o => add('outfit', o, o.a || IMPORT_AT, o.ti));
-  ST.recs.forEach(r => { if (r.rt && r.at && (owner || !r.hd)) l.push({ t: 'rate', r, at: +new Date(r.at), n: 0, title: r.ti, label: RATE[r.rt][2], ic: RATE[r.rt][1], sub: [r.sw, ...(r.rs || [])].filter(Boolean).join(', ') }); });
+  ST.recs.forEach(r => { if (r.rt && r.at && (owner || !r.hd)) l.push({ t: 'rate', r, at: +new Date(r.at), n: 0, title: r.ti, label: RATE[r.rt][2], ic: RATE[r.rt][1], sub: [r.sw, ...(r.rs || [])].filter(Boolean).join(', '), cm: owner || !r.pv ? r.cm : '' }); });
   return l.sort((a, b) => b.at - a.at || b.n - a.n);
 }
 function activity() {
   const words = acQ.trim().toLowerCase().split(/\s+/).filter(Boolean), D = isDesk(), yr = new Date().getFullYear();
   const day = d => d.toLocaleDateString([], { month: 'short', day: 'numeric', ...(d.getFullYear() === yr ? {} : { year: 'numeric' }) });
-  const hit = events().filter(a => (acType === 'all' || a.t === acType) && words.every(w => [a.title, a.sub, a.label, day(new Date(a.at))].join(' ').toLowerCase().includes(w)));
+  const hit = events().filter(a => (acType === 'all' || a.t === acType) && words.every(w => [a.title, a.sub, a.cm, a.label, day(new Date(a.at))].join(' ').toLowerCase().includes(w)));
   const n = Math.max(1, Math.ceil(hit.length / PER)), p = acPage = Math.min(acPage, n - 1), show = hit.slice(p * PER, p * PER + PER);
   const row = a => {
     const d = new Date(a.at), th = a.r ? `<span class="ath">${recPic(a.r)}</span>` : `<span class="ath"><img src="${esc(imgOf(a.i))}" alt="" loading="lazy" decoding="async"></span>`;
-    const inner = th + (D ? `<span role="cell"><span class="t cut">${esc(a.title)}</span>${a.sub ? `<span class="c12 cut">${esc(a.sub)}</span>` : ''}</span><span class="ae" role="cell">${T18(a.ic)}${a.label}</span><span class="ad" role="cell">${day(d)}, ${fmtTime(d)}</span>` : `<span role="cell"><span class="t cut">${esc(a.title)}</span><span class="ae">${T18(a.ic)}<span class="cut">${esc([a.label, a.sub].filter(Boolean).join(' · '))}</span></span></span><span class="ad" role="cell">${day(d)}</span>`);
+    const cm = a.cm ? `<span class="acm">“${esc(a.cm)}”</span>` : '', inner = th + (D ? `<span role="cell"><span class="t cut">${esc(a.title)}</span>${a.sub ? `<span class="c12 cut">${esc(a.sub)}</span>` : ''}${cm}</span><span class="ae" role="cell">${T18(a.ic)}${a.label}</span><span class="ad" role="cell">${day(d)}, ${fmtTime(d)}</span>` : `<span role="cell"><span class="t cut">${esc(a.title)}</span><span class="ae">${T18(a.ic)}<span class="cut">${esc([a.label, a.sub].filter(Boolean).join(' · '))}</span></span>${cm}</span><span class="ad" role="cell">${day(d)}</span>`);
     return a.i ? `<a class="ar" role="row" href="#${esc(a.i.id)}">${inner}</a>` : owner ? `<a class="ar" role="row" href="#" data-do="rated" data-v="${a.r.id}">${inner}</a>` : `<div class="ar" role="row">${inner}</div>`;
   };
   const nums = n <= 7 ? [...Array(n).keys()] : p < 4 ? [0, 1, 2, 3, 4, -1, n - 1] : p > n - 5 ? [0, -1, n - 5, n - 4, n - 3, n - 2, n - 1] : [0, -1, p - 1, p, p + 1, -1, n - 1];
