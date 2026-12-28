@@ -7,8 +7,8 @@
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // POST -> { original: { id: "w52" or "x...", og }, image } keeps the photo as it was taken; without an image it returns { ok, image } (null when there is none).
 //         Originals are private (see _originals.js). The piece, wishlist piece or changed photo they belong to has the same og.
-// GET ?stylist=1 -> { ok, stylist: { recs, rules, gone, mix, cold, warm, trial } }  the stylist's outfit recs, ratings and style rules (see _stylist.js). With the key it includes private comments.
-// POST -> { stylist: { recs: { "r...": rec or null }, set: { rules, gone, mix, cold, warm } } } saves the parts that changed.
+// GET ?stylist=1 -> { ok, stylist: { recs, rules, gone, mix, cold, warm, cfg, trial } }  the stylist's outfit recs, ratings and style rules (see _stylist.js). With the key it includes private comments.
+// POST -> { stylist: { recs: { "r...": rec or null }, set: { rules, gone, mix, cold, warm, cfg } } } saves the parts that changed.
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
 const originalsAt = require('./_originals');
