@@ -27,6 +27,7 @@ function cleanRec(raw) {
     if (raw.sw) r.sw = str(raw.sw, 120);
     if (Array.isArray(raw.sx)) r.sx = raw.sx.filter(p => Array.isArray(p) && p.every(isItem)).slice(0, 12).map(p => p.slice(0, 2)); // swaps: [taken out, put in]
     if (/^o[a-z0-9]{1,12}$/.test(String(raw.of))) r.of = raw.of; // the outfit it was saved as
+    if (/^o[a-z0-9]{1,12}$/.test(String(raw.ox))) r.ox = raw.ox; // an outfit made from it that was edited, then kept when the rec was taken out of the outfits
   }
   return r;
 }
