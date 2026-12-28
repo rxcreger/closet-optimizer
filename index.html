@@ -1054,14 +1054,12 @@ body:not(.desk) .pgb,body:not(.desk) .a-f .gap{display:none}
 .say{font-size:16px;line-height:22px;font-weight:500;text-wrap:pretty;overflow-wrap:anywhere}
 .lin{margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}
 .rr.off .say{color:var(--ink2)}
-.rr .lockd{display:flex;justify-content:center;width:40px;color:var(--ink2)}
+.rr.sr,.desk .rr.sr{grid-template-columns:minmax(0,1fr) auto}.sv{display:flex;align-items:center;font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
+.sv .ib{margin-right:-8px}.lockd{display:flex;justify-content:center;width:44px;margin-right:-8px;color:var(--ink2)}
+.teach{padding-left:18px;list-style:disc;max-width:720px}
 .clash{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--strong);background:var(--card)}
 .clash h2{margin:0;font:400 20px/26px var(--serif)}
 .clash .two{display:grid;gap:12px}.desk .clash .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.how{display:grid;gap:28px 40px}.desk .how{grid-template-columns:repeat(2,minmax(0,1fr))}
-.hw-h .ib{margin-right:-13px}
-.how h3{margin:0;font:500 16px/22px var(--sans)}
-.hw-h{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .vl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
 .vl.st{padding:6px 0}.vl.sum{border:0;font-weight:500}
 .stp{display:flex;align-items:center;border:1px solid var(--strong);background:var(--card)}.stp span{min-width:36px;text-align:center}
@@ -3824,8 +3822,8 @@ $('stats').addEventListener('input', e => { if (e.target.id === 'acq') { acQ = e
 /* style rules */
 const penBtn = (act, l, v, more = '') => `<button type="button" class="ib x44" data-do="${act}" data-v="${v}" title="Edit" aria-label="${esc(l)}" ${more}>${T18(IP.pen)}</button>`;
 function rulesTab() {
-  const rules = rulesNow().filter(r => owner || r.on), sug = owner ? suggestions() : [], sum = ST.mix.reduce((a, b) => a + b, 0);
-  const row = r => owner ? `<div class="rr${r.on ? '' : ' off'}" role="row"><div role="cell">${r.lock ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : `<button type="button" class="rv-tgl" role="switch" data-do="ruleFlip" data-v="${r.id}" aria-label="Use the rule: ${esc(r.say)}" aria-checked="${r.on}"></button>`}</div><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div><div role="cell">${r.lock ? '' : penBtn('ruleEdit', 'Edit rule: ' + r.say, r.id, 'aria-haspopup="dialog"')}</div></div>`
+  const rules = ownRules().filter(r => owner || r.on), sug = owner ? suggestions() : [], sum = ST.mix.reduce((a, b) => a + b, 0);
+  const row = r => owner ? `<div class="rr${r.on ? '' : ' off'}" role="row"><div role="cell"><button type="button" class="rv-tgl" role="switch" data-do="ruleFlip" data-v="${r.id}" aria-label="Use the rule: ${esc(r.say)}" aria-checked="${r.on}"></button></div><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div><div role="cell">${penBtn('ruleEdit', 'Edit rule: ' + r.say, r.id, 'aria-haspopup="dialog"')}</div></div>`
     : `<div class="rr v" role="row"><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div></div>`;
   const val = (l, v) => `<div class="vl"><span>${l}</span><span>${v}</span></div>`;
   let h = '';
@@ -3833,7 +3831,11 @@ function rulesTab() {
   const old = CLASH && owner && rules.find(r => r.id === CLASH.old);
   if (old) h += `<section class="clash" aria-label="Rules that disagree"><h2>These two rules disagree</h2><div class="two"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="c12">New</div><div class="say">${esc(CLASH.rule.say)}</div><div class="lin">${esc(ruleLine(CLASH.rule))}</div></div>${penBtn('clashEdit', 'Edit new rule', '')}</div><div><div class="c12">Old</div><div class="say">${esc(old.say)}</div><div class="lin">${esc(ruleLine(old))}</div></div></div><div class="chs" role="group" aria-label="Keep">${pressChip('clashPick', 'new', 'Keep the new one', CLASH.keep !== 'old')}${pressChip('clashPick', 'old', 'Keep the old one', CLASH.keep === 'old')}</div><div><button type="button" class="sb pri" data-do="clashSave">Save</button></div></section>`;
   h += `<section><div class="r-h"><h2 class="h-sec">Approved <small>${rules.length}</small></h2>${owner ? '<button type="button" class="sb pri" data-do="ruleNew" aria-haspopup="dialog">Add Rule</button>' : ''}</div><div class="tb" role="table" aria-label="Approved rules">${owner ? '<div class="rr hd c12" role="row"><span role="columnheader">On</span><span role="columnheader">Rule</span><span></span></div>' : ''}${rules.map(row).join('')}</div></section>`;
-  if (owner) h += `<section><div class="r-h"><h2 class="h-sec">How outfits are picked</h2></div><div class="how"><div><div class="hw-h"><h3>New recs each day <span class="lin">${sum} a day</span></h3>${penBtn('pkOpen', 'Edit new recs each day', 'mix', 'aria-haspopup="dialog"')}</div>${KINDS.map((l, i) => val(l, ST.mix[i])).join('')}</div><div><div class="hw-h"><h3>What counts as cold and warm</h3>${penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"')}</div>${val('Cold', `Below ${ST.cold}°`)}${val('Warm', `Above ${ST.warm}°`)}<p class="lin" style="margin:10px 0 0">Anything between is mild.</p></div><div><div class="hw-h"><h3>What your ratings teach</h3></div><ul class="why"><li>Love it counts more than Like it</li><li>A swap teaches what to change</li><li>Not for me makes similar outfits less likely</li></ul></div></div></section>`;
+  if (owner) {
+    const set = (l, sub, v, act) => `<div class="rr sr" role="listitem"><div><div class="say">${l}</div><div class="lin">${sub}</div></div><div class="sv">${v ? `<span>${v}</span>` : ''}${act}</div></div>`;
+    h += `<section><div class="r-h"><h2 class="h-sec">Outfit Rec Settings</h2></div><div class="tb" role="list" aria-label="Outfit Rec Settings">${set('New recs each day', KINDS.map((l, i) => `${l}: ${ST.mix[i]}`).join(', '), sum + ' a day', penBtn('pkOpen', 'Edit new recs each day', 'mix', 'aria-haspopup="dialog"'))}${set('What counts as cold and warm', `Cold: below ${ST.cold}°, Warm: above ${ST.warm}°, Mild: anything between`, '', penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"'))}${LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), '', `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>`)).join('')}</div></section>`;
+    h += `<section><div class="r-h"><h2 class="h-sec">What your ratings teach</h2></div><ul class="why teach"><li>Love it counts more than Like it.</li><li>Not for me makes those items, and similar types and colors, less likely together.</li><li>When you swap an item, the outfit you end up with is the one that counts.</li><li>${MINR} ratings with the same pattern become a suggested rule for you to review.</li></ul></section>`;
+  }
   return `<div class="rules" role="tabpanel" aria-labelledby="it-r">${h}</div>`;
 }
 const KINDS = ['Today’s outfit', 'Unstyled item', 'New combo'];
