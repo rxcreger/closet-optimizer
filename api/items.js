@@ -1,5 +1,5 @@
 // Vercel function: /api/items  (new pieces added through the Review item step, the wishlist, and outfits)
-// GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ], outfits: [ ... ] }   (public, like the rest of the closet)
+// GET  -> { ok, items: [ {...item, u: "<photo url>"} ], wishlist: [ ... ], outfits: [ ... ] }   (public, like the rest of the closet; outfits hidden from visitors need the key)
 // Wishlist pieces and outfits share the new_items table; their ids start with "x" and "o", closet pieces with "w".
 // POST -> { item } without an image updates a wishlist piece, or an outfit's name, colors and tags (its picture and pieces stay); { remove: "x..." } deletes one (or an outfit, "o..."). Same header as below.
 // POST -> { photo: { id: "w52", r, p, k }, image } gives a closet piece another photo, kept in its own row ("pw52") so the first photo stays; GET lists them as photos.
@@ -7,9 +7,12 @@
 // POST -> { item: {...}, image: "data:image/webp;base64,..." } with header "Authorization: Bearer <CLOSET_EDIT_KEY>"
 // POST -> { original: { id: "w52" or "x...", og }, image } keeps the photo as it was taken; without an image it returns { ok, image } (null when there is none).
 //         Originals are private (see _originals.js). The piece, wishlist piece or changed photo they belong to has the same og.
+// GET ?stylist=1 -> { ok, stylist: { recs, rules, gone, mix, cold, warm, cfg, trial } }  the stylist's outfit recs, ratings and style rules (see _stylist.js). With the key it includes private comments.
+// POST -> { stylist: { recs: { "r...": rec or null }, set: { rules, gone, mix, cold, warm, cfg } } } saves the parts that changed.
 // Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CLOSET_EDIT_KEY and supabase/new_items.sql run once.
 const crypto = require('node:crypto');
 const originalsAt = require('./_originals');
+const stylistAt = require('./_stylist');
 
 function keyMatches(header, key) {
   const given = String(header || '').replace(/^Bearer\s+/i, '');
@@ -57,10 +60,14 @@ function cleanOutfit(raw, id, photoUrl) {
   for (const k of LOOKS) it[k] = (Array.isArray(raw[k]) ? raw[k] : []).map(x => str(x, 40)).filter(Boolean).slice(0, 40);
   it.lay = (Array.isArray(raw.lay) ? raw.lay : []).filter(p => p && /^w\d{1,5}$/.test(p.i)).slice(0, 40)
     .map(p => ({ i: p.i, x: num(p.x, 0, 1, .5), y: num(p.y, 0, 1, .5), w: num(p.w, .02, 2, .4), ...(p.l ? { l: 1 } : {}) }));
+  if (raw.hd) it.hd = 1; // hidden from visitors
   if (raw.cf) it.cf = 1; // the colors were picked by hand, so they no longer follow the pieces
   it.p = 1; it.u = photoUrl;
   return it;
 }
+
+// Saving an outfit without saying if it is hidden leaves that as it was
+const keepHidden = (raw, old) => raw.hd === undefined && old && old.hd ? { ...raw, hd: 1 } : raw;
 
 const isTitle = id => /^tw\d{1,5}$/.test(id);
 const isPhoto = id => /^pw\d{1,5}$/.test(id);
@@ -83,18 +90,21 @@ module.exports = async (req, res) => {
   const rest = `${root}/rest/v1/new_items`;
   const headers = { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': 'application/json' };
   try {
+    if (req.method === 'GET' && /[?&]stylist=1/.test(String(req.url))) return res.status(200).json({ ok: true, stylist: await stylistAt(root, service).get(!!editKey && keyMatches(req.headers.authorization, editKey)) });
     if (req.method === 'GET') {
       const r = await fetch(`${rest}?select=item_id,data&order=created_at.desc`, { headers });
       if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
       const rows = (await r.json()).filter(x => x.data);
+      const mine = !!editKey && keyMatches(req.headers.authorization, editKey);
       const pick = is => rows.filter(x => is(x.item_id)).map(x => x.data);
-      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id) && !isPhoto(id) && !isTitle(id)), wishlist: pick(isWish), outfits: pick(isOutfit), photos: pick(isPhoto), titles: pick(isTitle) });
+      return res.status(200).json({ ok: true, items: pick(id => !isWish(id) && !isOutfit(id) && !isPhoto(id) && !isTitle(id)), wishlist: pick(isWish), outfits: pick(isOutfit).filter(o => mine || !o.hd), photos: pick(isPhoto), titles: pick(isTitle) });
     }
     if (req.method === 'POST') {
       if (!editKey) return res.status(503).json({ ok: false, error: 'Not set up yet: add CLOSET_EDIT_KEY in Vercel' });
       if (!keyMatches(req.headers.authorization, editKey)) return res.status(401).json({ ok: false, error: 'Wrong edit key' });
       let body;
       try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
+      if (body.stylist && typeof body.stylist === 'object') { await stylistAt(root, service).save(body.stylist); return res.status(200).json({ ok: true }); }
       const originals = originalsAt(root, service);
       const photos = `${root}/storage/v1/object/public/${BUCKET}/`;
       const stored = async wid => {
@@ -137,7 +147,7 @@ module.exports = async (req, res) => {
       if ((wish || outfit) && !body.image) {
         const old = await stored(id);
         if (!old) return res.status(404).json({ ok: false, error: wish ? 'That item is no longer on the wishlist' : 'That outfit was deleted' });
-        const item = outfit ? { ...cleanOutfit(raw, id, old.u), a: old.a, lay: old.lay } : { ...cleanWish({ ...raw, og: old.og }, id, old.u), a: old.a, r: old.r, p: old.p };
+        const item = outfit ? { ...cleanOutfit(keepHidden(raw, old), id, old.u), a: old.a, lay: old.lay } : { ...cleanWish({ ...raw, og: old.og }, id, old.u), a: old.a, r: old.r, p: old.p };
         const r = await fetch(`${rest}?item_id=eq.${id}`, { method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ data: item }) });
         if (!r.ok) throw new Error(`Saving said ${r.status}: ${(await r.text()).slice(0, 160)}`);
         return res.status(200).json({ ok: true, item });
@@ -150,7 +160,7 @@ module.exports = async (req, res) => {
       const path = `${id}-${Date.now().toString(36)}.${p.ext}`;
       const up = await fetch(`${root}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { apikey: service, Authorization: `Bearer ${service}`, 'Content-Type': p.type, 'x-upsert': 'true' }, body: p.bytes });
       if (!up.ok) throw new Error(`Photo storage said ${up.status}: ${(await up.text()).slice(0, 160)}`);
-      const item = (photo ? cleanPhoto : wish ? cleanWish : outfit ? cleanOutfit : clean)(raw, id, photos + path);
+      const item = (photo ? cleanPhoto : wish ? cleanWish : outfit ? cleanOutfit : clean)(outfit ? keepHidden(raw, before) : raw, id, photos + path);
       if (before && before.a) item.a = before.a;
       const r = await fetch(`${rest}?on_conflict=item_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ item_id: id, data: item }) });
       if (!r.ok) throw new Error(`Saving the ${outfit ? 'outfit' : photo ? 'photo' : 'piece'} said ${r.status}: ${(await r.text()).slice(0, 160)}`);
