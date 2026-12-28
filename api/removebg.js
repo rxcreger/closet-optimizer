@@ -100,7 +100,7 @@ async function stylistRecs(q, gkey, res) {
   if (!items.length || !slots.length) return res.status(400).json({ ok: false, error: 'Send items and slots' });
   const looks = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => ids(x, 12).join(' ')).filter(Boolean).join('\n') || 'none';
   const rated = v => (Array.isArray(v) ? v : []).slice(0, 40).map(x => ids(x && x.ids, 12).join(' ') + (x && x.why ? ` (${line(x.why, 240)})` : '')).filter(Boolean).join('\n') || 'none';
-  // The owner's settings (Insights > Style rules)
+  // The owner's settings (the Settings page)
   const set = q.set && typeof q.set === 'object' ? q.set : {}, whole = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
   const ideas = Math.round(whole(set.ideas, 1, 5, 3)), min = Math.round(whole(set.min, 2, 4, 3)), max = Math.round(whole(set.max, 4, 8, 6)), temp = whole(set.temp, 0, 2, 0.9);
   const prompt = `You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.

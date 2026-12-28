@@ -71,7 +71,7 @@ h1{font:400 34px/1.1 var(--serif);letter-spacing:-.01em;margin:8px 0 2px}
 .ptab{position:relative;height:44px;padding:11px 0;border:0;background:none;font:400 16px/22px var(--sans);color:var(--ink2);cursor:pointer;white-space:nowrap}
 .ptab[aria-selected=true]{font-weight:500;color:var(--ink);box-shadow:inset 0 -2px 0 var(--pri)}
 .ptab:focus-visible{border-radius:4px}
-html[data-tab=outfits] header .cats,html[data-tab=wishlist] header .cats,html[data-tab=wishlist] header .fbtn,html[data-tab=stats] main{display:none}
+html[data-tab=outfits] header .cats,html[data-tab=wishlist] header .cats,html[data-tab=wishlist] header .fbtn,html[data-tab=stats] main,html[data-tab=settings] main{display:none}
 .cats{display:flex;gap:4px;overflow-x:auto;margin:14px -16px 0;padding:0 12px 2px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;cursor:pointer}
@@ -166,12 +166,12 @@ button.chip{font-family:var(--sans);cursor:pointer}
 <div class="sn-add owner-only"><button type="button" class="nv nv-turn" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg><span class="nl">Add</span><span class="tip" aria-hidden="true">Add</span></button><div class="navmenu" role="menu" aria-label="Add" hidden><button type="button" class="opt" role="menuitem" data-add="up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button><button type="button" class="opt" role="menuitem" data-add="outfit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.5 6.2c.9.7.4 2.3-.8 2.3H4.3c-1.2 0-1.7-1.6-.8-2.3z"/></svg><span>Create Outfit</span></button><button type="button" class="opt" role="menuitem" data-add="wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist Item</span></button></div></div>
 <button type="button" class="nv" data-nav="home" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 10.5L12 4L20 10.5V19C20 19.3978 19.842 19.7794 19.5607 20.0607C19.2794 20.342 18.8978 20.5 18.5 20.5H15V15H9V20.5H5.5C5.10218 20.5 4.72064 20.342 4.43934 20.0607C4.15804 19.7794 4 19.3978 4 19V10.5Z"/></svg><span class="nl">Home</span><span class="tip" aria-hidden="true">Home</span></button>
 <button type="button" class="nv" data-nav="closet" aria-label="Closet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3.429H18A1.714 1.714 0 0 1 19.714 5.143V17.143A1.714 1.714 0 0 1 18 18.857H6A1.714 1.714 0 0 1 4.286 17.143V5.143A1.714 1.714 0 0 1 6 3.429Z"/><path d="M6.857 18.857V20.571M17.143 18.857V20.571"/><path class="d" d="M4.286 15.429H19.714M12 3.429V15.429M9.429 9.429V10.286M14.571 9.429V10.286"/></svg><span class="nl">Closet</span><span class="tip" aria-hidden="true">Closet</span></button>
-<button type="button" class="nv" data-nav="wishlist" aria-label="Wishlist"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M12 20C12 20 4.50001 15.4 4.50001 9.79999C4.47598 8.91239 4.74075 8.04098 5.25451 7.31678C5.76827 6.59257 6.50324 6.05473 7.34893 5.78411C8.19461 5.51349 9.10529 5.52473 9.94404 5.81613C10.7828 6.10752 11.5043 6.66334 12 7.39999C12.4957 6.66334 13.2172 6.10752 14.056 5.81613C14.8947 5.52473 15.8054 5.51349 16.6511 5.78411C17.4968 6.05473 18.2317 6.59257 18.7455 7.31678C19.2593 8.04098 19.524 8.91239 19.5 9.79999C19.5 15.4 12 20 12 20Z"/></svg><span class="nl">Wishlist</span><span class="tip" aria-hidden="true">Wishlist</span></button>
 <button type="button" class="nv" data-nav="stats" aria-label="Insights"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 13H8V20H4ZM10 4H14V20H10ZM16 9H20V20H16Z"/></svg><span class="nl">Insights</span><span class="tip" aria-hidden="true">Insights</span></button>
+<button type="button" class="nv nv-set" data-nav="settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M18.343 7.585a7.7 7.7 0 0 1 1.264 3.051H22v2.727h-2.393a7.7 7.7 0 0 1 -1.264 3.051l1.692 1.692l-1.929 1.929l-1.692 -1.692a7.7 7.7 0 0 1 -3.051 1.264V22h-2.727v-2.393a7.7 7.7 0 0 1 -3.051 -1.264l-1.692 1.692l-1.929 -1.929l1.692 -1.692a7.7 7.7 0 0 1 -1.264 -3.051H2v-2.727h2.393a7.7 7.7 0 0 1 1.264 -3.051l-1.692 -1.692l1.929 -1.929l1.692 1.692a7.7 7.7 0 0 1 3.051 -1.264V2h2.727v2.393a7.7 7.7 0 0 1 3.051 1.264l1.692 -1.692l1.929 1.929z"/><circle class="d" cx="12" cy="12" r="3"/></svg><span class="nl">Settings</span><span class="tip" aria-hidden="true">Settings</span></button>
 <button type="button" class="nv nv-w" id="navw" aria-expanded="false" aria-label="Expand menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5H20V19H4ZM9.5 5V19"/><path class="arw" d="M14 10L16 12L14 14"/></svg><span class="tip" aria-hidden="true">Expand</span></button>
 </nav>
 <header class="sub1">
-<div class="titlebar"><div class="ptabs" id="ctabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-outfits" data-tab="outfits" aria-selected="false" aria-controls="grid" tabindex="-1">Outfits</button></div><p id="wcount" style="margin:0"></p>
+<div class="titlebar"><div class="ptabs" id="ctabs" role="tablist" aria-label="Closet views"><button type="button" class="ptab" role="tab" id="t-closet" data-tab="closet" aria-selected="true" aria-controls="grid">Closet</button><button type="button" class="ptab" role="tab" id="t-outfits" data-tab="outfits" aria-selected="false" aria-controls="grid" tabindex="-1">Outfits</button><button type="button" class="ptab" role="tab" id="t-wishlist" data-tab="wishlist" aria-selected="false" aria-controls="grid" tabindex="-1">Wishlist</button></div>
 <div class="addwrap owner-only"><button type="button" class="addbtn" id="addbtn" aria-haspopup="menu" aria-expanded="false">Add</button>
 <div class="addmenu" id="addmenu" role="menu" aria-label="Add" hidden>
 <button type="button" class="opt" role="menuitem" id="a-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button>
@@ -201,13 +201,14 @@ main{padding:4px 16px 40px}
 <main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden><p id="emptyp">No pieces match that.</p><button type="button" id="reset">Reset Filters</button></div></main>
 <section class="home" id="home" hidden></section>
 <section class="stpage" id="stats" aria-label="Insights" hidden></section>
+<section class="stpage" id="settings" aria-label="Settings" hidden></section>
 <div class="navdim" id="navdim" hidden></div>
 <nav class="bnav" aria-label="Main">
 <button type="button" class="nv" data-nav="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 10.5L12 4L20 10.5V19C20 19.3978 19.842 19.7794 19.5607 20.0607C19.2794 20.342 18.8978 20.5 18.5 20.5H15V15H9V20.5H5.5C5.10218 20.5 4.72064 20.342 4.43934 20.0607C4.15804 19.7794 4 19.3978 4 19V10.5Z"/></svg><span>Home</span></button>
 <button type="button" class="nv" data-nav="closet"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M6 3.429H18A1.714 1.714 0 0 1 19.714 5.143V17.143A1.714 1.714 0 0 1 18 18.857H6A1.714 1.714 0 0 1 4.286 17.143V5.143A1.714 1.714 0 0 1 6 3.429Z"/><path d="M6.857 18.857V20.571M17.143 18.857V20.571"/><path class="d" d="M4.286 15.429H19.714M12 3.429V15.429M9.429 9.429V10.286M14.571 9.429V10.286"/></svg><span>Closet</span></button>
 <div class="bn-add owner-only"><button type="button" class="bn-plus nv-turn" aria-haspopup="menu" aria-expanded="false" aria-label="Add"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><div class="navmenu" role="menu" aria-label="Add" hidden><button type="button" class="opt" role="menuitem" data-add="up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></svg><span>Upload Item</span></button><button type="button" class="opt" role="menuitem" data-add="outfit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.5 6.2c.9.7.4 2.3-.8 2.3H4.3c-1.2 0-1.7-1.6-.8-2.3z"/></svg><span>Create Outfit</span></button><button type="button" class="opt" role="menuitem" data-add="wish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15.2 4 9.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.4C20 15.2 12 20 12 20z"/></svg><span>Wishlist Item</span></button></div></div>
-<button type="button" class="nv" data-nav="wishlist"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M12 20C12 20 4.50001 15.4 4.50001 9.79999C4.47598 8.91239 4.74075 8.04098 5.25451 7.31678C5.76827 6.59257 6.50324 6.05473 7.34893 5.78411C8.19461 5.51349 9.10529 5.52473 9.94404 5.81613C10.7828 6.10752 11.5043 6.66334 12 7.39999C12.4957 6.66334 13.2172 6.10752 14.056 5.81613C14.8947 5.52473 15.8054 5.51349 16.6511 5.78411C17.4968 6.05473 18.2317 6.59257 18.7455 7.31678C19.2593 8.04098 19.524 8.91239 19.5 9.79999C19.5 15.4 12 20 12 20Z"/></svg><span>Wishlist</span></button>
 <button type="button" class="nv" data-nav="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 13H8V20H4ZM10 4H14V20H10ZM16 9H20V20H16Z"/></svg><span>Insights</span></button>
+<button type="button" class="nv" data-nav="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M18.343 7.585a7.7 7.7 0 0 1 1.264 3.051H22v2.727h-2.393a7.7 7.7 0 0 1 -1.264 3.051l1.692 1.692l-1.929 1.929l-1.692 -1.692a7.7 7.7 0 0 1 -3.051 1.264V22h-2.727v-2.393a7.7 7.7 0 0 1 -3.051 -1.264l-1.692 1.692l-1.929 -1.929l1.692 -1.692a7.7 7.7 0 0 1 -1.264 -3.051H2v-2.727h2.393a7.7 7.7 0 0 1 1.264 -3.051l-1.692 -1.692l1.929 -1.929l1.692 1.692a7.7 7.7 0 0 1 3.051 -1.264V2h2.727v2.393a7.7 7.7 0 0 1 3.051 1.264l1.692 -1.692l1.929 1.929z"/><circle class="d" cx="12" cy="12" r="3"/></svg><span>Settings</span></button>
 </nav>
 <style>
 .stpage{padding:20px 16px 40px}
@@ -811,12 +812,10 @@ body.navwide{--snw:216px}
 .signin{height:36px;padding:0 14px;border:1px solid var(--pri);border-radius:0;background:var(--card);color:var(--ink);font:500 14px/20px var(--sans);letter-spacing:.03em;white-space:nowrap;cursor:pointer}
 html:not(.owner) .avbtn,html.owner .signin{display:none}
 header.sub1{padding:4px 16px 12px}
-html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=home] main{display:none}
+html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=settings] header.sub1,html[data-tab=home] main{display:none}
 .titlebar{border-bottom:1px solid var(--line);min-height:48px}
 .titlebar .ptabs{align-self:flex-end;margin:0;border:0} /* the chosen tab's underline touches the line under the row */
 .titlebar .addbtn{height:36px;padding:0 16px;font-size:14px;margin-bottom:4px}
-#wcount{display:none;font-size:14px;line-height:20px;color:var(--ink2)}
-html[data-tab=wishlist] #wcount{display:block}html[data-tab=wishlist] .titlebar{border:0}html[data-tab=wishlist] #ctabs{display:none}
 #addmenu{top:calc(100% + 4px);width:220px}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:14;display:flex;align-items:flex-start;height:var(--navh);padding:0 4px;background:var(--nav);border-top:1px solid var(--line)}
 .nv{display:flex;align-items:center;border:0;background:none;color:var(--ink);font-family:var(--sans);cursor:pointer}
@@ -843,7 +842,8 @@ html[data-tab=wishlist] #wcount{display:block}html[data-tab=wishlist] .titlebar{
 body:not(.navwide) .snav .nl,body.navwide .snav .nv:not(.nv-w) .tip{display:none}
 .sn-add{position:relative}
 .snav .navmenu{left:calc(100% + 4px);top:0}
-.snav .nv-w{width:48px;margin-top:auto;color:var(--ink2)}
+.snav .nv-set{margin-top:auto}
+.snav .nv-w{width:48px;color:var(--ink2)}
 .tip{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);z-index:9;padding:4px 8px;border-radius:4px;background:var(--pri);color:var(--onpri);font:500 12px/16px var(--sans);white-space:nowrap;pointer-events:none;opacity:0}
 @media(hover:hover){.nv:hover>.tip{opacity:1}}.nv:focus-visible>.tip{opacity:1}
 .nv[aria-expanded=true]:not(.nv-w)>.tip,.nv.hush>.tip{opacity:0}
@@ -969,9 +969,8 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .ta:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.ta::placeholder{color:var(--muted)}
 .tgr{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:14px;line-height:20px}
 /* Insights */
-.stpage{padding-top:0}
-.itabs{margin:4px 0 20px}
-.desk .itabs{margin-top:0}
+.stpage{padding-top:8px}
+.desk .stpage{padding-top:0}
 .ov{display:flex;flex-direction:column;gap:16px}.desk .ov{gap:20px}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.desk .kp{gap:20px}
 .kp div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;padding:12px;border:1px solid var(--line);background:var(--card)}.desk .kp div{padding:16px 20px}
@@ -1346,6 +1345,7 @@ function render() {
   paintNav();
   if (tab === 'home') { renderHome(); dailyRecs(); return; }
   if (tab === 'stats') { renderIns(); return; }
+  if (tab === 'settings') { renderSet(); return; }
   if (tab === 'wishlist') { renderWish(); return; }
   if (tab === 'outfits') { renderOutfits(); return; }
   document.querySelectorAll('header .cat').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
@@ -1450,7 +1450,7 @@ const fmtTime = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digi
 const addedText = n => n + (n === 1 ? ' item' : ' items') + ' added to closet';
 // The app opens on Home; a reload stays on the page it was on, and a link to a piece opens over the closet
 const session = { get: () => { try { return sessionStorage.getItem('wd-tab'); } catch (e) { return null; } }, set: v => { try { sessionStorage.setItem('wd-tab', v); } catch (e) {} } };
-let tab = ['home', 'closet', 'outfits', 'stats', 'wishlist'].includes(session.get()) ? session.get() : location.hash.length > 1 ? 'closet' : 'home';
+let tab = ['home', 'closet', 'outfits', 'stats', 'wishlist', 'settings'].includes(session.get()) ? session.get() : location.hash.length > 1 ? 'closet' : 'home';
 function tabKeys(list, pick) {
   list.addEventListener('click', e => { const b = e.target.closest('.ptab'); if (b) pick(b.dataset.tab); });
   list.addEventListener('keydown', e => {
@@ -1462,12 +1462,12 @@ function tabKeys(list, pick) {
 const selTabs = (list, t) => list.querySelectorAll('.ptab').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
 function setTab(t) {
   tab = t; session.set(t);
-  $('hi').hidden = t !== 'home'; $('ptt').hidden = t === 'home'; $('ptt').textContent = { wishlist: 'Wishlist', stats: 'Insights' }[t] || 'Closet';
+  $('hi').hidden = t !== 'home'; $('ptt').hidden = t === 'home'; $('ptt').textContent = { stats: 'Insights', settings: 'Settings' }[t] || 'Closet';
   const [ph, al] = { wishlist: ['Search by name or brand', 'Search your wishlist'], outfits: ['Search by name, piece or tag', 'Search your outfits'] }[t] || ['Search by type, color or style', 'Search your closet'];
   $('q').placeholder = ph; $('q').setAttribute('aria-label', al);
   document.documentElement.dataset.tab = t;
   selTabs($('ctabs'), t);
-  $('stats').hidden = t !== 'stats'; $('home').hidden = t !== 'home';
+  $('stats').hidden = t !== 'stats'; $('settings').hidden = t !== 'settings'; $('home').hidden = t !== 'home';
 }
 tabKeys($('ctabs'), t => { if (t !== tab) goTab(t); });
 // Each tab starts with an empty search
@@ -3212,7 +3212,7 @@ const ruleDo = p => p.verb === 'opt' ? `${p.what} is optional` : `${VERB[p.verb]
 const ruleLine = r => r.also && r.also.cond === r.cond ? endDot(`If ${r.cond}, then ${ruleDo(r)} and ${ruleDo(r.also)}`) : ruleParts(r).map(p => endDot(`If ${p.cond}, then ${ruleDo(p)}`)).join(' ').replace(/(\. If) an outfit has/, '$1 it has');
 
 const ST0 = { recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, trial: false };
-// Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Insights > Style rules shows and edits them all, so nothing about picking is hidden in the code.
+// Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Settings shows and edits them all, so nothing about picking is hidden in the code.
 // Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch. Only what was changed is saved (ST.cfg).
 const SETS = {
   more: ['“Get more” button', '', [['mToday', 'Today’s outfit', 0, 0, 5, 1, 'n'], ['mFree', 'Unstyled item', 4, 0, 5, 1, 'n'], ['mCombo', 'New combo', 1, 0, 5, 1, 'n']]],
@@ -3270,7 +3270,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } dailyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } dailyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
@@ -3627,7 +3627,7 @@ function repaint(box, html) {
   if (on) { const l = [...box.querySelectorAll('[data-do]')], b = l.find(e => e.dataset.do === on[0] && e.dataset.v === on[1] && !e.disabled) || l.find(e => e.dataset.do === on[0] && !e.disabled); if (b) b.focus({ preventScroll: true }); }
 }
 const DO = {}; // what the buttons on Home, Insights and their sheets do: data-do="name" data-v="value"
-[$('home'), $('stats'), $('stsh')].forEach(box => box.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled && DO[b.dataset.do]) { e.preventDefault(); DO[b.dataset.do](b.dataset.v, b); } }));
+[$('home'), $('stats'), $('settings'), $('stsh')].forEach(box => box.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled && DO[b.dataset.do]) { e.preventDefault(); DO[b.dataset.do](b.dataset.v, b); } }));
 
 /* the sheet: a side panel or a window on bigger screens */
 let shOpen = '', shDraw = null, shShut = null, shBack = null, shT = 0;
@@ -3658,7 +3658,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.stopImmediatePropagation(); shShut(); }
   if (e.key === 'Tab') { const l = [...$('stsh').querySelectorAll('button, textarea, a[href]')].filter(x => x.offsetParent && !x.disabled), a = l[0], z = l[l.length - 1], at = document.activeElement; if (at === (e.shiftKey ? a : z) || !$('stsh').contains(at)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); } }
 }, true);
-addEventListener('closet-owner', () => { closeSt(); if (!owner) { ST = { ...ST0 }; stPend = { recs: {}, set: {} }; stKeep(); } stLoaded = stGot = stOff = false; if (tab === 'home' || tab === 'stats') render(); pullStylist(); pullItems(); });
+addEventListener('closet-owner', () => { closeSt(); if (!owner) { ST = { ...ST0 }; stPend = { recs: {}, set: {} }; stKeep(); } stLoaded = stGot = stOff = false; if (['home', 'stats', 'settings'].includes(tab)) render(); pullStylist(); pullItems(); });
 const stTgl = (act, l, on) => `<div class="tgr"><span>${l}</span><button type="button" class="rv-tgl" role="switch" data-do="${act}" aria-label="${l}" aria-checked="${!!on}"></button></div>`;
 
 /* rating a rec */
@@ -3720,7 +3720,7 @@ DO.editOutfit = () => { const r = REC(R.id), o = r && OUTFITS.find(x => x.id ===
 DO.recGo = v => { const l = newRecs(), n = l.findIndex(r => r.id === hmId) + +v; if (l[n]) { hmId = l[n].id; renderHome(); } };
 DO.recSkip = () => { const l = newRecs(), n = l.findIndex(r => r.id === hmId); hmId = l[(n + 1) % l.length].id; renderHome(); window.scrollTo({ top: 0 }); };
 DO.pastFilter = v => { hmFilter = v; renderHome(); }; DO.pastMore = () => { hmDays += 14; renderHome(); };
-DO.toRules = () => { closeSt(); insTab = 'r'; goTab('stats'); };
+DO.toRules = () => { closeSt(); goTab('settings'); };
 DO.recMore = async () => {
   const m = moreMix(), n = await makeRecs(m); window.scrollTo({ top: 0 });
   if (n < m[0] + m[1] + m[2]) rvToast(n ? `Only ${plural(n, 'more outfit')} today` : 'No more outfits today', (cfg().once ? 'Each item is used once a day at most, and every' : 'Every') + ' outfit has to fit your rules.', !n);
@@ -3761,18 +3761,16 @@ async function hideOutfit(id, on) {
   OUTFITS = OUTFITS.map(x => x.id === id ? item : x); saveOutfits();
 }
 
-/* ---- Insights: Overview (numbers, two charts, activity) and Style rules ---- */
-let insTab = 'o', rtView = '', acPage = 0, acType = 'all', acQ = '', CLASH = null;
+/* ---- Insights: charts and activity ---- */
+let rtView = '', acPage = 0, acType = 'all', acQ = '', CLASH = null;
 try { CLASH = JSON.parse(store.get('wd-clash')); } catch (e) {}
 const share = (n, of) => !n ? 0 : Math.max(1, Math.floor(n / of * 100)); // rounded down, so 100% always means every piece
 function renderIns() {
   if (tab !== 'stats') return;
   const focusQ = document.activeElement && document.activeElement.id === 'acq', at = focusQ && $('acq').selectionStart;
-  repaint($('stats'), `<div class="ptabs itabs" role="tablist" aria-label="Insights">${[['o', 'Overview'], ['r', 'Style rules']].map(([k, l]) => `<button type="button" class="ptab" role="tab" id="it-${k}" data-do="insTab" data-v="${k}" aria-selected="${insTab === k}" tabindex="${insTab === k ? 0 : -1}">${l}</button>`).join('')}</div>${insTab === 'o' ? overview() : rulesTab()}`);
+  repaint($('stats'), overview());
   if (focusQ && $('acq')) { $('acq').focus({ preventScroll: true }); $('acq').setSelectionRange(at, at); }
 }
-DO.insTab = v => { insTab = v; renderIns(); window.scrollTo({ top: 0 }); };
-$('stats').addEventListener('keydown', e => { const b = e.target.closest('[role=tab]'); if (b && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); DO.insTab(insTab === 'o' ? 'r' : 'o'); $('it-' + insTab).focus(); } });
 const shortDay = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 // The share of the closet in an outfit at the end of each day, from when each piece and outfit was added
 function pctDays() {
@@ -3835,7 +3833,7 @@ function whoCard() {
 }
 function overview() {
   const card = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<div class="ov" role="tabpanel" aria-labelledby="it-o"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${pctCard()}${rateCard()}${whoCard()}</div>${activity()}</div>`;
+  return `<div class="ov"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${pctCard()}${rateCard()}${whoCard()}</div>${activity()}</div>`;
 }
 /* activity: everything added or rated, newest first */
 const PER = 20, EVENTS = { closet: ['Added to closet', 'closet'], outfit: ['Outfit created', 'outfit'], wish: ['Added to wishlist', 'wish'] };
@@ -3865,9 +3863,10 @@ DO.acType = v => { acType = v; acPage = 0; renderIns(); }; DO.acClear = () => { 
 DO.acGo = v => { acPage = +v; renderIns(); $('act').scrollIntoView({ block: 'start' }); }; // a new page starts at the top of the table
 $('stats').addEventListener('input', e => { if (e.target.id === 'acq') { acQ = e.target.value; acPage = 0; renderIns(); } });
 
-/* style rules */
+/* ---- Settings: style rules, and every number behind the outfit recs ---- */
+const renderSet = () => { if (tab === 'settings') repaint($('settings'), settingsPage()); };
 const penBtn = (act, l, v, more = '') => `<button type="button" class="ib x44" data-do="${act}" data-v="${v}" title="Edit" aria-label="${esc(l)}" ${more}>${T18(IP.pen)}</button>`;
-function rulesTab() {
+function settingsPage() {
   const rules = ownRules().filter(r => owner || r.on), sug = owner ? suggestions() : [], sum = ST.mix.reduce((a, b) => a + b, 0);
   const row = r => owner ? `<div class="rr${r.on ? '' : ' off'}" role="row"><div role="cell"><button type="button" class="rv-tgl" role="switch" data-do="ruleFlip" data-v="${r.id}" aria-label="Use the rule: ${esc(r.say)}" aria-checked="${r.on}"></button></div><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div><div role="cell">${penBtn('ruleEdit', 'Edit rule: ' + r.say, r.id, 'aria-haspopup="dialog"')}</div></div>`
     : `<div class="rr v" role="row"><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div></div>`;
@@ -3897,18 +3896,18 @@ function rulesTab() {
       ai('aiOwn', 'Outfits I have', plural(OUTFITS.length, 'outfit')), ai('aiLove', 'Recs I loved', plural(n('love'), 'rec')), ai('aiLike', 'Recs I liked', plural(n('like'), 'rec')), ai('aiNo', 'Recs that were not for me', plural(n('no'), 'rec')),
       ai('aiSwap', 'Items I swapped', plural(swaps, 'swap')), ai('aiSay', 'My reasons and comments', `From ${plural(said, 'rating')}`), pts('idea'), pts('back')]) + '<div><button type="button" class="sb" data-do="aiShow" aria-haspopup="dialog">See what the AI gets</button></div>';
   }
-  return `<div class="rules" role="tabpanel" aria-labelledby="it-r">${h}</div>`;
+  return `<div class="rules">${h}</div>`;
 }
 const KINDS = ['Today’s outfit', 'Unstyled item', 'New combo'];
 const ownRules = () => ST.rules || RULES0, strip = ({ basis, fresh, lock, ...r }) => ({ ...r, on: r.on !== false });
 function setRules(rules, gone, toast) { // toast: [title, detail]; Undo puts back what was there
   const was = { rules: ownRules(), gone: ST.gone }, wasClash = CLASH;
-  stSave({ set: { rules: rules.map(strip), ...(gone ? { gone } : {}) } }); if (tab === 'stats') renderIns();
-  if (toast) rvToast(toast[0], toast[1], false, () => { setClash(wasClash); stSave({ set: { rules: was.rules.map(strip), gone: was.gone } }); renderIns(); });
+  stSave({ set: { rules: rules.map(strip), ...(gone ? { gone } : {}) } }); renderSet();
+  if (toast) rvToast(toast[0], toast[1], false, () => { setClash(wasClash); stSave({ set: { rules: was.rules.map(strip), gone: was.gone } }); renderSet(); });
 }
 const setClash = c => { CLASH = c; store.set('wd-clash', c ? JSON.stringify(c) : null); };
 DO.ruleFlip = (id, b) => { const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on); b.closest('.rr').classList.toggle('off', !on); stSave({ set: { rules: ownRules().map(r => strip(r.id === id ? { ...r, on } : r)) } }); };
-DO.clashPick = v => { setClash({ ...CLASH, keep: v }); renderIns(); };
+DO.clashPick = v => { setClash({ ...CLASH, keep: v }); renderSet(); };
 DO.clashSave = () => { const c = CLASH, neu = c.keep !== 'old', wasC = c; if (!neu) { const id = c.rule.id; setClash(null); setRules(ownRules(), [...ST.gone, id], ['Old rule kept', '']); return; } const was = ownRules(); setClash(null); setRules([c.rule, ...was.filter(r => r.id !== c.old && r.id !== c.rule.id)], null, ['New rule kept', '']); };
 DO.clashEdit = () => { const c = CLASH; openRule({ ...c.rule }, 'new'); };
 
@@ -3980,7 +3979,7 @@ DO.ruleSave = () => {
   closeSt(); const l = ownRules();
   if (from === 'own') { setRules(l.map(x => x.id === r.id ? { ...r, on: x.on } : x), null, ['Rule saved', '']); return; }
   if (CLASH && CLASH.rule.id === r.id) setClash(null);
-  if (!takeRule(r)) { renderIns(); window.scrollTo({ top: 0 }); return; }
+  if (!takeRule(r)) { renderSet(); window.scrollTo({ top: 0 }); return; }
   setRules([{ ...r, on: true }, ...l.filter(x => x.id !== r.id)], null, ['Rule approved', '']);
 };
 
@@ -4004,8 +4003,8 @@ DO.revBack = () => { W = null; openReview(); };
 DO.revSave = () => {
   const q = RQ, yes = q.list.filter(r => q.picks[r.id] === 'yes').map(r => q.edited[r.id] || r), no = q.list.filter(r => q.picks[r.id] === 'no').map(r => r.id), l = ownRules(), was = { rules: l.map(strip), gone: ST.gone }, wasC = CLASH;
   RQ = null; closeSt(); const add = yes.filter(r => takeRule(r));
-  stSave({ set: { rules: [...add, ...l].map(strip), gone: [...ST.gone, ...no] } }); renderIns();
-  rvToast('Review saved', [add.length && add.length + ' approved', no.length && no.length + ' dismissed', yes.length > add.length && '1 disagrees with another rule'].filter(Boolean).join(', '), false, () => { setClash(wasC); stSave({ set: was }); renderIns(); });
+  stSave({ set: { rules: [...add, ...l].map(strip), gone: [...ST.gone, ...no] } }); renderSet();
+  rvToast('Review saved', [add.length && add.length + ' approved', no.length && no.length + ' dismissed', yes.length > add.length && '1 disagrees with another rule'].filter(Boolean).join(', '), false, () => { setClash(wasC); stSave({ set: was }); renderSet(); });
 };
 
 /* the other settings: numbers in a sheet, switches on the page. Every change can be undone. */
@@ -4022,7 +4021,7 @@ DO.cfStep = x => { // to the next round step, so 0.7 goes to 1 or 0.5
   CF.v[k] = Math.max(lo, Math.min(hi, +(n * st).toFixed(2))); drawSt();
 };
 DO.cfReset = () => { SETS[CF.k][2].forEach(s => { CF.v[s[0]] = s[2]; }); drawSt(); };
-function setCfg(o, title) { const was = ST.cfg || {}; stSave({ set: { cfg: cfgWith(o) } }); renderIns(); rvToast(title, '', false, () => { stSave({ set: { cfg: was } }); renderIns(); }); }
+function setCfg(o, title) { const was = ST.cfg || {}; stSave({ set: { cfg: cfgWith(o) } }); renderSet(); rvToast(title, '', false, () => { stSave({ set: { cfg: was } }); renderSet(); }); }
 DO.cfSave = () => { const { k, v } = CF; closeSt(); setCfg(v, SETS[k][0] + ' saved'); };
 DO.cfFlip = k => setCfg({ [k]: cfg()[k] ? 0 : 1 }, 'Setting saved');
 // The exact words the next request would hold; asking for them doesn't use the AI
@@ -4046,11 +4045,11 @@ function drawPick() {
   return { title: m ? 'New recs per day' : 'Cold and warm', body: m ? `<div>${KINDS.map((l, i) => step(i, l, PK.mix[i], !PK.mix[i], PK.mix[i] > 4)).join('')}<div class="vl sum"><span>Total</span><span aria-live="polite">${sum} a day</span></div></div>` : `<div>${step('cold', 'Cold, below', PK.cold + '°', PK.cold <= 30, PK.cold + 5 >= PK.warm)}${step('warm', 'Warm, above', PK.warm + '°', PK.warm - 5 <= PK.cold, PK.warm >= 95)}<p class="lin" style="margin:14px 0 0">Anything between is mild.</p></div>`, foot: `<button type="button" class="sb pri big full" data-do="pkSave"${same ? ' disabled' : ''}>Save</button>` };
 }
 DO.pkStep = v => { const [k, by] = v.split('|'); if (PK.kind === 'mix') PK.mix[k] = Math.max(0, Math.min(5, PK.mix[k] + +by)); else PK[k] += 5 * by; drawSt(); };
-DO.pkSave = () => { const p = PK, m = p.kind === 'mix', was = m ? { mix: ST.mix } : { cold: ST.cold, warm: ST.warm }; closeSt(); stSave({ set: m ? { mix: p.mix } : { cold: p.cold, warm: p.warm } }); renderIns(); rvToast(m ? 'New recs each day saved' : 'Cold and warm saved', '', false, () => { stSave({ set: was }); renderIns(); }); };
+DO.pkSave = () => { const p = PK, m = p.kind === 'mix', was = m ? { mix: ST.mix } : { cold: ST.cold, warm: ST.warm }; closeSt(); stSave({ set: m ? { mix: p.mix } : { cold: p.cold, warm: p.warm } }); renderSet(); rvToast(m ? 'New recs each day saved' : 'Cold and warm saved', '', false, () => { stSave({ set: was }); renderSet(); }); };
 
 /* ---- navigation: the side bar, the bottom bar and their Add menu ---- */
-const NAVTAB = { home: 'home', closet: 'closet', outfits: 'closet', wishlist: 'wishlist', stats: 'stats' }, ADDS = { up: 'a-up', outfit: 'a-outfit' };
-let closetTab = tab === 'outfits' ? 'outfits' : 'closet';
+const NAVTAB = { home: 'home', closet: 'closet', outfits: 'closet', wishlist: 'closet', stats: 'stats', settings: 'settings' }, ADDS = { up: 'a-up', outfit: 'a-outfit' };
+let closetTab = NAVTAB[tab] === 'closet' ? tab : 'closet';
 const navAdd = [...document.querySelectorAll('.nv-turn')], navMenus = navAdd.map(b => b.nextElementSibling);
 function closeNav(refocus) { navAdd.forEach((b, n) => { if (navMenus[n].hidden) return; navMenus[n].hidden = true; b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }); $('navdim').hidden = true; }
 navAdd.forEach((b, n) => b.addEventListener('click', () => { const open = navMenus[n].hidden; closeNav(); if (!open) return; closeAdd(false); navMenus[n].hidden = $('navdim').hidden = false; b.setAttribute('aria-expanded', 'true'); navMenus[n].querySelector('.opt').focus({ preventScroll: true }); }));
@@ -4060,15 +4059,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && navMenus.some(m => 
 addEventListener('closet-owner', () => closeNav());
 document.querySelectorAll('.nv[data-nav]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.nav === 'closet' ? closetTab : b.dataset.nav; if (b.getAttribute('aria-current') !== 'page') goTab(t); else window.scrollTo({ top: 0, behavior: 'smooth' }); }));
 function paintNav() {
-  if (tab === 'closet' || tab === 'outfits') closetTab = tab;
+  if (NAVTAB[tab] === 'closet') closetTab = tab;
   document.querySelectorAll('.nv[data-nav]').forEach(b => { if (NAVTAB[tab] === b.dataset.nav) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  $('wcount').textContent = `${WISH.length} item${WISH.length === 1 ? '' : 's'}`;
 }
 function setWide(on) { document.body.classList.toggle('navwide', on); const b = $('navw'); b.setAttribute('aria-expanded', String(on)); b.setAttribute('aria-label', on ? 'Collapse menu' : 'Expand menu'); b.querySelector('.tip').textContent = on ? 'Collapse' : 'Expand'; b.querySelector('.arw').setAttribute('d', on ? 'M16 10L14 12L16 14' : 'M14 10L16 12L14 14'); }
 setWide(store.get('wd-nav') === 'wide');
 $('navw').addEventListener('click', () => { const on = !document.body.classList.contains('navwide'); setWide(on); store.set('wd-nav', on ? 'wide' : null); });
 $('signin').addEventListener('click', openAuth);
-new MutationObserver(m => { if (m.some(x => String(x.oldValue).split(' ').includes('desk') !== isDesk()) && (tab === 'home' || tab === 'stats')) render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+new MutationObserver(m => { if (m.some(x => String(x.oldValue).split(' ').includes('desk') !== isDesk()) && (['home', 'stats', 'settings'].includes(tab))) render(); }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; dailyRecs(); if (stLoaded && !shOpen) pullStylist(); });
 addEventListener('closet-wx', () => { if (tab === 'home' && !shOpen) renderHome(); });
 addEventListener('online', stSend);
