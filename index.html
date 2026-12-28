@@ -1844,9 +1844,10 @@ $('rvpb').addEventListener('keydown', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && pm.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvLeave(); } }, true);
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
+let ofGot = false, ofWait = true; // the outfits from the server are in; until then nobody can say which pieces are in none
 function pullItems() {
   const v = wver, ov = over, pv = pver, tv = tiver;
-  fetch('/api/items', { cache: 'no-store', headers: editKey() ? { Authorization: 'Bearer ' + editKey() } : {} }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+  return fetch('/api/items', { cache: 'no-store', headers: editKey() ? { Authorization: 'Bearer ' + editKey() } : {} }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     let changed = false;
     (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = noSexy(x.t); x.f = x.f || []; x.o = x.o || []; x.m = noSexy(x.m); x.h = hay(x); ITEMS.unshift(x); changed = true; } });
     if (changed) rvSave();
@@ -1855,8 +1856,9 @@ function pullItems() {
     if (ITEMS.filter(applyTitle).length) { changed = true; if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) paintName(); }
     if (applyPhotos()) { changed = true; if (oc.hidden) pics.clear(); if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) heroPhoto(PIECE(cur.id) || cur); }
     if (changed) render();
-    pullWish(j.wishlist, v); pullOutfits(j.outfits, ov);
-  }).catch(() => {});
+    const same = ov === over; pullWish(j.wishlist, v); pullOutfits(j.outfits, ov);
+    if (Array.isArray(j.outfits)) { if (same || ofGot) { ofGot = true; dailyRecs(); } else return pullItems(); } // an outfit changed here meanwhile: read them again
+  }).catch(() => {}).then(() => { if (ofWait) { ofWait = false; if (tab === 'home' && !shOpen) renderHome(); } });
 }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullItems(); });
 
@@ -3542,10 +3544,17 @@ async function makeRecs(mix) {
   making = false; if (tab === 'home') renderHome();
   return made;
 }
+// A rec made as a piece's first outfit is a new combo once that piece is in another outfit
+function fixFirsts() {
+  if (!owner || !stLoaded || !ofGot) return;
+  const used = usedPieces(), recs = {};
+  ST.recs.forEach(r => { if (r.rt || r.k !== 'free' || !used.has(r.f)) return; const { f, ...x } = r; recs[r.id] = { ...x, k: 'combo', ti: (localIdeas(itemsOf(r.lay)).names[0] || 'New combo').slice(0, 80), why: ['These pieces aren’t in an outfit together yet.', ...r.why.filter(w => !/in any outfit yet\.$/.test(w))] }; });
+  if (Object.keys(recs).length) { stSave({ recs }); if (tab === 'home' && !shOpen) renderHome(); }
+}
 // New recs once a day, when Home is opened signed in
 function dailyRecs() {
-  const day = todayKey();
-  if (!owner || !stLoaded || making || dailyTried === day || tab !== 'home' || document.hidden || ST.recs.some(r => r.d === day)) return;
+  const day = todayKey(); fixFirsts();
+  if (!owner || !stLoaded || !ofGot || making || dailyTried === day || tab !== 'home' || document.hidden || ST.recs.some(r => r.d === day)) return;
   const room = 20 - newRecs().length; if (room <= 0) return;
   if (!wxNow() && !dailyRecs.waited) { dailyRecs.waited = true; setTimeout(dailyRecs, 4000); return; } // give the weather a moment
   dailyTried = day; const m = ST.mix.slice(); while (m[0] + m[1] + m[2] > room) m[m[1] ? 1 : m[2] ? 2 : 0]--;
@@ -3619,7 +3628,7 @@ function renderHome() {
       + `<h2 class="h-lg">${esc(r.ti)}</h2>${recTags(r)}${recWhy(r)}${owner && !document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}${owner ? `<div class="stick">${rateButtons('', 'rate')}</div>` : ''}${owner && document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}</div></section>`;
   } else if (owner) {
     const mine = ST.recs.filter(x => x.rt && recDay(x) === t), c = k => mine.filter(x => x.rt === k).length, parts = [['love', 'loved'], ['like', 'liked'], ['no', 'passed on']].filter(([k]) => c(k)).map(([k, w]) => `${w} ${c(k)}`);
-    top = !stLoaded && !ST.recs.length ? `<section class="making"><div class="mk-box">${SPIN}</div></section>`
+    top = (!stLoaded && !ST.recs.length) || (!ofGot && ofWait) ? `<section class="making"><div class="mk-box">${SPIN}</div></section>`
       : `<section class="caught"><div class="bnr"><p>You’re all caught up</p></div><div><h2 class="h-sec">${parts.length ? `You ${listOf(parts)} today` : 'No outfit recs left today'}</h2><button type="button" class="sb pri big" data-do="recMore">Get ${moreMix().reduce((a, b) => a + b, 0)} more</button></div></section>`;
   }
   // everything that isn't waiting for a rating
@@ -3737,6 +3746,7 @@ DO.recSkip = () => { const l = newRecs(), n = l.findIndex(r => r.id === hmId); h
 DO.pastFilter = v => { hmFilter = v; renderHome(); }; DO.pastMore = () => { hmDays += 14; renderHome(); };
 DO.toRules = () => { closeSt(); goTab('settings'); };
 DO.recMore = async () => {
+  if (!ofGot) { await pullItems(); if (!ofGot) { rvToast('Your outfits didn’t load', 'Check your connection and try again.', true); return; } }
   const m = moreMix(), n = await makeRecs(m); window.scrollTo({ top: 0 });
   if (n < m[0] + m[1] + m[2]) rvToast(n ? `Only ${plural(n, 'more outfit')} today` : 'No more outfits today', (cfg().once ? 'Each item is used once a day at most, and every' : 'Every') + ' outfit has to fit your rules.', !n);
 };
@@ -3759,7 +3769,7 @@ async function recToOutfit(r) {
     } else item = (await rvApi('/api/items', { item, image })).item;
     if (oc.hidden) pics.clear();
     if (ofGone.has(id)) { if (!isTrial()) { ODEL.push(id); saveOutfits(); pushOutfitDel(); } }
-    else { OUTFITS = [item, ...OUTFITS.filter(o => o.id !== id)]; saveOutfits(); if (tab !== 'home') render(); }
+    else { OUTFITS = [item, ...OUTFITS.filter(o => o.id !== id)]; saveOutfits(); fixFirsts(); if (tab !== 'home') render(); }
   } catch (e) {
     if (!ofGone.has(id)) { const now = REC(r.id); if (now && now.of === id) { const { of, ...rest } = now; stSave({ recs: { [r.id]: rest } }); } rvToast('Outfit not saved', 'Your rating is saved. Open it in Past recs to try again.', true); }
   }
