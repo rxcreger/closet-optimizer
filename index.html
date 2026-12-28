@@ -968,6 +968,8 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .pc{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:0;border:0;background:none;color:var(--ink);font:400 12px/16px var(--sans);text-align:left;cursor:pointer}
 .pc span{position:relative;display:block;width:100%;aspect-ratio:3/4;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .pc span img{position:absolute;inset:0;width:100%;height:100%;padding:6px;object-fit:contain}
+.pc i{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff}.pc i svg{width:12px;height:12px}.pc small{font:400 12px/16px var(--sans);color:var(--ink2)}
+.lab-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lab-r .lk{flex:none}
 .pc[aria-pressed=true]{font-weight:500}.pc[aria-pressed=true] span{box-shadow:inset 0 0 0 2px var(--pri)}
 .ta{display:block;width:100%;padding:10px 12px;border:1px solid var(--strong);border-radius:0;background:var(--card);color:var(--ink);font:400 16px/22px var(--sans);resize:none}
 .ta:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.ta::placeholder{color:var(--muted)}
@@ -3624,7 +3626,7 @@ function renderHome() {
   else if (r) {
     hmId = r.id;
     const msg = owner ? `${l.length} new outfit ${l.length === 1 ? 'rec' : 'recs'} to review` : `${l.length} new outfit ${l.length === 1 ? 'rec' : 'recs'}`;
-    top = `<section class="hm-rec" aria-label="New outfit recs">${recPic(r, true)}<div class="hm-d"><div class="bnr"><p>${msg}</p>${l.length > 1 ? `<div class="bnr-p">${iconBtn('recGo', 'Previous outfit rec', IP.back, !n, 'data-v="-1"')}<span aria-live="polite">${n + 1} of ${l.length}</span>${iconBtn('recGo', 'Next outfit rec', IP.fwd, n === l.length - 1, 'data-v="1"')}</div>` : ''}</div>`
+    top = `<section class="hm-rec" aria-label="New outfit recs">${recPic({ ...r, lay: swapLay(r) }, true)}<div class="hm-d"><div class="bnr"><p>${msg}</p>${l.length > 1 ? `<div class="bnr-p">${iconBtn('recGo', 'Previous outfit rec', IP.back, !n, 'data-v="-1"')}<span aria-live="polite">${n + 1} of ${l.length}</span>${iconBtn('recGo', 'Next outfit rec', IP.fwd, n === l.length - 1, 'data-v="1"')}</div>` : ''}</div>`
       + `<h2 class="h-lg">${esc(r.ti)}</h2>${recTags(r)}${recWhy(r)}${owner && !document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}${owner ? `<div class="stick">${rateButtons('', 'rate')}</div>` : ''}${owner && document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}</div></section>`;
   } else if (owner) {
     const mine = ST.recs.filter(x => x.rt && recDay(x) === t), c = k => mine.filter(x => x.rt === k).length, parts = [['love', 'loved'], ['like', 'liked'], ['no', 'passed on']].filter(([k]) => c(k)).map(([k, w]) => `${w} ${c(k)}`);
@@ -3692,30 +3694,33 @@ function swapsFor(id) { // the closet's best other pieces of that kind
   const cx = dayContext(), mind = stylistMind(), me = PIECE(id), rest = recLay().filter(x => x !== (R.sw[id] || id)).map(PIECE), isJ = i => subIs(i, /jewel/);
   return usable().filter(i => i.g === me.g && i.id !== id && !rest.includes(i) && (me.g !== 'accessories' || isJ(i) === isJ(me))).map(i => { const l = [...rest, i], c = { ...cx, o: outfitOcc(l) }, v = ruleCheck(l, c); return [taste(l, cx, mind) + v.score - (v.ok ? 0 : 20), i]; }).sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
 }
-const pcBtn = (act, i, on, v = i.id) => `<button type="button" class="pc" data-do="${act}" data-v="${v}" aria-pressed="${!!on}"><span><img src="${esc(imgOf(i))}" alt="" loading="lazy" decoding="async"></span>${esc(shortTitle(i))}</button>`;
+const pcBtn = (act, i, on, v = i.id, sw = '') => `<button type="button" class="pc" data-do="${act}" data-v="${v}" aria-pressed="${!!on}"><span><img src="${esc(imgOf(i))}" alt="" loading="lazy" decoding="async">${sw ? `<i>${T18(IP.check)}</i>` : ''}</span>${esc(shortTitle(i))}${sw ? '<small>Swapped</small>' : ''}</button>`;
 const inOutfits = r => !!r.of && (OUTFITS.some(o => o.id === r.of) || ofBusy.has(r.of));
+// The rec's picture with the swaps picked so far
+const swapLay = r => shOpen === 'rate' && R && R.id === r.id ? r.lay.map(p => R.sw[p.i] ? { ...p, i: R.sw[p.i] } : p) : r.lay;
 function drawRate() {
   const r = REC(R.id); if (!r) { setTimeout(closeSt); return { title: '', body: '' }; }
-  const cut = R.sw[R.item] ? PIECE(R.item) : R.item && PIECE(R.item), lay = r.lay.map(p => R.sw[p.i] ? { ...p, i: R.sw[p.i] } : p), chipsOf = R.rt === 'no' ? WHYNO : WHYLOVE, strip = R.past ? R.saved : R.rt === 'love';
+  const cut = R.sw[R.item] ? PIECE(R.item) : R.item && PIECE(R.item), lay = swapLay(r), chipsOf = R.rt === 'no' ? WHYNO : WHYLOVE, strip = R.past ? R.saved : R.rt === 'love';
   let b = R.past ? `<div class="sh-rec big">${recPic(r)}<div><h3>${esc(r.ti)}</h3>${recWhy(r)}</div></div>` : isDesk() ? '' : `<div class="sh-rec">${recPic({ ...r, lay })}<div><h3>${esc(r.ti)}</h3></div></div>`;
   if (strip) b += `<div class="strip">${T18(IP.check)}<span>${R.past ? inOutfits(r) ? 'In your outfits' : 'Will be added to your outfits' : 'Added to your outfits'}</span>${!R.past ? '<button type="button" class="lk" data-do="unrate">Undo</button>' : r.of && OUTFITS.some(o => o.id === r.of) ? '<button type="button" class="lk" data-do="editOutfit">Edit outfit</button>' : ''}</div>`;
   if (R.past) b += rateButtons(R.rt, 'reRate') + (!R.saved && R.rt === 'like' ? '<button type="button" class="sb full" data-do="addIt">Save to Outfits</button>' : '');
   if (!R.past && R.rt === 'like') {
-    b += `<div><h3 class="lab">Tap an item to change it</h3><div class="pcs">${r.lay.map(p => { const i = PIECE(R.sw[p.i] || p.i); return i ? pcBtn('pickItem', i, R.item === p.i, p.i) : ''; }).join('')}</div></div>`;
-    if (cut) { const l = swapsFor(cut.id); if (l.length) b += `<div><h3 class="lab">Swap the ${esc(pieceWord(cut))} for</h3><div class="pcs">${l.map(i => pcBtn('pickSwap', i, R.sw[cut.id] === i.id)).join('')}</div></div>`; }
+    b += `<div><h3 class="lab">Tap each item you want to change</h3><div class="pcs">${r.lay.map(p => { const i = PIECE(R.sw[p.i] || p.i); return i ? pcBtn('pickItem', i, R.item === p.i, p.i, R.sw[p.i]) : ''; }).join('')}</div></div>`;
+    if (cut) { const l = swapsFor(cut.id); if (l.length) b += `<div><div class="lab-r"><h3 class="lab">Swap the ${esc(pieceWord(cut))} for</h3>${R.sw[cut.id] ? '<button type="button" class="lk" data-do="undoSwap">Undo swap</button>' : ''}</div><div class="pcs">${l.map(i => pcBtn('pickSwap', i, R.sw[cut.id] === i.id)).join('')}</div></div>`; }
   } else if (R.rt) b += `<div class="chs" role="group" aria-label="${R.rt === 'no' ? 'What’s off' : 'What works'}">${chipsOf.map(c => pressChip('pickWhy', c, c, R.rs.includes(c))).join('')}</div>`;
   b += `<div><label class="lab" for="rcm" style="display:block">Comment</label><textarea class="ta" id="rcm" rows="2" maxlength="500" placeholder="Add a comment">${esc(R.cm)}</textarea></div>${R.past ? `<div>${stTgl('hd', 'Hide outfit from visitors', R.hd)}</div>` : ''}`;
   const like = !R.past && R.rt === 'like';
   return { title: R.past ? 'Your rating' : { no: 'What’s off?', like: 'Anything you’d change?', love: 'What works?' }[R.rt], body: b, foot: `<button type="button" class="sb pri big full" data-do="saveRate"${R.rt ? '' : ' disabled'}>${like ? 'Save to Outfits' : 'Save'}</button>${R.past ? '' : `<button type="button" class="lk t44" data-do="nextRate">${like ? 'Next outfit without saving' : 'Next outfit'}</button>`}` };
 }
 $('stsh').addEventListener('input', e => { if (e.target.id === 'rcm' && R) R.cm = e.target.value; });
-DO.rate = k => { R = { id: hmId, rt: k, rs: [], cm: '', hd: false, item: '', sw: {}, saved: false }; if (REC(hmId)) openSt('rate', 'side', drawRate, () => k === 'love' ? endRate(true) : closeSt()); };
+DO.rate = k => { R = { id: hmId, rt: k, rs: [], cm: '', hd: false, item: '', sw: {}, saved: false }; if (REC(hmId)) openSt('rate', 'side', drawRate, () => { if (k === 'love') endRate(true); else { closeSt(); renderHome(); } }); };
 DO.rated = id => { const r = REC(id); if (!r || !owner) return; R = { id, past: true, rt: r.rt || '', rs: [...(r.rs || [])], cm: r.cm || '', hd: !!r.hd, item: '', sw: {}, saved: inOutfits(r) }; openSt('rated', 'side', drawRate); };
 DO.reRate = k => { if (R.rt !== k) { R.rs = []; R.rt = k; R.saved = k === 'love' ? true : k === 'no' ? false : R.saved; } drawSt(); };
 DO.addIt = () => { R.saved = true; drawSt(); };
 DO.pickWhy = v => { R.rs = R.rs.includes(v) ? R.rs.filter(x => x !== v) : [...R.rs, v]; drawSt(); };
 DO.pickItem = v => { R.item = R.item === v ? '' : v; drawSt(); };
-DO.pickSwap = v => { if (R.sw[R.item] === v) delete R.sw[R.item]; else { R.sw[R.item] = v; loadPic(v).catch(() => {}); } drawSt(); };
+DO.pickSwap = v => { if (R.sw[R.item] === v) delete R.sw[R.item]; else { R.sw[R.item] = v; loadPic(v).catch(() => {}); } drawSt(); renderHome(); };
+DO.undoSwap = () => { delete R.sw[R.item]; drawSt(); renderHome(); };
 DO.hd = () => { R.hd = !R.hd; drawSt(); };
 DO.saveRate = () => R.past ? endPast() : endRate(true); DO.nextRate = () => endRate(false);
 DO.unrate = () => closeSt();
@@ -3727,7 +3732,8 @@ async function endRate(save) {
   const l = newRecs(), n = l.findIndex(x => x.id === d.id); hmId = (l[n + 1] || l[n - 1] || { id: '' }).id;
   let lay = r.lay;
   for (const [out, into] of sx) { const rest = lay.filter(p => p.i !== out), old = lay.find(p => p.i === out); let p = { ...old, i: into }; try { const q = place(into, await loadPic(into), rest); p = PIECE(into).g === 'accessories' ? { ...old, i: into, w: +q.w.toFixed(4) } : { i: into, x: +q.x.toFixed(4), y: +q.y.toFixed(4), w: +q.w.toFixed(4) }; } catch (e) {} lay = lay.map(x => x === old ? p : x); }
-  const next = { ...r, rt: d.rt, at: rvNow(), rs: d.rs, cm: d.cm.trim(), lay, ...(sx.length ? { sx, sw: `Swapped the ${listOf(sx.map(([out]) => pieceWord(PIECE(out))))}` } : {}), ...(keep ? { of: newOutfitId() } : {}) };
+  const gone = sx.some(([out]) => out === r.f || r.ti.toLowerCase().includes(pieceWord(PIECE(out)).toLowerCase())); // the name is about a piece that was swapped out
+  const next = { ...r, ...(gone ? { ti: (localIdeas(itemsOf(lay)).names[0] || r.ti).slice(0, 80) } : {}), rt: d.rt, at: rvNow(), rs: d.rs, cm: d.cm.trim(), lay, ...(sx.length ? { sx, sw: `Swapped the ${listOf(sx.map(([out]) => pieceWord(PIECE(out))))}` } : {}), ...(keep ? { of: newOutfitId() } : {}) };
   stSave({ recs: { [r.id]: next } }); if (keep) recToOutfit(next);
   rateBusy = false; closeSt(); renderHome(); window.scrollTo({ top: 0 });
   rvToast(said ? 'Feedback saved' : 'Rating saved', keep ? 'Outfit added to your outfits' : '', false, () => { if (keep) outOfOutfits(next.of); stSave({ recs: { [r.id]: r } }); hmId = r.id; render(); });
