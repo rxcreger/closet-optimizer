@@ -1067,7 +1067,7 @@ body:not(.desk) .pgb,body:not(.desk) .a-f .gap{display:none}
 .clash .two{display:grid;gap:12px}.desk .clash .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .vl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
 .vl.st{padding:6px 0}.vl.sum{border:0;font-weight:500}
-.stp{display:flex;align-items:center;border:1px solid var(--strong);background:var(--card)}.stp span{min-width:36px;text-align:center}
+.stp{flex:none;display:flex;align-items:center;border:1px solid var(--strong);background:var(--card)}.stp span{min-width:36px;text-align:center}
 .qn{display:flex;align-items:center;justify-content:space-between;margin:-4px -8px 0;font-size:14px;line-height:20px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .qr{min-height:190px}
 .qr h3{margin:0;font:400 24px/30px var(--serif);text-wrap:balance}
@@ -3231,7 +3231,7 @@ const SETS = {
   size: ['Items per outfit', '', [['iMin', 'At least', 3, 2, 4, 1, 'n'], ['iMax', 'At most', 6, 4, 8, 1, 'n']]],
   keep: ['Unrated recs', 'Today’s Outfit is only for that day, so it always leaves the next day.', [['days', 'Days on Home', 15, 1, 30, 1, 'n']]],
   sugg: ['Suggested rules', 'How many ratings need the same pattern before it becomes a suggested rule.', [['minr', 'Ratings', 3, 2, 10, 1, 'n']]],
-  rate: ['Your ratings', 'For every two items worn together. Similar types and colors get a smaller share.', [['love', 'Love it', 2, 0, 5, .5, '+'], ['own', 'Outfit you made', 1, 0, 5, .5, '+'], ['like', 'Like it', .7, 0, 5, .5, '+'], ['no', 'Not for me', 1.5, 0, 5, .5, '-'], ['swap', 'Item you swapped out', 1, 0, 5, .5, '-'], ['nope', 'Shares 2 or more items with a rec you passed on', 3, 0, 10, .5, '-']]],
+  rate: ['Your ratings', 'For every two items worn together. Similar types and colors get a smaller share. One pair can add at most 60% of the highest plus below, so a few pairs never decide everything.', [['love', 'Love it', 2, 0, 5, .5, '+'], ['own', 'Outfit you made', 1, 0, 5, .5, '+'], ['like', 'Like it', .7, 0, 5, .5, '+'], ['no', 'Not for me', 1.5, 0, 5, .5, '-'], ['swap', 'Item you swapped out', 1, 0, 5, .5, '-'], ['nope', 'Shares 2 or more items with a rec you passed on', 3, 0, 10, .5, '-']]],
   pref: ['“Prefer” rules', 'Rules that say include or leave out are always followed, so they have no points.', [['preY', 'Rule followed', 2, 0, 10, .5, '+'], ['preN', 'Rule not followed', 1, 0, 10, .5, '-']]],
   cold: ['Cold weather', '', [['cOut', 'Has a jacket or coat', 2.5, 0, 10, .5, '+'], ['cWarm', 'It’s a winter one', 1, 0, 10, .5, '+'], ['cNone', 'No jacket or coat', 4, 0, 10, .5, '-'], ['cSand', 'Sandals', 4, 0, 10, .5, '-'], ['cShort', 'Shorts', 4, 0, 10, .5, '-'], ['cSkirt', 'Skirt or mini dress', 1, 0, 10, .5, '-'], ['cSwim', 'Swimwear', 15, 0, 20, 1, '-']]],
   mild: ['Mild weather', '', [['mSwim', 'Swimwear', 6, 0, 20, 1, '-']]],
@@ -3240,7 +3240,7 @@ const SETS = {
   look: ['Colors and prints', 'Neutrals, denim, navy, gold and silver don’t count as strong colors.', [['colMax', 'Strong colors allowed', 2, 0, 6, 1, 'n'], ['colOver', 'Each strong color over that', 1.2, 0, 10, .2, '-'], ['prMax', 'Prints allowed', 1, 0, 4, 1, 'n'], ['prOver', 'Each print over that', 2, 0, 10, .5, '-']]],
   tags: ['Occasion and mood', 'For every two items that share a tag.', [['occ', 'Same occasion', .5, 0, 5, .1, '+'], ['mood', 'Same mood', .3, 0, 5, .1, '+']]],
   free: ['Which unstyled item is next', 'The item with the most points gets an outfit.', [['fSeas', 'Tagged for other seasons', 3, 0, 10, .5, '-'], ['fNone', 'No season tag', 1, 0, 10, .5, '-'], ['fHad', 'Each time it was in a rec for unstyled items', 2, 0, 10, .5, '-'], ['fCold', 'Shorts, tanks or sandals when it’s cold', 2, 0, 10, .5, '-'], ['fRand', 'Luck, up to', 2, 0, 10, .5, '+']]],
-  idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n']]],
+  idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n'], ['whole', 'Idea used with no swaps', 1, 0, 5, .5, '+']]],
   back: ['When no AI idea fits', 'How often the app adds these when it puts an outfit together by itself.', [['bDress', 'Dress or jumpsuit', 20, 0, 100, 5, '%'], ['bCold', 'Jacket when it’s cold', 95, 0, 100, 5, '%'], ['bMild', 'Jacket when it’s mild', 55, 0, 100, 5, '%'], ['bWarm', 'Jacket when it’s warm', 8, 0, 100, 5, '%'], ['bAcc', 'Accessory', 45, 0, 100, 5, '%'], ['bBag', 'Bag, if no accessory', 40, 0, 100, 5, '%']]],
   luck: ['Luck', 'Only for outfits the app puts together by itself, so they aren’t always the same.', [['luck', 'Random points, up to', .8, 0, 5, .2, '+']]],
   on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
@@ -3525,7 +3525,7 @@ async function makeRecs(mix) {
       for (const idea of ideas[n] || []) {
         const l = idea.ids.map(PIECE).filter(Boolean); if (l.length !== idea.ids.length || (slot.f && !idea.ids.includes(slot.f))) continue;
         const whole = !l.some(i => busy.has(i.id)), fit = whole ? l : mendIdea(l, slot, cx, mind, busy), v = fit && recCheck(fit, cx, mind, busy); if (!v) continue;
-        const s = taste(fit, cx, mind) + v.score + (whole ? 1 : 0); if (!best || s > best.s) best = { l: fit, v, s, idea: whole || (l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why)) ? idea : null }; // words about a swapped piece go
+        const s = taste(fit, cx, mind) + v.score + (whole ? cfg().whole : 0); if (!best || s > best.s) best = { l: fit, v, s, idea: whole || (l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why)) ? idea : null }; // words about a swapped piece go
       }
       best = best || localIdea(slot, cx, mind, busy); if (!best) continue;
       let lay; try { lay = await layFor(best.l.map(i => i.id)); } catch (e) { continue; }
