@@ -3845,7 +3845,7 @@ function whoCard() {
 }
 function overview() {
   const card = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<div class="ov"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${pctCard()}${rateCard()}${whoCard()}</div>${activity()}</div>`;
+  return `<div class="ov"><dl class="kp">${card(ITEMS.length === 1 ? 'Item' : 'Items', ITEMS.length)}${card(OUTFITS.length === 1 ? 'Outfit' : 'Outfits', OUTFITS.length)}${card(isDesk() ? WISH.length === 1 ? 'Wishlist item' : 'Wishlist items' : 'Wishlist', WISH.length)}</dl><div class="cds">${whoCard()}${rateCard()}${pctCard()}</div>${activity()}</div>`;
 }
 /* activity: everything added or rated, newest first */
 const PER = 20, EVENTS = { closet: ['Added to closet', 'closet'], outfit: ['Outfit created', 'outfit'], wish: ['Added to wishlist', 'wish'] };
