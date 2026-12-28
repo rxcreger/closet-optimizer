@@ -888,7 +888,11 @@ body:not(.desk) .hm-rec .bnr{order:-1}
 .rp img{position:absolute;transform:translate(-50%,-50%);height:auto;display:block}
 .rtag{position:absolute;right:12px;top:12px;z-index:1;display:inline-flex;align-items:center;gap:6px;height:28px;max-width:calc(100% - 16px);padding:0 10px;border-radius:999px;color:#262626;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
 .rtag svg{flex:none;display:block;width:18px;height:18px}
-.rtag.today{background:#B9AE82}.rtag.free{background:#DFB4A0}.rtag.combo{background:#A5D5F0}
+.rtag.today{background:#B9AE82}.rtag.free{background:#DFB4A0}.rtag.combo{background:#A5D5F0}.rtag.ai{background:#C0F0D4}.rtag.me{background:#F0D9A0}
+/* outfit tiles: the tag has its own band above the picture, so it never covers a piece */
+.ph.by{display:block;aspect-ratio:auto;padding-top:40px;background:var(--card)}
+.ph.by img.full{position:static;display:block;height:auto;aspect-ratio:3/4}
+@media(max-width:599px){.ph.by{padding-top:34px}.ph.by .rtag{right:8px;top:8px;height:26px;padding:0 8px;gap:4px;font-size:12px}}
 .st-tags{display:flex;flex-wrap:wrap;gap:6px}
 .st-tag{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
 div.whys h3{margin:0 0 6px;font:500 14px/20px var(--sans)}
@@ -2705,13 +2709,14 @@ const piecesOf = o => (o.lay || []).map(p => ITEMS.find(i => i.id === p.i)).filt
 // Colors follow the pieces, so a color corrected on a piece shows up on its outfits too, unless they were edited on the outfit itself (cf)
 function outfitColors(o) { if (o.cf) return o.c || []; const l = piecesOf(o); return l.length ? [...new Set(l.flatMap(i => i.c))] : o.c || []; }
 const outfitHay = o => [o.ti, ...(o.o || []), ...(o.m || []), ...(o.sn || []), ...(o.t || []), ...outfitColors(o), ...piecesOf(o).flatMap(i => [titleOf(i), i.b, i.s, LABEL[i.g]])].join(' ').toLowerCase();
+const byTag = o => { if (!recsKnown()) return ''; const v = OFACETS.by(o)[0]; return `<span class="rtag ${v}">${T18(IP[v])}${byLabel(v)}</span>`; };
 function renderOutfits() {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   const wait = OF.by.length > 0 && !recsKnown(); // who made what isn't known yet
   const list = wait ? [] : OUTFITS.filter(o => { const h = outfitHay(o); return words.every(w => h.includes(w)) && passFilters(o, OF, OFACETS); })
     .sort((a, b) => (new Date(a.a) - new Date(b.a)) * (OF.sort === 'old' ? 1 : -1));
   paintFilterButton();
-  $('grid').innerHTML = list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('');
+  $('grid').innerHTML = list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph by">${byTag(o)}<img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('');
   const narrowed = !!q || nSel({ ...OF, sort: 'new' }) > 0;
   $('empty').hidden = list.length > 0;
   $('emptyp').textContent = !OUTFITS.length ? 'No outfits yet.' : !wait ? 'No outfits match that.' : stLoaded ? 'This didn’t load. Refresh the page to try again.' : 'Loading…';
@@ -3178,6 +3183,8 @@ const IP = {
   love: 'M5.28 13.03L8.38 7.35C9.49 7.35 10.27 8.21 10.27 9.25V11.74H14.4C15.34 11.74 16.03 12.6 15.86 13.55L14.91 19.48C14.74 20.34 14.05 20.94 13.19 20.94H5.28ZM5.28 13.03H1.84V20.94H5.28M12.43 4.25C13.38 4.43 14.07 5.2 14.07 6.15V8.64H18.2C19.14 8.64 19.83 9.5 19.66 10.45L18.97 14.83',
   back: 'M15 5L8 12L15 19', fwd: 'M9 5L16 12L9 19', x: 'M6 6L18 18M18 6L6 18', check: 'M5 12.5L9.5 17L19 7.5', minus: 'M5 12H19', plus: 'M12 5V19M5 12H19',
   pen: 'M12 20H21M16.5 3.5C16.8978 3.10217 17.4374 2.87868 18 2.87868C18.5626 2.87868 19.1022 3.10217 19.5 3.5C19.8978 3.89782 20.1213 4.43739 20.1213 5C20.1213 5.56261 19.8978 6.10217 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z',
+  ai: 'M15 2l.539 2.392a5.39 5.39 0 0 0 4.07 4.07L22 9l-2.392.539a5.39 5.39 0 0 0-4.07 4.07L15 16l-.539-2.392a5.39 5.39 0 0 0-4.07-4.07L8 9l2.392-.539a5.39 5.39 0 0 0 4.07-4.07zM7 12l.385 1.708a3.85 3.85 0 0 0 2.907 2.907L12 17l-1.708.385a3.85 3.85 0 0 0-2.907 2.907L7 22l-.385-1.708a3.85 3.85 0 0 0-2.907-2.907L2 17l1.708-.385a3.85 3.85 0 0 0 2.907-2.907z', // who made an outfit
+  me: 'M20 21c0-2.267 0-3.4-.407-4.29a4.5 4.5 0 0 0-2.086-2.154c-.876-.436-2.007-.556-4.28-.55L10.772 14c-2.273 0-3.378.107-4.244.528a4.48 4.48 0 0 0-2.135 2.2C4 17.606 4 18.738 4 21M16 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0',
   lock: 'M5.5 10.5h13v9h-13zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14v2', bricks: 'M7 3H20V7H7ZM4 10H17V14H4ZM7 17H20V21H7Z',
   skirt: 'M7.5 3.5H16.5V6.5H7.5ZM7.5 6.5L3.5 19.2C8.8 21.2 15.2 21.2 20.5 19.2L16.5 6.5M12 11.5V17',
   closet: 'M6 3.429H18A1.714 1.714 0 0 1 19.714 5.143V17.143A1.714 1.714 0 0 1 18 18.857H6A1.714 1.714 0 0 1 4.286 17.143V5.143A1.714 1.714 0 0 1 6 3.429ZM4.286 15.429H19.714M12 3.429V15.429M9.429 9.429V10.286M14.571 9.429V10.286M6.857 18.857V20.571M17.143 18.857V20.571',
@@ -3245,7 +3252,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { if (OF.by.length) render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (tab === 'home' || tab === 'stats') { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
