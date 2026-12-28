@@ -813,7 +813,7 @@ html:not(.owner) .avbtn,html.owner .signin{display:none}
 header.sub1{padding:4px 16px 12px}
 html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=home] main{display:none}
 .titlebar{border-bottom:1px solid var(--line);min-height:48px}
-.titlebar .ptabs{margin:0;border:0}
+.titlebar .ptabs{align-self:flex-end;margin:0;border:0} /* the chosen tab's underline touches the line under the row */
 .titlebar .addbtn{height:36px;padding:0 16px;font-size:14px;margin-bottom:4px}
 #wcount{display:none;font-size:14px;line-height:20px;color:var(--ink2)}
 html[data-tab=wishlist] #wcount{display:block}html[data-tab=wishlist] .titlebar{border:0}html[data-tab=wishlist] #ctabs{display:none}
@@ -1012,20 +1012,21 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 body:not(.desk) .a-t .chs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 .tb{border:1px solid var(--line);background:var(--card)}
 .ar{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px;color:inherit;text-decoration:none}
-.desk .ar{grid-template-columns:44px minmax(0,1fr) 200px 170px;gap:16px;padding:6px 16px}
+.desk .ar{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 160px 150px;gap:16px;padding:6px 16px}
+@media(max-width:1023px){.desk .ar{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 150px 60px;gap:12px}.desk .ad i{display:none}}
 .ar + .ar{border-top:1px solid var(--line)}
 .ar.hd{padding-top:8px;padding-bottom:8px}
 @media(hover:hover){a.ar:hover{background:var(--page)}}
 .ar .cut{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ar .t{font-size:14px;line-height:20px;font-weight:500}
-.acm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:2px 0 4px;font-size:14px;line-height:20px}
+.acm{margin-top:2px;font-size:14px;line-height:20px}.desk .acm{max-width:320px;margin:0} /* one line; the whole comment is in the tooltip and in the rating */
 .ath{position:relative;display:block;width:44px;height:44px;background:#fff;border:1px solid var(--line);overflow:hidden}
 .ath>img{width:100%;height:100%;object-fit:contain;padding:2px;display:block}
 .ath .rp{width:32px;height:42px;margin:0 auto;aspect-ratio:auto}
 .ae{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px}
 .ae svg{flex:none;display:block}
 body:not(.desk) .ae{gap:6px;margin-top:2px;font-size:12px;line-height:16px;color:var(--ink2)}
-.ad{text-align:right;font-size:14px;line-height:20px;color:var(--ink2);white-space:nowrap}body:not(.desk) .ad{font-size:12px;line-height:16px}
+.ad i{font-style:normal}.ad{text-align:right;font-size:14px;line-height:20px;color:var(--ink2);white-space:nowrap}body:not(.desk) .ad{font-size:12px;line-height:16px}
 .a-f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:4px 2px 4px 12px;border-top:1px solid var(--line);font-size:14px;line-height:20px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .desk .a-f{min-height:56px;padding:4px 10px 4px 16px}
 .a-f nav{display:flex;align-items:center;gap:4px}
@@ -3786,12 +3787,12 @@ function activity() {
   const n = Math.max(1, Math.ceil(hit.length / PER)), p = acPage = Math.min(acPage, n - 1), show = hit.slice(p * PER, p * PER + PER);
   const row = a => {
     const d = new Date(a.at), th = a.r ? `<span class="ath">${recPic(a.r)}</span>` : `<span class="ath"><img src="${esc(imgOf(a.i))}" alt="" loading="lazy" decoding="async"></span>`;
-    const cm = a.cm ? `<span class="acm">“${esc(a.cm)}”</span>` : '', inner = th + (D ? `<span role="cell"><span class="t cut">${esc(a.title)}</span>${a.sub ? `<span class="c12 cut">${esc(a.sub)}</span>` : ''}${cm}</span><span class="ae" role="cell">${T18(a.ic)}${a.label}</span><span class="ad" role="cell">${day(d)}, ${fmtTime(d)}</span>` : `<span role="cell"><span class="t cut">${esc(a.title)}</span><span class="ae">${T18(a.ic)}<span class="cut">${esc([a.label, a.sub].filter(Boolean).join(' · '))}</span></span>${cm}</span><span class="ad" role="cell">${day(d)}</span>`);
+    const cm = a.cm ? `<span class="acm cut" title="${esc(a.cm)}">“${esc(a.cm)}”</span>` : '', inner = th + (D ? `<span role="cell"><span class="t cut">${esc(a.title)}</span>${a.sub ? `<span class="c12 cut">${esc(a.sub)}</span>` : ''}</span><span role="cell">${cm}</span><span class="ae" role="cell">${T18(a.ic)}${a.label}</span><span class="ad" role="cell">${day(d)}<i>, ${fmtTime(d)}</i></span>` : `<span role="cell"><span class="t cut">${esc(a.title)}</span><span class="ae">${T18(a.ic)}<span class="cut">${esc([a.label, a.sub].filter(Boolean).join(' · '))}</span></span>${cm}</span><span class="ad" role="cell">${day(d)}</span>`);
     return a.i ? `<a class="ar" role="row" href="#${esc(a.i.id)}">${inner}</a>` : owner ? `<a class="ar" role="row" href="#" data-do="rated" data-v="${a.r.id}">${inner}</a>` : `<div class="ar" role="row">${inner}</div>`;
   };
   const nums = n <= 7 ? [...Array(n).keys()] : p < 4 ? [0, 1, 2, 3, 4, -1, n - 1] : p > n - 5 ? [0, -1, n - 5, n - 4, n - 3, n - 2, n - 1] : [0, -1, p - 1, p, p + 1, -1, n - 1];
   return `<section class="act" id="act"><h2 class="h-sec">Activity</h2><div class="a-t"><label class="search${acQ ? ' has' : ''}">${T18('M17.5 11a6.5 6.5 0 1 1-13 0a6.5 6.5 0 0 1 13 0zM16 16L20 20')}<input type="search" id="acq" placeholder="Search activity" aria-label="Search activity" autocomplete="off" value="${esc(acQ)}"></label><div class="chs" role="group" aria-label="Event type" data-sc>${[['all', 'All'], ['rate', 'Outfit ratings'], ['outfit', 'Outfits created'], ['closet', 'Added to closet'], ['wish', 'Added to wishlist']].map(([k, l]) => pressChip('acType', k, l, acType === k)).join('')}</div></div>`
-    + `<div class="tb" role="table" aria-label="Activity">${show.length ? `<div class="ar hd c12" role="row"><span></span><span role="columnheader">Item or outfit</span>${D ? '<span role="columnheader">Event</span>' : ''}<span role="columnheader" style="text-align:right">Date</span></div>${show.map(row).join('')}<div class="a-f"><span aria-live="polite">${p * PER + 1}–${p * PER + show.length} of ${hit.length}</span>${n > 1 ? `<nav aria-label="Activity pages">${iconBtn('acGo', 'Previous page', IP.back, !p, `data-v="${p - 1}"`)}${nums.map(i => i < 0 ? '<span class="gap" aria-hidden="true">…</span>' : `<button type="button" class="pgb" data-do="acGo" data-v="${i}" aria-label="Page ${i + 1}"${i === p ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}${iconBtn('acGo', 'Next page', IP.fwd, p === n - 1, `data-v="${p + 1}"`)}</nav>` : ''}</div>`
+    + `<div class="tb" role="table" aria-label="Activity">${show.length ? `<div class="ar hd c12" role="row"><span></span><span role="columnheader">Item or outfit</span>${D ? '<span role="columnheader">Comment</span><span role="columnheader">Event</span>' : ''}<span role="columnheader" style="text-align:right">Date</span></div>${show.map(row).join('')}<div class="a-f"><span aria-live="polite">${p * PER + 1}–${p * PER + show.length} of ${hit.length}</span>${n > 1 ? `<nav aria-label="Activity pages">${iconBtn('acGo', 'Previous page', IP.back, !p, `data-v="${p - 1}"`)}${nums.map(i => i < 0 ? '<span class="gap" aria-hidden="true">…</span>' : `<button type="button" class="pgb" data-do="acGo" data-v="${i}" aria-label="Page ${i + 1}"${i === p ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}${iconBtn('acGo', 'Next page', IP.fwd, p === n - 1, `data-v="${p + 1}"`)}</nav>` : ''}</div>`
       : `<p class="none1">${acQ || acType !== 'all' ? 'No activity matches.<br><button type="button" class="lk t44" data-do="acClear">Clear search and filters</button>' : 'No activity yet.'}</p>`}</div></section>`;
 }
 DO.acType = v => { acType = v; acPage = 0; renderIns(); }; DO.acClear = () => { acType = 'all'; acQ = ''; acPage = 0; renderIns(); };
