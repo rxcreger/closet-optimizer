@@ -888,7 +888,7 @@ body:not(.desk) .hm-rec .bnr{order:-1}
 .rp img{position:absolute;transform:translate(-50%,-50%);height:auto;display:block}
 .rtag{position:absolute;right:12px;top:12px;z-index:1;display:inline-flex;align-items:center;gap:6px;height:28px;max-width:calc(100% - 16px);padding:0 10px;border-radius:999px;color:#262626;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
 .rtag svg{flex:none;display:block;width:18px;height:18px}
-.rtag.today{background:#B9AE82}.rtag.free{background:#DFB4A0}.rtag.combo{background:#A5D5F0}.rtag.ai{background:#C0F0D4}.rtag.me{background:#F0D9A0}
+.rtag.today{background:#B9AE82}.rtag.free{background:#DFB4A0}.rtag.combo{background:#A5D5F0}.rtag.ai{background:#C0F0D4}.rtag.assist{background:#A5D5F0}.rtag.me{background:#F0D9A0}
 /* outfit tiles: the tag has its own band above the picture, so it never covers a piece */
 .ph.by{display:block;aspect-ratio:auto;padding-top:40px;background:var(--card)}
 .ph.by img.full{position:static;display:block;height:auto;aspect-ratio:3/4}
@@ -1211,9 +1211,12 @@ const FACETS = { colors: i => i.c, tags: i => i.t, brands: i => i.b ? [i.b] : []
 const FNAMES = { cats: 'Categories', sort: 'Sort by', colors: 'Colors', tags: 'Tags', brands: 'Brands', fabrics: 'Materials', occ: 'Occasion', moods: 'Mood', seasons: 'Season', by: 'Created by', free: 'Not in an outfit' };
 // Outfits filter by their own tags. Seasons sit in the occasion list on pieces, and in their own field on outfits.
 const SEASONS = ['Winter', 'Spring', 'Summer', 'Fall'];
-const OFACETS = { colors: o => outfitColors(o), occ: o => o.o || [], moods: o => o.m || [], seasons: o => o.sn || [], by: o => [recOf(o) ? 'ai' : 'me'] };
-const BY = ['me', 'ai'], byLabel = v => v === 'ai' ? 'AI Created' : 'Made by ' + (owner ? 'me' : 'Becca');
+const OFACETS = { colors: o => outfitColors(o), occ: o => o.o || [], moods: o => o.m || [], seasons: o => o.sn || [], by: o => [madeBy(o)] };
+const BY = ['me', 'assist', 'ai'], byLabel = v => v === 'ai' ? 'AI Created' : v === 'assist' ? 'AI Assisted' : 'Made by ' + (owner ? 'me' : 'Becca');
 const recOf = o => ST.recs.find(r => r.ox === o.id || r.of === o.id); // the outfit rec behind an outfit, also when the outfit was changed since
+// Who made an outfit: no rec behind it = me; a rec with a swap, or with other items since = assist; the rest is just as the stylist made it = ai
+const layIds = l => (l || []).map(p => p.i).sort().join();
+const madeBy = o => { const r = recOf(o); return !r ? 'me' : (r.sx || []).length || layIds(o.lay) !== layIds(r.lay) ? 'assist' : 'ai'; };
 const recsKnown = () => stGot || ST.recs.length > 0; // without the recs, every outfit would look made by hand
 const SORTS = [['new', 'Last added'], ['old', 'First added']];
 const blankF = (sort = 'new') => ({ cats: [], colors: [], tags: [], brands: [], fabrics: [], occ: [], moods: [], free: false, sort });
@@ -3190,6 +3193,7 @@ const IP = {
   back: 'M15 5L8 12L15 19', fwd: 'M9 5L16 12L9 19', x: 'M6 6L18 18M18 6L6 18', check: 'M5 12.5L9.5 17L19 7.5', minus: 'M5 12H19', plus: 'M12 5V19M5 12H19',
   pen: 'M12 20H21M16.5 3.5C16.8978 3.10217 17.4374 2.87868 18 2.87868C18.5626 2.87868 19.1022 3.10217 19.5 3.5C19.8978 3.89782 20.1213 4.43739 20.1213 5C20.1213 5.56261 19.8978 6.10217 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z',
   ai: 'M15 2l.539 2.392a5.39 5.39 0 0 0 4.07 4.07L22 9l-2.392.539a5.39 5.39 0 0 0-4.07 4.07L15 16l-.539-2.392a5.39 5.39 0 0 0-4.07-4.07L8 9l2.392-.539a5.39 5.39 0 0 0 4.07-4.07zM7 12l.385 1.708a3.85 3.85 0 0 0 2.907 2.907L12 17l-1.708.385a3.85 3.85 0 0 0-2.907 2.907L7 22l-.385-1.708a3.85 3.85 0 0 0-2.907-2.907L2 17l1.708-.385a3.85 3.85 0 0 0 2.907-2.907z', // who made an outfit
+  assist: 'M18 21c0-2.267 0-3.4-.407-4.29a4.5 4.5 0 0 0-2.086-2.154c-.876-.436-2.007-.556-4.28-.55L8.772 14c-2.273 0-3.378.107-4.244.528a4.48 4.48 0 0 0-2.135 2.2C2 17.606 2 18.738 2 21M14 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0M19 1.5l.27 1.196a2.695 2.695 0 0 0 2.034 2.034L22.5 5l-1.196.27a2.695 2.695 0 0 0-2.034 2.034L19 8.5l-.27-1.196a2.695 2.695 0 0 0-2.034-2.034L15.5 5l1.196-.27a2.695 2.695 0 0 0 2.034-2.034z',
   me: 'M20 21c0-2.267 0-3.4-.407-4.29a4.5 4.5 0 0 0-2.086-2.154c-.876-.436-2.007-.556-4.28-.55L10.772 14c-2.273 0-3.378.107-4.244.528a4.48 4.48 0 0 0-2.135 2.2C4 17.606 4 18.738 4 21M16 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0',
   lock: 'M5.5 10.5h13v9h-13zM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14v2', bricks: 'M7 3H20V7H7ZM4 10H17V14H4ZM7 17H20V21H7Z',
   skirt: 'M7.5 3.5H16.5V6.5H7.5ZM7.5 6.5L3.5 19.2C8.8 21.2 15.2 21.2 20.5 19.2L16.5 6.5M12 11.5V17',
@@ -3854,12 +3858,8 @@ for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]
 }
 $('stats').addEventListener('keydown', e => { const h = e.target.closest('.hit'), k = { ArrowLeft: 'previousElementSibling', ArrowRight: 'nextElementSibling' }[e.key]; if (h && k && h[k] && h[k].matches('.hit')) { e.preventDefault(); h[k].focus(); } });
 DO.rtView = v => { rtView = v; renderIns(); };
-// Who made each outfit: no rec behind it = made by hand; a rec with a swap, or with other pieces since = changed; the rest is just as the stylist made it
-function whoMade() {
-  const ids = l => (l || []).map(p => p.i).sort().join(), n = [0, 0, 0];
-  OUTFITS.forEach(o => { const r = recOf(o); n[!r ? 0 : (r.sx || []).length || ids(o.lay) !== ids(r.lay) ? 1 : 2]++; });
-  return n;
-}
+// How many outfits were made each way, in the order of BY, so the numbers always match the tags on the Outfits tab
+const whoMade = () => { const by = OUTFITS.map(madeBy); return BY.map(k => by.filter(v => v === k).length); };
 const pctOf = (v, t) => v && v / t < .01 ? '<1%' : (v < t ? Math.min(99, Math.round(v / t * 100)) : 100) + '%'; // equal numbers always show the same %
 function whoCard() {
   const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ink'], ['AI, changed by ' + me, 'strong'], ['AI, no changes', 'stone']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
