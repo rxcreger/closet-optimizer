@@ -18,6 +18,7 @@ function cleanRec(raw) {
   if (!lay.length) return null;
   const r = { id: raw.id, d: raw.d, a: str(raw.a, 40), k: ['today', 'free', 'combo'].includes(raw.k) ? raw.k : 'combo', ti: str(raw.ti, 80) || 'Outfit rec', sn: list(raw.sn, 3, 20), o: list(raw.o, 3, 30), why: list(raw.why, 3, 160), lay };
   if (isItem(raw.f)) r.f = raw.f; // the unstyled item it was built around
+  if (raw.lv) r.lv = 1; // laid out without overlaps
   if (raw.wx) r.wx = { t: num(raw.wx.t, -80, 140, 60), ic: str(raw.wx.ic, 12) };
   if (raw.ru && isRule(raw.ru.id)) r.ru = { id: raw.ru.id, say: str(raw.ru.say, 200) };
   if (['love', 'like', 'no'].includes(raw.rt)) {
