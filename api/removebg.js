@@ -167,6 +167,62 @@ Reply with JSON only: {"cond":"","verb":"","what":""} or the ask form.`, gkey, 0
   return made ? res.status(200).json({ ok: true, rule: made }) : res.status(502).json({ ok: false, error: 'Could not read that rule' });
 }
 
+// { learn: { min, items: [[id, name, category, colors, tags, occasions]], rated: [{ ids, rt, rs, cm, sn }], rules, gone } }
+//   -> { ok, rules: [{ say, cond, verb, what, condIds, whatIds, from: [comment numbers] }] }  rules the owner's own comments point to
+async function stylistLearn(q, gkey, res) {
+  const items = (Array.isArray(q.items) ? q.items : []).slice(0, 500).filter(Array.isArray).map(i => [line(i[0], 8), line(i[1], 80), line(i[2], 50), list(i[3], 5).join('/'), list(i[4], 8).join('/'), list(i[5], 8).join('/')]);
+  const name = new Map(items.map(i => [i[0], i[1]])), ids = v => list(v, 200).filter(x => name.has(x)), min = Math.min(10, Math.max(2, Math.round(q.min) || 3));
+  const rated = (Array.isArray(q.rated) ? q.rated : []).slice(0, 60).filter(r => r && line(r.cm, 500));
+  if (!items.length || !rated.length) return res.status(400).json({ ok: false, error: 'Send items and comments' });
+  const said = { love: 'loved', like: 'liked', no: 'passed on' };
+  const ask = () => askJson(`A person rated outfits made from their own closet and wrote comments. Find the style rules their comments point to, so the next outfits are better.
+
+CLOSET (id | name | category | colors | tags | occasions)
+${items.map(i => i.join(' | ')).join('\n')}
+
+COMMENTS (number. what they thought of the outfit: its items; reasons they picked; what they wrote)
+${rated.map((r, n) => `${n + 1}. ${said[r.rt] || 'rated'}: ${ids(r.ids).map(id => `${id} ${name.get(id)}`).join(', ')}${list(r.rs, 8).length ? `; reasons: ${list(r.rs, 8).join(', ')}` : ''}; wrote: ${JSON.stringify(line(r.cm, 500))}`).join('\n')}
+
+RULES THEY ALREADY HAVE
+${list(q.rules, 100).map(r => '- ' + line(r, 420)).join('\n') || 'none'}
+
+RULES THEY TURNED DOWN. Do not suggest these or anything close to them.
+${list(q.gone, 100).map(r => '- ' + line(r, 80)).join('\n') || 'none'}
+
+How to read the comments:
+- Work out which items they say do not go together, and why: how dressy each one is, length and fit, color, season, or how plain or bold. The other items in that outfit are not the problem.
+- Never blame an item only because it was in several outfits they passed on. Never write a rule that leaves one item out of every outfit.
+- First write one note for every comment: which items were the problem and the general reason, such as "too dressy for casual pants", "long top hides high waist", "plain with plain", "two statement pieces", "summer with winter" or "red with silver". An empty note when it says nothing about what goes together.
+- Then group notes with the same general reason, also when the items and the words are different, and turn each group of at least ${min} comments into one rule about kinds of items. Look for every such group: too dressy and too casual next to each other is one reason, whichever item is the dressy one, and so are length and fit, plain and bold, color, and season. Leave out a comment that the rule would not have helped. A reason with fewer than ${min} comments is not a rule yet.
+- A comment on an outfit they loved shows what works. Never write a rule against it.
+- Skip what their rules already say, and comments about missing photos, wrong tags or repeats.
+
+For each rule, at most 4:
+say: the rule in plain words they would use, at most 12 words. It must say the same as cond, verb and what: "Don’t ..." only with out.
+cond: finishes "If ...". Use "an outfit has <kind of items>", or "the season is winter", "the weather is cold" or "the occasion is work", or two joined by " and ".
+verb: "out" (leave out) for things that clash, "pre" (prefer) for what to add or choose instead. Use "in" (include) only for a must.
+what: the kind of items to leave out or prefer, in plain words.
+condIds: ids of every item in the closet that cond's items mean (empty when cond names no items). whatIds: the same for what. Judge each item by its name, category, tags and occasions, and list only clear cases. For the comments in from, the items that were the problem must be in these lists.
+from: the numbers of the comments that support it. With out, each of those outfits has an item from condIds and another from whatIds. With pre or in, it has one from condIds and none from whatIds.
+Reply with JSON only: {"notes":["1: ..."],"rules":[{"say":"","cond":"","verb":"","what":"","condIds":[],"whatIds":[],"from":[]}]}`, gkey, 0.2);
+  const find = s => {
+    if (!s || !Array.isArray(s.rules)) return null;
+    const rules = s.rules.slice(0, 4).filter(r => r && ['in', 'out', 'pre'].includes(r.verb) && line(r.say, 200) && line(r.cond, 200) && line(r.what, 200)).map(r => ({
+      say: line(r.say, 200).replace(/\.+$/, '').replace(/'/g, '’'), cond: line(r.cond, 200).replace(/^if\s+/i, '').replace(/[.,]+$/, '').replace(/'/g, '’'), verb: r.verb, what: line(r.what, 200).replace(/\.+$/, '').replace(/'/g, '’'),
+      condIds: ids(r.condIds), whatIds: ids(r.whatIds), from: [...new Set((Array.isArray(r.from) ? r.from : []).map(Number).filter(n => Number.isInteger(n) && n > 0 && n <= rated.length))] })).filter(r => r.from.length >= min);
+    // Checked against the outfits themselves: all but one of the comments must be on an outfit the rule would have changed, and a loved outfit never counts
+    const helps = (r, n) => {
+      const l = ids(rated[n - 1].ids), a = r.condIds.length ? l.filter(id => r.condIds.includes(id)) : l, b = l.filter(id => r.whatIds.includes(id));
+      if ((r.condIds.length && !a.length)) return false;
+      return r.verb !== 'out' ? !b.length : r.condIds.length ? b.some(id => a.some(x => x !== id)) : b.length > 0;
+    };
+    return rules.map(r => ({ ...r, from: r.from.filter(n => rated[n - 1].rt !== 'love') })).filter(r => r.from.length >= min && r.from.filter(n => helps(r, n)).length >= r.from.length - 1 && r.whatIds.length > 1);
+  };
+  let rules = find(await ask()); if (!rules || !rules.length) rules = find(await ask()) || rules; // now and then it misses a pattern the first time
+  if (!rules) return res.status(502).json({ ok: false, error: 'Could not read the comments' });
+  return res.status(200).json({ ok: true, rules });
+}
+
 async function suggest(body, gkey, res) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
   if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
@@ -209,6 +265,7 @@ module.exports = async (req, res) => {
     let body; try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
     if (Array.isArray(body.outfit)) return await suggestOutfit(body, gkey, res);
     if (body.stylist && typeof body.stylist === 'object') return await stylistRecs(body.stylist, gkey, res);
+    if (body.learn && typeof body.learn === 'object') return await stylistLearn(body.learn, gkey, res);
     if (body.rule !== undefined) return await stylistRule(body, gkey, res);
     if (body.options) return suggest(body, gkey, res);
     const redo = body.redo && typeof body.redo === 'object' ? body.redo : null;

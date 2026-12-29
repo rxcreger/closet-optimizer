@@ -3244,7 +3244,7 @@ const ruleParts = r => r.also ? [r, { ...r.also, id: r.id, say: r.say, on: r.on 
 const ruleDo = p => p.verb === 'opt' ? `${p.what} is optional` : `${VERB[p.verb]} ${p.what}`;
 const ruleLine = r => r.also && r.also.cond === r.cond ? endDot(`If ${r.cond}, then ${ruleDo(r)} and ${ruleDo(r.also)}`) : ruleParts(r).map(p => endDot(`If ${p.cond}, then ${ruleDo(p)}`)).join(' ').replace(/(\. If) an outfit has/, '$1 it has');
 
-const ST0 = { recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, trial: false };
+const ST0 = { recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null, trial: false };
 // Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Settings shows and edits them all, so nothing about picking is hidden in the code.
 // Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch. Only what was changed is saved (ST.cfg).
 const SETS = {
@@ -3638,25 +3638,53 @@ function dailyRecs() {
   makeRecs(m);
 }
 
-/* rules suggested by ratings: 3 (a setting) that share a pattern make a suggestion, once the day's recs are reviewed */
+/* rules suggested by ratings: 3 (a setting) that share a pattern make a suggestion, once the day's recs are reviewed.
+   Counting finds swaps, colors and pairs that were loved. What didn't work is read from the comments by the AI (readComments): an item that was in several passed outfits isn't a reason by itself. */
 function ratedPatterns() {
   const rated = ST.recs.filter(r => r.rt), out = [], n = (m, k, r) => m.set(k, [...(m.get(k) || []), r]);
-  const swaps = new Map(), items = new Map(), pairs = new Map(), goods = new Map();
+  const swaps = new Map(), pairs = new Map(), goods = new Map();
   rated.forEach(r => {
     (r.sx || []).forEach(([a, b]) => { const x = PIECE(a), y = PIECE(b); if (x && y && x.s && y.s && x.s !== y.s) n(swaps, x.s.toLowerCase() + '|' + y.s.toLowerCase(), r); });
     const l = itemsOf(r.lay);
-    if (r.rt === 'no') { l.forEach(i => n(items, i.id, r)); if ((r.rs || []).includes('Colors')) [...new Set(l.flatMap(i => i.c.slice(0, 1)))].sort().forEach((c, x, a) => a.slice(x + 1).forEach(d => n(pairs, c + '|' + d, r))); }
+    if (r.rt === 'no' && !r.cm && (r.rs || []).includes('Colors')) { [...new Set(l.flatMap(i => i.c.slice(0, 1)))].sort().forEach((c, x, a) => a.slice(x + 1).forEach(d => n(pairs, c + '|' + d, r))); }
     if (r.rt === 'love') { const t = l.filter(i => ['tops', 'bottoms', 'outerwear', 'dresses', 'shoes'].includes(i.g) && i.s); t.forEach((a, x) => t.slice(x + 1).forEach(b => n(goods, [a.s.toLowerCase(), b.s.toLowerCase()].sort().join('|'), r))); }
   });
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50), top = m => [...m].filter(x => x[1].length >= cfg().minr).sort((a, b) => b[1].length - a[1].length);
-  const loved = rated.filter(r => r.rt === 'love');
   top(swaps).slice(0, 3).forEach(([k, r]) => { const [a, b] = k.split('|'); out.push(mkRule('p-sw-' + slug(k), `Pick ${b} over ${a}`, 'it’s any outfit rec', 'pre', b, `You swapped ${a} for ${b} in ${r.length} outfits.`)); });
-  top(items).filter(([id]) => !loved.some(r => r.lay.some(p => p.i === id))).slice(0, 2).forEach(([id, r]) => { const w = pieceWord(PIECE(id)); out.push({ ...mkRule('p-no-' + id, `Leave out the ${w}`, 'it’s any outfit rec', 'out', 'the ' + w, `You passed on ${r.length} outfits with ${isPlural(PIECE(id)) ? 'them' : 'it'}.`), sel: { what: [id] } }); });
   top(pairs).slice(0, 2).forEach(([k, r]) => { const [a, b] = k.split('|'); out.push(mkRule('p-co-' + slug(k), `Don’t pair ${a.toLowerCase()} with ${b.toLowerCase()}`, `an outfit has ${a.toLowerCase()} items`, 'out', `${b.toLowerCase()} items`, `You passed on ${r.length} outfits with both and picked “Colors”.`)); });
   top(goods).slice(0, 1).forEach(([k, r]) => { const [a, b] = k.split('|'); if (a !== b) out.push(mkRule('p-lo-' + slug(k), `Pair ${a} with ${b}`, `an outfit has ${a}`, 'pre', b, `You loved ${r.length} outfits with both.`)); });
   return out.map(r => ({ ...r, fresh: true }));
 }
-function suggestions() { const have = new Set([...(ST.rules || RULES0).map(r => r.id), ...ST.gone]); return (newRecs().some(r => r.d === todayKey()) ? [] : ratedPatterns()).filter(r => !have.has(r.id)); }
+const dayReviewed = () => !newRecs().some(r => r.d === todayKey());
+function suggestions() { const have = new Set([...(ST.rules || RULES0).map(r => r.id), ...ST.gone]); return (dayReviewed() ? [...((ST.sug && ST.sug.l) || []).map(r => ({ ...r, fresh: true })), ...ratedPatterns()] : []).filter(r => !have.has(r.id)); }
+// Settings asks the AI to read the comments: one request, only when a comment was added or changed since the last time
+const commented = () => ST.recs.filter(r => r.rt && r.cm).slice(0, 60);
+const commentKey = () => { let h = 7; for (const c of cfg().minr + '|' + commented().map(r => r.id + r.rt + r.cm).join('|')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+let reading = false, readTried = '';
+async function readComments() {
+  const k = commentKey();
+  if (reading || !owner || !stGot || !cfg().aiSay || !dayReviewed() || readTried === k || (ST.sug && ST.sug.k === k) || commented().length < cfg().minr) return;
+  reading = true; readTried = k; if (tab === 'settings') renderSet();
+  try {
+    const l = commented(), brief = i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o];
+    const j = await Promise.race([rvApi('/api/removebg', { learn: { min: cfg().minr, items: ITEMS.map(brief), rated: l.map(r => ({ ids: r.lay.map(p => p.i), rt: r.rt, rs: r.rs || [], cm: r.cm, sn: r.sn || [] })), rules: ownRules().map(r => r.say + ' (' + ruleLine(r) + ')'), gone: ST.gone.filter(x => /^c-/.test(x)).map(x => x.slice(2).replace(/-/g, ' ')) } }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 40000))]);
+    const seen = new Set(), out = (j.rules || []).map(x => {
+      const from = [...new Set(x.from)].filter(n => l[n - 1]), rule = mkRule('c-' + x.say.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 56).replace(/^-|-$/g, ''), x.say, x.cond, x.verb, x.what, `${from.length} of your comments, like “${cut(l[(from[0] || 1) - 1].cm, 110)}”`), sel = {};
+      if (from.length < cfg().minr || seen.has(rule.id)) return null; seen.add(rule.id);
+      // The words decide which items a rule covers, so new uploads count too. When the words miss what the AI meant, its own list is used.
+      for (const p of ['cond', 'what']) { const ids = (x[p + 'Ids'] || []).filter(id => PIECE(id)), c = covers(rule, p); if (ids.length && ids.filter(id => c.includes(id)).length < Math.max(ids.length, c.length) / 2) sel[p] = ids; }
+      const full = Object.keys(sel).length ? { ...rule, sel } : rule;
+      if (rule.verb !== 'out') return full;
+      // Items worn that way in an outfit they made, liked or loved are fine, so the rule leaves those alone
+      const cond = covers(full, 'cond'), what = covers(full, 'what'), fine = new Set([...OUTFITS, ...ST.recs.filter(r => r.rt === 'love' || r.rt === 'like')].map(o => (o.lay || []).map(p => p.i)).filter(o => o.some(id => cond.includes(id))).flatMap(o => o.filter(id => what.includes(id) && !cond.includes(id)))), left = what.filter(id => !fine.has(id));
+      if (!fine.size) return full;
+      return left.length < what.length / 2 ? null : { ...full, sel: { ...sel, what: left } };
+    }).filter(r => r && !(r.verb === 'out' && covers(r, 'what').length === 1 && /any outfit/i.test(r.cond))); // never "leave out this one item"
+    if (owner && k === commentKey()) stSave({ set: { sug: { k, l: out } } });
+  } catch (e) {}
+  reading = false; if (tab === 'settings' && !shOpen) renderSet();
+}
+const cut = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, '') + '…';
 // Two rules disagree when one asks for what the other leaves out, or both ask for different things in the same place
 function clashOf(rule, all) {
   const r = rule, rules = all.flatMap(ruleParts); if (r.verb === 'opt') return null;
@@ -3978,7 +4006,7 @@ DO.acGo = v => { acPage = +v; renderIns(); $('act').scrollIntoView({ block: 'sta
 $('stats').addEventListener('input', e => { if (e.target.id === 'acq') { acQ = e.target.value; acPage = 0; renderIns(); } });
 
 /* ---- Settings: style rules, and every number behind the outfit recs ---- */
-const renderSet = () => { if (tab === 'settings') repaint($('settings'), settingsPage()); };
+const renderSet = () => { if (tab === 'settings') { repaint($('settings'), settingsPage()); readComments(); } };
 const penBtn = (act, l, v, more = '') => `<button type="button" class="ib x44" data-do="${act}" data-v="${v}" title="Edit" aria-label="${esc(l)}" ${more}>${T18(IP.pen)}</button>`;
 function settingsPage() {
   const rules = ownRules().filter(r => owner || r.on), sug = owner ? suggestions() : [], sum = ST.mix.reduce((a, b) => a + b, 0);
@@ -3986,6 +4014,7 @@ function settingsPage() {
     : `<div class="rr v" role="row"><div role="cell"><div class="say">${esc(r.say)}</div><div class="lin">${esc(ruleLine(r))}</div></div></div>`;
   const val = (l, v) => `<div class="vl"><span>${l}</span><span>${v}</span></div>`;
   let h = '';
+  if (reading && !sug.length) h += '<div class="bnr" style="padding:14px 16px" role="status"><p>Reading your comments for rules…</p></div>';
   if (sug.length) h += `<div class="bnr" style="padding:6px 8px 6px 16px"><p>${plural(sug.length, 'suggested rule')}</p><button type="button" class="sb ter" data-do="revOpen" aria-haspopup="dialog">Review</button></div>`;
   const old = CLASH && owner && rules.find(r => r.id === CLASH.old);
   if (old) h += `<section class="clash" aria-label="Rules that disagree"><h2>These two rules disagree</h2><div class="two"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="c12">New</div><div class="say">${esc(CLASH.rule.say)}</div><div class="lin">${esc(ruleLine(CLASH.rule))}</div></div>${penBtn('clashEdit', 'Edit new rule', '')}</div><div><div class="c12">Old</div><div class="say">${esc(old.say)}</div><div class="lin">${esc(ruleLine(old))}</div></div></div><div class="chs" role="group" aria-label="Keep">${pressChip('clashPick', 'new', 'Keep the new one', CLASH.keep !== 'old')}${pressChip('clashPick', 'old', 'Keep the old one', CLASH.keep === 'old')}</div><div><button type="button" class="sb pri" data-do="clashSave">Save</button></div></section>`;
@@ -4002,7 +4031,7 @@ function settingsPage() {
       set(`${w.iMin} to ${w.iMax} items per outfit`, 'Counts shoes, bags and accessories', pen('items per outfit', 'size')),
       set('What counts as cold and warm', `Cold: below ${ST.cold}°, Warm: above ${ST.warm}°, Mild: anything between`, penBtn('pkOpen', 'Edit what counts as cold and warm', 'temps', 'aria-haspopup="dialog"')),
       set(`Unrated recs stay on Home for ${plural(days, 'day')}`, 'Today’s Outfit leaves the next day', pen('how long unrated recs stay', 'keep')),
-      set(`${w.minr} ratings with the same pattern suggest a rule`, 'You approve it before it’s used', pen('when a rule is suggested', 'sugg')),
+      set(`${w.minr} ratings with the same pattern suggest a rule`, 'The AI reads your comments to find what didn’t go together. You approve a rule before it’s used', pen('when a rule is suggested', 'sugg')),
       ...LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), lock(r)))]);
     h += box('How the AI scores outfit recs', 'The scoring is trained on you: every rating and swap changes the points. Outfits that break a rule are dropped, and the highest score wins.', ['rate', 'pref', 'fresh', 'cold', 'mild', 'warm', 'seas', 'look', 'tags', 'free', 'luck'].map(pts));
     const n = k => ST.recs.filter(r => r.rt === k).length, said = ST.recs.filter(r => r.rt && ((r.rs || []).length || r.cm)).length, swaps = ST.recs.reduce((a, r) => a + (r.rt ? (r.sx || []).length : 0), 0), ai = (k, l, sub) => set(l, sub, flip(k, 'The AI reads: ' + l));
@@ -4081,7 +4110,7 @@ DO.ruleSense = v => { W.sense = +v; drawSt(); }; DO.ruleWords = () => { W.step =
 DO.ruleVerb = v => { W.r.verb = v; drawSt(); }; DO.ruleVerb2 = v => { W.r.also = { ...W.r.also, verb: v }; drawSt(); }; DO.ruleOne = () => { delete W.r.also; drawSt(); };
 DO.ruleSee = p => { W.part = p; W.all = false; W.shown = new Set(covers(W.r, p)); W.step = 'items'; drawSt(); $('stsh').querySelector('.sh-b').scrollTop = 0; }; DO.ruleAll = () => { W.all = true; drawSt(); };
 DO.ruleItem = id => { const l = covers(W.r, W.part); if (l.length === 1 && l[0] === id) return; W.r.sel = { ...W.r.sel, [W.part]: l.includes(id) ? l.filter(x => x !== id) : [...l, id] }; drawSt(); };
-DO.ruleDel = () => { const id = W.r.id; closeSt(); setRules(ownRules().filter(r => r.id !== id), /^p-/.test(id) ? [...ST.gone, id] : null, ['Rule deleted', '']); };
+DO.ruleDel = () => { const id = W.r.id; closeSt(); setRules(ownRules().filter(r => r.id !== id), /^[pc]-/.test(id) ? [...ST.gone, id] : null, ['Rule deleted', '']); };
 function takeRule(r) { // a new rule, unless it disagrees with one that's already on
   const o = clashOf(r, ownRules().filter(x => x.id !== r.id && x.on));
   if (o && !CLASH) { setClash({ rule: strip(r), old: o.id }); return false; }
