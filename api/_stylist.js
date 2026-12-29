@@ -22,7 +22,7 @@ function cleanRec(raw) {
   if (raw.wx) r.wx = { t: num(raw.wx.t, -80, 140, 60), ic: str(raw.wx.ic, 12) };
   if (raw.ru && isRule(raw.ru.id)) r.ru = { id: raw.ru.id, say: str(raw.ru.say, 200) };
   if (['love', 'like', 'no'].includes(raw.rt)) {
-    Object.assign(r, { rt: raw.rt, at: str(raw.at, 40), rs: list(raw.rs, 8, 40), cm: String(raw.cm ?? '').trim().slice(0, 500) });
+    Object.assign(r, { rt: raw.rt, at: str(raw.at, 40), rs: list(raw.rs, 12, 40), cm: String(raw.cm ?? '').trim().slice(0, 500) });
     if (raw.pv) r.pv = 1; // the comment is private
     if (raw.hd) r.hd = 1; // hidden from visitors
     if (raw.sw) r.sw = str(raw.sw, 120);
