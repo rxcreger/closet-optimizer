@@ -970,7 +970,9 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .pc span{position:relative;display:block;width:100%;aspect-ratio:3/4;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .pc span img{position:absolute;inset:0;width:100%;height:100%;padding:6px;object-fit:contain}
 .pc i{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff}.pc i svg{width:12px;height:12px}.pc small{font:400 12px/16px var(--sans);color:var(--ink2)}
-.lab-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lab-r .lk{flex:none}
+.lab-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lab-r .lk{flex:none}.lab-r .lab{flex:1}
+.pcs.slide{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;-webkit-overflow-scrolling:touch}.pcs.slide::-webkit-scrollbar{display:none}.pcs.slide .pc{flex:none;width:calc((100% - 32px)/4.35)}
+.desk .side .pcs.slide{margin:0 -20px;padding:0 20px}.pcs-go{display:flex;align-self:center;margin:-8px -8px 0 0}
 .pc[aria-pressed=true]{font-weight:500}.pc[aria-pressed=true] span{box-shadow:inset 0 0 0 2px var(--pri)}
 .ta{display:block;width:100%;padding:10px 12px;border:1px solid var(--strong);border-radius:0;background:var(--card);color:var(--ink);font:400 16px/22px var(--sans);resize:none}
 .ta:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}.ta::placeholder{color:var(--muted)}
@@ -3710,11 +3712,16 @@ function renderHome() {
 }
 // Redraws a part of the page and keeps the keyboard on the same button
 function repaint(box, html) {
-  const a = document.activeElement, on = a && box.contains(a) && a.dataset.do ? [a.dataset.do, a.dataset.v] : null, sc = [...box.querySelectorAll('[data-sc]')].map(e => [e.scrollTop, e.scrollLeft]);
+  const a = document.activeElement, on = a && box.contains(a) && a.dataset.do ? [a.dataset.do, a.dataset.v] : null, sc = new Map([...box.querySelectorAll('[data-sc]')].map((e, n) => [e.dataset.sc || n, [e.scrollTop, e.scrollLeft]]));
   box.innerHTML = html;
-  box.querySelectorAll('[data-sc]').forEach((e, n) => { if (sc[n]) [e.scrollTop, e.scrollLeft] = sc[n]; });
+  box.querySelectorAll('[data-sc]').forEach((e, n) => { const at = sc.get(e.dataset.sc || n); if (at) [e.scrollTop, e.scrollLeft] = at; });
+  rowEnds();
   if (on) { const l = [...box.querySelectorAll('[data-do]')], b = l.find(e => e.dataset.do === on[0] && e.dataset.v === on[1] && !e.disabled) || l.find(e => e.dataset.do === on[0] && !e.disabled); if (b) b.focus({ preventScroll: true }); }
 }
+// Rows that scroll sideways: their arrows turn off at either end
+const rowOf = id => document.querySelector(`.pcs.slide[data-sc="${id}"]`);
+function rowEnds() { document.querySelectorAll('.pcs-go .ib').forEach(b => { const [id, by] = b.dataset.v.split('|'), e = rowOf(id); if (e) b.disabled = +by < 0 ? e.scrollLeft < 4 : e.scrollLeft > e.scrollWidth - e.clientWidth - 4; }); }
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('slide')) rowEnds(); }, true);
 const DO = {}; // what the buttons on Home, Insights and their sheets do: data-do="name" data-v="value"
 [$('home'), $('stats'), $('settings'), $('stsh')].forEach(box => box.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled && DO[b.dataset.do]) { e.preventDefault(); DO[b.dataset.do](b.dataset.v, b); } }));
 
@@ -3753,9 +3760,9 @@ const stTgl = (act, l, on) => `<div class="tgr"><span>${l}</span><button type="b
 /* rating a rec */
 let R = null; // the open rating: { id, past, rt, rs, cm, hd, items: picked to change, opt: { out: what could replace it }, sw: { out: in }, saved }
 const recLay = () => REC(R.id).lay.map(p => R.sw[p.i] || p.i);
-function swapsFor(id) { // the closet's best other pieces of that kind
+function swapsFor(id) { // every other piece of that kind in the closet, the best match first
   const cx = dayContext(), mind = stylistMind(), me = PIECE(id), rest = recLay().filter(x => x !== (R.sw[id] || id)).map(PIECE), isJ = i => subIs(i, /jewel/);
-  return usable().filter(i => i.g === me.g && i.id !== id && !rest.includes(i) && (me.g !== 'accessories' || isJ(i) === isJ(me))).map(i => { const l = [...rest, i], c = { ...cx, o: outfitOcc(l) }, v = ruleCheck(l, c); return [taste(l, cx, mind) + v.score - (v.ok ? 0 : 20), i]; }).sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
+  return usable().filter(i => i.g === me.g && i.id !== id && !rest.includes(i)).map(i => { const l = [...rest, i], c = { ...cx, o: outfitOcc(l) }, v = ruleCheck(l, c); return [taste(l, cx, mind) + v.score - (v.ok ? 0 : 20) - (me.g === 'accessories' && isJ(i) !== isJ(me) ? 40 : 0), i]; }).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 const pcBtn = (act, i, on, v = i.id, sw = '') => `<button type="button" class="pc" data-do="${act}" data-v="${v}" aria-pressed="${!!on}"><span><img src="${esc(imgOf(i))}" alt="" loading="lazy" decoding="async">${sw ? `<i>${T18(IP.check)}</i>` : ''}</span>${esc(shortTitle(i))}${sw ? '<small>Swapped</small>' : ''}</button>`;
 const inOutfits = r => !!r.of && (OUTFITS.some(o => o.id === r.of) || ofBusy.has(r.of));
@@ -3776,7 +3783,7 @@ function drawRate() {
   if (!R.past && R.rt === 'like') {
     b += `<div><h3 class="lab">Tap all the items you want to change</h3><div class="pcs">${r.lay.map(p => { const i = PIECE(R.sw[p.i] || p.i); return i ? pcBtn('pickItem', i, R.items.includes(p.i), p.i, R.sw[p.i]) : ''; }).join('')}</div></div>`;
     // every picked item keeps its own row, the last one picked on top
-    R.items.forEach(id => { const cut = PIECE(id), on = R.sw[id], rest = recLay(), l = cut ? (R.opt[id] = R.opt[id] || swapsFor(id)).filter(i => i.id === on || !rest.includes(i.id)) : []; if (l.length) b += `<div><div class="lab-r"><h3 class="lab">Swap the ${esc(pieceWord(cut))} for</h3>${on ? `<button type="button" class="lk" data-do="undoSwap" data-v="${id}">Undo swap</button>` : ''}</div><div class="pcs">${l.map(i => pcBtn('pickSwap', i, on === i.id, id + '|' + i.id)).join('')}</div></div>`; });
+    R.items.forEach(id => { const cut = PIECE(id), on = R.sw[id], rest = recLay(), l = cut ? (R.opt[id] = R.opt[id] || swapsFor(id)).filter(i => i.id === on || !rest.includes(i.id)) : []; if (l.length) b += `<div><div class="lab-r"><h3 class="lab">Swap the ${esc(pieceWord(cut))} for</h3>${on ? `<button type="button" class="lk" data-do="undoSwap" data-v="${id}">Undo swap</button>` : ''}${isDesk() && l.length > 4 ? `<div class="pcs-go">${iconBtn('rowGo', 'Previous items', IP.back, false, `data-v="${id}|-1"`)}${iconBtn('rowGo', 'More items', IP.fwd, false, `data-v="${id}|1"`)}</div>` : ''}</div><div class="pcs slide" data-sc="${id}" role="group" aria-label="${plural(l.length, 'item')} to pick from, scrolls sideways">${l.map(i => pcBtn('pickSwap', i, on === i.id, id + '|' + i.id)).join('')}</div></div>`; });
   } else if (R.rt) b += `<div class="chs" role="group" aria-label="${R.rt === 'no' ? 'What’s off' : 'What works'}">${chipsOf.map(c => pressChip('pickWhy', c, c, R.rs.includes(c))).join('')}</div>`;
   b += `<div><label class="lab" for="rcm" style="display:block">Comment</label><textarea class="ta" id="rcm" rows="2" maxlength="500" placeholder="Add a comment">${esc(R.cm)}</textarea></div>${R.past ? `<div>${stTgl('hd', 'Hide outfit from visitors', R.hd)}</div>` : ''}`;
   const like = !R.past && R.rt === 'like';
@@ -3788,7 +3795,8 @@ DO.rated = id => { const r = REC(id); if (!r || !owner) return; R = { id, past: 
 DO.reRate = k => { if (R.rt !== k) { R.rs = []; R.rt = k; R.saved = k === 'love' ? true : k === 'no' ? false : R.saved; } drawSt(); };
 DO.addIt = () => { R.saved = true; drawSt(); };
 DO.pickWhy = v => { R.rs = R.rs.includes(v) ? R.rs.filter(x => x !== v) : [...R.rs, v]; drawSt(); };
-DO.pickItem = v => { R.items = R.items.includes(v) ? R.items.filter(x => x !== v) : [v, ...R.items]; drawSt(); };
+DO.pickItem = v => { R.items = R.items.includes(v) ? R.items.filter(x => x !== v) : [v, ...R.items]; drawSt(); const e = R.sw[v] && rowOf(v), on = e && e.querySelector('[aria-pressed=true]'); if (on) { e.scrollLeft = on.offsetLeft - e.offsetLeft - 60; rowEnds(); } };
+DO.rowGo = v => { const [id, by] = v.split('|'), e = rowOf(id); if (e) e.scrollBy({ left: +by * e.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
 DO.pickSwap = v => { const [out, into] = v.split('|'); if (R.sw[out] === into) delete R.sw[out]; else R.sw[out] = into; drawSwaps(); };
 DO.undoSwap = id => { delete R.sw[id]; drawSwaps(); };
 DO.hd = () => { R.hd = !R.hd; drawSt(); };
