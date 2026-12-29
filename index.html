@@ -326,7 +326,9 @@ body:not(.desk) .dw > .dhead.acts{margin:0;padding:16px max(16px,calc(50% - 320p
 .ptabs ~ .rows{border-top:0;margin-top:0}
 .rows[hidden]{display:none}
 #dstats .row{grid-template-columns:130px minmax(0,1fr)}
-.sfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px;padding:16px 0}
+.sfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px;padding:0 0 16px}
+#dstats dl{margin:0}
+#dstats h3{margin:24px 0 16px;font:400 20px/26px var(--serif)}
 .rows{border-top:1px solid var(--line);margin-top:12px}
 .row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:14px 0;line-height:22px;border-bottom:1px solid var(--line);align-items:start}
 .row dt{font-weight:500}
@@ -634,7 +636,7 @@ body:not(.desk) .oc-col .ov-foot{position:sticky;bottom:0;z-index:2;background:v
 <button type="button" class="mkout owner-only" id="mkout">Create Outfit</button></div>
 <div class="ptabs dtabs" role="tablist" aria-label="Piece details"><button type="button" class="ptab" role="tab" id="d-about" data-tab="about" aria-selected="true" aria-controls="drows">About</button><button type="button" class="ptab" role="tab" id="d-stats" data-tab="stats" aria-selected="false" aria-controls="dstats" tabindex="-1">Stats</button></div>
 <dl class="rows" id="drows" role="tabpanel" aria-labelledby="d-about"></dl>
-<dl class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></dl>
+<div class="rows" id="dstats" role="tabpanel" aria-labelledby="d-stats" hidden></div>
 <div class="wacts owner-only" id="wacts" hidden><button type="button" class="wbtn owner-only" id="wadd">Add to wardrobe</button><button type="button" class="wbtn pri owner-only" id="wsave" disabled>Save changes</button></div>
 <div class="wacts owner-only" id="pacts" hidden><button type="button" class="wbtn wcan">Cancel</button><button type="button" class="wbtn pri" id="psave" disabled>Save changes</button></div>
 <div class="wacts owner-only" id="oacts" hidden><button type="button" class="wbtn wcan">Cancel</button><button type="button" class="wbtn pri" id="osave" disabled>Save changes</button></div>
@@ -1498,7 +1500,7 @@ setTab(tab);
 function fillStats(i) {
   const d = new Date(i.a || IMPORT_AT);
   const list = outfitsWith(i);
-  $('dstats').innerHTML = row('Date uploaded', fmtDay(d)) + row('Outfits', String(list.length)) + (list.length ? `<div class="sfits">${list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('')}</div>` : '');
+  $('dstats').innerHTML = `<dl>${row('Date uploaded', fmtDay(d))}</dl><h3>${list.length} ${list.length === 1 ? 'Outfit' : 'Outfits'}</h3>` + (list.length ? `<div class="sfits">${list.map(o => `<a class="tile" href="#${esc(o.id)}"><span class="ph"><img src="${esc(o.u)}" class="full" alt="" loading="lazy" decoding="async"></span><span class="nm">${esc(o.ti)}</span></a>`).join('')}</div>` : '');
 }
 function setDetailTab(t) {
   selTabs(document.querySelector('.dtabs'), t);
