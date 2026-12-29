@@ -181,7 +181,7 @@ CLOSET (id | name | category | colors | tags | occasions)
 ${items.map(i => i.join(' | ')).join('\n')}
 
 COMMENTS (number. what they thought of the outfit: its items; reasons they picked; what they wrote)
-${rated.map((r, n) => `${n + 1}. ${said[r.rt] || 'rated'}: ${ids(r.ids).map(id => `${id} ${name.get(id)}`).join(', ')}${list(r.rs, 8).length ? `; reasons: ${list(r.rs, 8).join(', ')}` : ''}; wrote: ${JSON.stringify(line(r.cm, 500))}`).join('\n')}
+${rated.map((r, n) => `${n + 1}. ${said[r.rt] || 'rated'}: ${ids(r.ids).map(id => `${id} ${name.get(id)}`).join(', ')}${list(r.rs, 12).length ? `; reasons: ${list(r.rs, 12).join(', ')}` : ''}; wrote: ${JSON.stringify(line(r.cm, 500))}`).join('\n')}
 
 RULES THEY ALREADY HAVE
 ${list(q.rules, 100).map(r => '- ' + line(r, 420)).join('\n') || 'none'}
@@ -190,7 +190,7 @@ RULES THEY TURNED DOWN. Do not suggest these or anything close to them.
 ${list(q.gone, 100).map(r => '- ' + line(r, 80)).join('\n') || 'none'}
 
 How to read the comments:
-- Work out which items they say do not go together, and why: how dressy each one is, length and fit, color, season, or how plain or bold. The other items in that outfit are not the problem.
+- Work out which items they say do not go together, and why: how dressy each one is, the occasion each one is for, length and fit, color, season, or how plain or bold. The other items in that outfit are not the problem.
 - Never blame an item only because it was in several outfits they passed on. Never write a rule that leaves one item out of every outfit.
 - First write one note for every comment: which items were the problem and the general reason, such as "too dressy for casual pants", "long top hides high waist", "plain with plain", "two statement pieces", "summer with winter" or "red with silver". An empty note when it says nothing about what goes together.
 - Then group notes with the same general reason, also when the items and the words are different, and turn each group of at least ${min} comments into one rule about kinds of items. Look for every such group: too dressy and too casual next to each other is one reason, whichever item is the dressy one, and so are length and fit, plain and bold, color, and season. Leave out a comment that the rule would not have helped. A reason with fewer than ${min} comments is not a rule yet.

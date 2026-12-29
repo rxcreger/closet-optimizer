@@ -3565,7 +3565,7 @@ async function tidyRecs() {
 // What the AI gets: the closet, the rules, and the parts of Becca's history that are on in "What the AI reads"
 function stylistAsk(slots, cx, taken) {
   const w = cfg(), used = usedPieces(), rated = ST.recs.filter(r => r.rt), name = id => { const i = PIECE(id); return i ? `${id} ${titleOf(i)}` : id; };
-  const looks = (rt, on) => !on ? [] : rated.filter(r => r.rt === rt).map(r => ({ ids: r.lay.map(p => p.i), why: [...(w.aiSwap ? (r.sx || []).map(([a, b]) => `they swapped out ${name(a)} for ${name(b)}`) : []), ...(w.aiSay ? [...(r.rs || []).map(x => x === 'Wrong season' && r.sn && r.sn[0] ? `${x} for ${r.sn[0].toLowerCase()}` : x), r.cm] : [])].filter(Boolean).join('. ') }));
+  const looks = (rt, on) => !on ? [] : rated.filter(r => r.rt === rt).map(r => ({ ids: r.lay.map(p => p.i), why: [...(w.aiSwap ? (r.sx || []).map(([a, b]) => `they swapped out ${name(a)} for ${name(b)}`) : []), ...(w.aiSay ? [...(r.rs || []).map(x => x === 'Wrong season' && r.sn && r.sn[0] ? `${x} for ${r.sn[0].toLowerCase()}` : x === 'Occasion mismatch' ? 'Occasion mismatch: the items are for different occasions' : x), r.cm] : [])].filter(Boolean).join('. ') }));
   return {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
@@ -3700,7 +3700,7 @@ function clashOf(rule, all) {
 
 /* ---- Home: outfit recs to rate, and the past ones ---- */
 const RATE = { no: ['Not for me', IP.no, 'Not for me'], like: ['Like it', IP.like, 'Liked'], love: ['Love it', IP.love, 'Loved'] };
-const WHYNO = ['Colors', 'Proportions', 'Too dressy', 'Too casual', 'Wrong for the weather', 'Wrong season', 'Too close to one I have', 'Not me'], WHYLOVE = ['Colors', 'Proportions', 'The mood', 'Right for the occasion', 'Wouldn’t have thought of it', 'So me'];
+const WHYNO = ['Colors', 'Proportions', 'Too dressy', 'Too casual', 'Occasion mismatch', 'Wrong for the weather', 'Wrong season', 'Too close to one I have', 'Not me'], WHYLOVE = ['Colors', 'Proportions', 'The mood', 'Right for the occasion', 'Wouldn’t have thought of it', 'So me'];
 const moreMix = () => { const w = cfg(); return [w.mToday, w.mFree, w.mCombo]; };
 const REC = id => ST.recs.find(r => r.id === id);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, listOf = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
