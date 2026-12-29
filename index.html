@@ -867,7 +867,7 @@ body:not(.desk):not(.rvopen):not(.ocopen).stickrate #detail[hidden]~.rv-toast{bo
 .desk .hm-in{max-width:1040px;margin:0 auto;gap:40px;padding-bottom:40px}
 .hm-rec{display:flex;flex-direction:column;gap:12px}
 .desk .hm-rec{flex-direction:row;gap:48px;align-items:flex-start}
-.desk .hm-rec>.rp{flex:0 1 480px}
+.desk .hm-rec>.rpt{flex:0 1 480px}
 .hm-d{display:contents}
 .desk .hm-d{flex:1 1 340px;max-width:480px;display:flex;flex-direction:column;gap:16px}
 body:not(.desk) .hm-rec .bnr{order:-1}
@@ -886,6 +886,7 @@ body:not(.desk) .hm-rec .bnr{order:-1}
 /* an outfit rec's picture: its pieces laid out like the outfit canvas */
 .rp{position:relative;display:block;width:100%;aspect-ratio:3/4;background:#fff;overflow:hidden}
 .rp img{position:absolute;transform:translate(-50%,-50%);height:auto;display:block}
+.rpt{position:relative;display:block;padding-top:44px;background:#fff}
 .rtag{position:absolute;right:12px;top:12px;z-index:1;display:inline-flex;align-items:center;gap:6px;height:28px;max-width:calc(100% - 16px);padding:0 10px;border-radius:999px;color:#262626;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
 .rtag svg{flex:none;display:block;width:18px;height:18px}
 .rtag.today{background:#B9AE82}.rtag.free{background:#DFB4A0}.rtag.combo{background:#A5D5F0}.rtag.ai{background:#C0F0D4}.rtag.assist{background:#A5D5F0}.rtag.me{background:#F0D9A0}
@@ -929,7 +930,7 @@ body:not(.desk) .stick{position:sticky;bottom:var(--navh);z-index:4;margin:0 -16
 .desk .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
 .pt1{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:0;border:0;background:none;color:var(--ink);font:400 14px/20px var(--sans);text-align:left;cursor:pointer}
 div.pt1{cursor:default}
-.pt1 .rp{margin-bottom:6px}
+.pt1 .rpt{padding-top:40px;margin-bottom:6px}body:not(.desk) .pt1 .rpt{padding-top:36px}
 .pt1 .rtag{right:8px;top:8px;padding:0 8px;gap:4px}
 body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .pt1 b{display:flex;align-items:center;gap:6px;font-weight:500}
@@ -3291,7 +3292,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); tidyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
@@ -3483,13 +3484,71 @@ function dressRec(slot, l, v, cx, idea) { // the words around the picture
   if (!ti) ti = localIdeas(l).names[0] || 'New combo';
   return { ti: ti.slice(0, 80), why, sn: seasonsFor(l, cx), o: outfitOcc(l), ...(ru ? { ru: { id: ru.id, say: ru.say } } : {}) };
 }
-// Lays pieces out like the outfit canvas does; needs their photos for the sizes
-async function layFor(ids) {
-  const l = ids.map(PIECE).filter(Boolean).sort((a, b) => LAYER.indexOf(a.g) - LAYER.indexOf(b.g)), out = [];
-  for (const i of l) { const pic = await loadPic(i.id); if (pic) { const p = place(i.id, pic, out); delete p.l; if (i.g === 'accessories') p.y = l.some(x => x.g === 'bags') ? .22 : .6; // clear of the label at the top right
-    out.push({ ...p, x: +p.x.toFixed(4), y: +p.y.toFixed(4), w: +p.w.toFixed(4) }); } }
-  if (out.length < l.length) throw new Error('A photo didn’t load');
-  return out;
+/* How a rec's picture is laid out: tops and bottoms (or a dress) down the left, everything else down the right. No two pieces
+   overlap, none touches an edge, and each is as big as its share of the room allows. Sizes are in canvas widths, so the canvas is 1 x 4/3. */
+const SHARE = { tops: .8, bottoms: 1.1, dresses: 1.6, jumpsuits: 1.6, swimwear: 1, outerwear: 1.4, shoes: .5, bags: .45, accessories: .2, other: .5 }; // how much of the room each kind gets
+const COLUMNS = [['tops', 'swimwear', 'dresses', 'jumpsuits', 'bottoms'], ['outerwear', 'other', 'accessories', 'bags', 'shoes']], EDGE = .04, APART = .03; // top to bottom
+// The ways to stack pieces in one column, with one or two side by side in a row (a jacket always gets its own row)
+function stacksOf(l) {
+  if (!l.length) return [[]];
+  const out = stacksOf(l.slice(1)).map(t => [[l[0]], ...t]);
+  return l.length > 1 && l[0].g !== 'outerwear' ? [...out, ...stacksOf(l.slice(2)).map(t => [[l[0], l[1]], ...t])] : out;
+}
+function fillColumn(l, W, H) { // l: [{ i, g, r: width / height, s: share }]
+  const tall = x => Math.min(x.w / x.p.r, x.p.g === 'accessories' ? .34 / Math.max(1, x.p.r) : 9); // how tall a piece can get; jewelry stays smaller than the clothes
+  let best = null;
+  for (const rows of stacksOf(l)) for (const cut of rows.some(r => r[1]) ? [.3, .4, .5, .6, .7] : [1]) {
+    const cells = rows.map(r => r[1] ? r.map((p, n) => ({ p, w: (W - APART) * (n ? 1 - cut : cut) })) : [{ p: r[0], w: W }]);
+    const share = cells.map(c => c.reduce((t, x) => t + x.p.s, 0)), cap = cells.map(c => Math.max(...c.map(tall))), h = [];
+    // every row gets its share of the height; what a row is too narrow to use goes to the others
+    let left = H - APART * (rows.length - 1), open = rows.map((_, n) => n);
+    while (open.length) {
+      const all = open.reduce((t, n) => t + share[n], 0), full = open.filter(n => cap[n] <= left * share[n] / all);
+      if (!full.length) { open.forEach(n => { h[n] = left * share[n] / all; }); left = 0; break; }
+      full.forEach(n => { h[n] = cap[n]; }); left -= full.reduce((t, n) => t + cap[n], 0); open = open.filter(n => !full.includes(n));
+    }
+    const put = cells.map((c, n) => c.map(x => { const w = Math.min(tall(x), h[n]) * x.p.r; return { ...x, pw: w, ph: w / x.p.r }; }));
+    const score = put.flat().reduce((t, x) => t + x.p.s * Math.log(x.pw * x.ph), 0);
+    if (!best || score > best.score) best = { score, put, h, left: Math.max(0, left) };
+  }
+  return best;
+}
+function arrange(list) { // list: [{ i, g, r }] -> [{ i, x, y, w }] in the same order
+  const cols = COLUMNS.map(gs => list.filter(p => gs.includes(p.g)).map(p => ({ ...p, s: SHARE[p.g] })).sort((a, b) => gs.indexOf(a.g) - gs.indexOf(b.g))), H = 4 / 3 - EDGE * 2, room = 1 - EDGE * 2;
+  let best = null;
+  if (!cols[0].length || !cols[1].length) best = { at: [EDGE, EDGE], w: [room, room], c: cols.map(l => fillColumn(l, room, H)) };
+  else for (let k = 25; k <= 75; k++) {
+    const a = (room - APART) * k / 100, w = [a, room - APART - a], c = cols.map((l, n) => fillColumn(l, w[n], H)), score = c[0].score + c[1].score;
+    if (!best || score > best.score) best = { score, at: [EDGE, EDGE + a + APART], w, c };
+  }
+  const out = new Map();
+  best.c.forEach(({ put, h, left }, n) => {
+    const gap = put.length > 1 ? Math.min(left / (put.length + 1), n ? left : .05) : 0; let y = EDGE + (left - gap * (put.length - 1)) / 2;
+    put.forEach((row, k) => {
+      let x = best.at[n] + (best.w[n] - row.reduce((t, c) => t + c.w, 0) - APART * (row.length - 1)) / 2;
+      row.forEach(c => { out.set(c.p.i, { i: c.p.i, x: +(x + c.w / 2).toFixed(4), y: +((y + h[k] / 2) * .75).toFixed(4), w: +(Math.floor(c.pw * 1e4) / 1e4).toFixed(4) }); x += c.w + APART; });
+      y += h[k] + APART + gap;
+    });
+  });
+  return list.map(p => out.get(p.i));
+}
+async function layFor(ids) { // needs the photos for the sizes
+  const l = ids.map(PIECE).filter(Boolean).sort((a, b) => LAYER.indexOf(a.g) - LAYER.indexOf(b.g)), list = [];
+  for (const i of l) { const pic = await loadPic(i.id); if (!pic) throw new Error('A photo didn’t load'); list.push({ i: i.id, g: SHARE[i.g] ? i.g : 'other', r: pic.r }); }
+  return arrange(list);
+}
+// Recs made before this layout get it once (lv: 1 marks the ones that have it). Outfits already saved from them stay as they are.
+let tidying = false;
+async function tidyRecs() {
+  if (tidying || !owner || !stGot || making || shOpen) return;
+  tidying = true; const recs = {};
+  for (const r of ST.recs.filter(r => !r.lv && itemsOf(r.lay).length === r.lay.length)) {
+    try { const m = new Map((await layFor(r.lay.map(p => p.i))).map(p => [p.i, p])); recs[r.id] = r.lay.map(p => m.get(p.i)); } catch (e) {}
+    if (oc.hidden && !making) pics.clear();
+  }
+  tidying = false; const next = {};
+  for (const id in recs) { const r = REC(id); if (r && !r.lv && r.lay.length === recs[id].length && r.lay.every((p, n) => p.i === recs[id][n].i)) next[id] = { ...r, lay: recs[id], lv: 1 }; } // unless it was changed meanwhile
+  if (owner && Object.keys(next).length) { stSave({ recs: next }); if (tab === 'home' && !shOpen) renderHome(); }
 }
 // What the AI gets: the closet, the rules, and the parts of Becca's history that are on in "What the AI reads"
 function stylistAsk(slots, cx, taken) {
@@ -3542,7 +3601,7 @@ async function makeRecs(mix) {
       let lay; try { lay = await layFor(best.l.map(i => i.id)); } catch (e) { continue; }
       if (once) best.l.forEach(i => taken.add(i.id)); for (const s of [mind.sets, mind.today]) s.push(best.l.map(i => i.id)); best.l.forEach(i => mind.seen.add(i.id));
       const id = 'r' + (at + n).toString(36) + Math.random().toString(36).slice(2, 5);
-      recs[id] = { id, d: day, a: new Date(at + n).toISOString(), k: slot.k, ...(slot.f ? { f: slot.f } : {}), ...dressRec(slot, best.l, best.v, cx, best.idea), ...(slot.k === 'today' && cx.t != null ? { wx: { t: cx.t, ic: cx.w.ic || '' } } : {}), lay }; made++;
+      recs[id] = { id, d: day, a: new Date(at + n).toISOString(), k: slot.k, ...(slot.f ? { f: slot.f } : {}), ...dressRec(slot, best.l, best.v, cx, best.idea), ...(slot.k === 'today' && cx.t != null ? { wx: { t: cx.t, ic: cx.w.ic || '' } } : {}), lay, lv: 1 }; made++;
     }
     if (oc.hidden) pics.clear();
     if (made && owner) stSave({ recs });
@@ -3612,7 +3671,7 @@ function recTag(r) {
     : r.k === 'free' ? [seed && seed.s === 'Skirts' ? T18(IP.skirt) : catIcon(seed ? seed.g : 'tops'), 'Unstyled ' + (seed ? typeWord(seed) : 'item')] : [T18(IP.bricks), 'New combo'];
   return `<span class="rtag ${r.k}">${ic}${l}</span>`;
 }
-const recPic = (r, tag) => `<span class="rp" role="img" aria-label="${esc(itemsOf(r.lay).map(titleOf).join(', '))}">${r.lay.map(p => { const i = PIECE(p.i); return i ? `<img src="${esc(imgOf(i))}" alt="" decoding="async" style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.w * 100}%">` : ''; }).join('')}${tag ? recTag(r) : ''}</span>`;
+const recPic = (r, tag) => (tag ? `<span class="rpt">${recTag(r)}` : '') + `<span class="rp" role="img" aria-label="${esc(itemsOf(r.lay).map(titleOf).join(', '))}">${r.lay.map(p => { const i = PIECE(p.i); return i ? `<img src="${esc(imgOf(i))}" alt="" decoding="async" style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.w * 100}%">` : ''; }).join('')}</span>${tag ? '</span>' : ''}`;
 const recWhy = r => `<div class="whys"><h3>Reasoning:</h3><ul class="why" role="list">${r.why.map(w => `<li>${esc(w)}</li>`).join('')}${r.ru ? `<li>Style rule used: <button type="button" class="lk" data-do="toRules">${esc(r.ru.say)}</button></li>` : ''}</ul></div>`;
 const recTags = r => { const l = [...r.sn, ...r.o]; return l.length ? `<div class="st-tags">${l.map(t => `<span class="st-tag">${esc(t)}</span>`).join('')}</div>` : ''; };
 const rateButtons = (on, act) => `<div class="rates" role="group" aria-label="Your rating">${Object.entries(RATE).map(([k, [l, ic]]) => `<button type="button" class="sb" data-do="${act}" data-v="${k}" ${act === 'rate' ? 'aria-haspopup="dialog"' : `aria-pressed="${on === k}"`}>${T18(ic)}${l}</button>`).join('')}</div>`;
@@ -3700,11 +3759,11 @@ function swapsFor(id) { // the closet's best other pieces of that kind
 }
 const pcBtn = (act, i, on, v = i.id, sw = '') => `<button type="button" class="pc" data-do="${act}" data-v="${v}" aria-pressed="${!!on}"><span><img src="${esc(imgOf(i))}" alt="" loading="lazy" decoding="async">${sw ? `<i>${T18(IP.check)}</i>` : ''}</span>${esc(shortTitle(i))}${sw ? '<small>Swapped</small>' : ''}</button>`;
 const inOutfits = r => !!r.of && (OUTFITS.some(o => o.id === r.of) || ofBusy.has(r.of));
-// The rec's picture with the swaps in it, each piece laid out by its own photo
+// The rec's picture with the swaps in it, laid out again so the new pieces fit
 async function laySwaps(r, sw) {
-  let lay = r.lay;
-  for (const [out, into] of Object.entries(sw)) { const rest = lay.filter(p => p.i !== out), old = lay.find(p => p.i === out); let p = { ...old, i: into }; try { const q = place(into, await loadPic(into), rest); p = PIECE(into).g === 'accessories' ? { ...old, i: into, w: +q.w.toFixed(4) } : { i: into, x: +q.x.toFixed(4), y: +q.y.toFixed(4), w: +q.w.toFixed(4) }; } catch (e) {} lay = lay.map(x => x === old ? p : x); }
-  return lay;
+  if (!Object.keys(sw).length) return r.lay;
+  const ids = r.lay.map(p => sw[p.i] || p.i);
+  try { const m = new Map((await layFor(ids)).map(p => [p.i, p])); return ids.map((id, n) => m.get(id) || r.lay[n]); } catch (e) { return r.lay.map((p, n) => ({ ...p, i: ids[n] })); }
 }
 const swapLay = r => shOpen === 'rate' && R && R.id === r.id && R.lay || r.lay;
 async function drawSwaps() { const d = R, r = REC(d.id), n = d.n = (d.n || 0) + 1; drawSt(); const lay = await laySwaps(r, d.sw); if (R === d && d.n === n && shOpen === 'rate') { d.lay = lay; drawSt(); renderHome(); } }
