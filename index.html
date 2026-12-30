@@ -2369,6 +2369,53 @@ const OCCSYNC = mkSync('occasions', 'occasions', 'wd-occasions', OCS, v => Array
 const MOODSYNC = mkSync('moods', 'moods', 'wd-moods', MDS, v => Array.isArray(v), (i, v) => v.join('|') === i.m.join('|'), (i, v) => { i.m = noSexy(v); });
 const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES.includes(v), (i, v) => v === i.z, (i, v) => { i.z = v; });
 
+// Tags Becca approved in the Closet tag fixer: { item: [[occasions and seasons], [moods]] }. Saved once, the first time the closet opens signed in.
+// An item whose occasions or moods were already saved on the server, or changed here, keeps those.
+const TAGFILL = { v: '1', items: {
+  w1: [["Date night", "Semi formal", "Lounge", "Party", "Winter", "Spring", "Fall"], ["Romantic", "Sophisticated", "Playful", "Relaxed", "Adventurous"]],
+  w101: [["Beach/swim", "Casual", "Everyday", "Summer"], ["Playful", "Happy"]],
+  w104: [["Party", "Festival", "Club", "Date day", "Night out", "Brunch", "Spring", "Summer"], ["Playful", "Confident", "Happy"]],
+  w11: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Adventurous"]],
+  w168: [["Casual", "Work", "Everyday", "Winter", "Fall"], ["Relaxed"]],
+  w169: [["Casual", "Brunch", "Date day", "Everyday", "Date night", "Party", "Lounge", "Winter", "Spring", "Summer", "Fall"], ["Romantic", "Relaxed"]],
+  w18: [["Casual", "Everyday", "Spring", "Summer"], ["Relaxed"]],
+  w29: [["Casual", "Date day", "Beach/swim", "Spring", "Summer"], ["Playful", "Happy"]],
+  w3: [["Casual", "Everyday", "Winter", "Fall"], ["Sophisticated", "Creative"]],
+  w32: [["Casual", "Sporty", "Festival", "Dance", "Party", "Winter", "Fall"], ["Adventurous", "Playful", "Relaxed"]],
+  w36: [["Party", "Date night", "Night out", "Winter", "Fall"], ["Sophisticated", "Confident"]],
+  w37: [["Party", "Night out", "Date night", "Lounge", "Semi formal", "Winter", "Spring", "Fall"], ["Confident", "Creative"]],
+  w38: [["Date night", "Brunch", "Wedding", "Night out", "Festival", "Dance", "Professional", "Eveningwear", "Party", "Club", "Lounge", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Romantic"]],
+  w41: [["Casual", "Brunch", "Date day", "Work", "Professional", "Everyday", "Semi formal", "Spring", "Summer", "Fall"], ["Playful", "Happy"]],
+  w43: [["Date day", "Brunch", "Everyday", "Casual", "Semi formal", "Spring", "Summer"], ["Playful", "Happy"]],
+  w5: [["Casual", "Everyday", "Work", "Winter", "Spring", "Fall"], ["Relaxed"]],
+  w54: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Sophisticated"]],
+  w85: [["Casual", "Everyday", "Semi formal", "Date night", "Winter", "Spring", "Summer", "Fall"], ["Confident", "Adventurous"]],
+  w92: [["Casual", "Festival", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Adventurous", "Edgy"]],
+  w97: [["Date day", "Brunch", "Date night", "Party", "Semi formal", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Romantic", "Creative", "Sophisticated"]],
+  w99: [["Casual", "Lounge", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Sophisticated"]]
+} };
+let filling = false;
+async function fillTags() {
+  if (filling || !owner || store.get('wd-tagfill') === TAGFILL.v) return;
+  filling = true;
+  try {
+    const get = f => fetch('/api/' + f, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => j[f] || Promise.reject(0));
+    const saved = await Promise.all([get('occasions'), get('moods')]), todo = [];
+    for (const [id, vals] of Object.entries(TAGFILL.items)) {
+      const i = ITEMS.find(x => x.id === id); if (!i) continue;
+      [OCCSYNC, MOODSYNC].forEach((S, n) => {
+        if (id in saved[n] || id in S.pend) return;
+        S.all[id] = S.pend[id] = vals[n]; i[n ? 'm' : 'o'] = [...vals[n]]; i.h = hay(i); todo.push([S, id]);
+      });
+    }
+    OCCSYNC.save(); MOODSYNC.save(); store.set('wd-tagfill', TAGFILL.v); // what doesn't get through now stays pending and is sent on the next visit
+    if (todo.length) { render(); if (cur && !$('detail').hidden) fillRows(cur); }
+    for (const [S, id] of todo) await S.push(id, false);
+  } catch (e) {} // tried again on the next visit
+  filling = false;
+}
+addEventListener('closet-owner', fillTags);
+
 /* ---- tag and fabric pickers (one taller bottom sheet, pick several, search, add new) ---- */
 const tsheet = $('tsheet'), tsbg = $('tsbg');
 const MP = {
@@ -4215,7 +4262,7 @@ addEventListener('closet-wx', () => { if (tab === 'home' && !shOpen) renderHome(
 addEventListener('online', stSend);
 
 document.querySelectorAll('.snav .nv').forEach(b => { b.addEventListener('click', () => b.classList.add('hush')); ['pointerleave', 'blur'].forEach(e => b.addEventListener(e, () => b.classList.remove('hush'))); }); // a click puts the tooltip away until the pointer comes back
-render(); route(); pullStylist(); Promise.all(Object.keys(TIPENDING).map(pushTitle)).then(pullItems);
+render(); route(); fillTags(); pullStylist(); Promise.all(Object.keys(TIPENDING).map(pushTitle)).then(pullItems);
 // Fresh copy on return: check for a new version each time the app comes back; a new service worker reloads the page
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;
