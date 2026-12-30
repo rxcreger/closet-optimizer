@@ -2491,6 +2491,7 @@ async function fillTags() {
     for (const [id, vals] of Object.entries(TAGFILL.items)) {
       const i = ITEMS.find(x => x.id === id); if (!i) continue;
       [OCCSYNC, MOODSYNC].forEach((S, n) => {
+        if (!vals[n].length) return; // no moods were asked for this item
         // tags saved on the server stay, unless they are still the ones Becca was shown when approving new ones (3rd entry)
         const was = vals[2] && vals[2][n];
         if (id in S.pend || (id in saved[n] && JSON.stringify(saved[n][id]) !== JSON.stringify(was))) return;
