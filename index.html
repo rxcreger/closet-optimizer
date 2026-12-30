@@ -2372,6 +2372,7 @@ const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES
 // Tags Becca approved in the Closet tag fixer: { item: [[occasions and seasons], [moods]] }. Saved once, the first time the closet opens signed in.
 // An item whose occasions or moods were already saved on the server, or changed here, keeps those.
 const TAGFILL = { v: '1', items: {
+  w0: [["Casual", "Everyday", "Work", "Professional", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w1: [["Date night", "Semi formal", "Lounge", "Party", "Winter", "Spring", "Fall"], ["Romantic", "Sophisticated", "Playful", "Relaxed", "Adventurous"]],
   w101: [["Beach/swim", "Casual", "Everyday", "Summer"], ["Playful", "Happy"]],
   w104: [["Party", "Festival", "Club", "Date day", "Night out", "Brunch", "Spring", "Summer"], ["Playful", "Confident", "Happy"]],
@@ -2379,12 +2380,20 @@ const TAGFILL = { v: '1', items: {
   w115: [["Work", "Everyday", "Professional", "Date day", "Formal", "Semi formal", "Date night", "Night out", "Winter", "Fall"], ["Sophisticated"]],
   w117: [["Casual", "Everyday", "Work", "Winter", "Spring", "Fall"], ["Relaxed"]],
   w118: [["Casual", "Night out", "Date day", "Everyday", "Winter", "Spring", "Fall"], ["Confident", "Playful"]],
+  w12: [["Casual", "Night out", "Lounge", "Party", "Club", "Dance", "Festival", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Confident"]],
+  w126: [["Night out", "Date night", "Casual", "Work", "Party", "Dance", "Club", "Semi formal", "Eveningwear", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
+  w137: [["Casual", "Work", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Relaxed"]],
+  w144: [["Brunch", "Date day", "Wedding", "Spring", "Summer"], ["Romantic", "Happy"]],
+  w154: [["Work", "Professional", "Everyday", "Casual", "Winter", "Spring", "Fall"], ["Sophisticated"]],
+  w160: [["Brunch", "Date night", "Date day", "Semi formal", "Spring", "Summer"], ["Romantic", "Playful"]],
+  w164: [["Night out", "Party", "Casual", "Date night", "Dance", "Semi formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Playful"]],
   w168: [["Casual", "Work", "Everyday", "Winter", "Fall"], ["Relaxed"]],
   w169: [["Casual", "Brunch", "Date day", "Everyday", "Date night", "Party", "Lounge", "Winter", "Spring", "Summer", "Fall"], ["Romantic", "Relaxed"]],
   w18: [["Casual", "Everyday", "Spring", "Summer"], ["Relaxed"]],
   w29: [["Casual", "Date day", "Beach/swim", "Spring", "Summer"], ["Playful", "Happy"]],
   w3: [["Casual", "Everyday", "Winter", "Fall"], ["Sophisticated", "Creative"]],
   w32: [["Casual", "Sporty", "Festival", "Dance", "Party", "Winter", "Fall"], ["Adventurous", "Playful", "Relaxed"]],
+  w34: [["Night out", "Party", "Date night", "Semi formal", "Lounge", "Club", "Dance", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w36: [["Party", "Date night", "Night out", "Winter", "Fall"], ["Sophisticated", "Confident"]],
   w37: [["Party", "Night out", "Date night", "Lounge", "Semi formal", "Winter", "Spring", "Fall"], ["Confident", "Creative"]],
   w38: [["Date night", "Brunch", "Wedding", "Night out", "Festival", "Dance", "Professional", "Eveningwear", "Party", "Club", "Lounge", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Romantic"]],
