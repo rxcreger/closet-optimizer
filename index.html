@@ -1873,6 +1873,7 @@ function pullItems() {
     if (ITEMS.filter(applyTitle).length) { changed = true; if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) paintName(); }
     if (applyPhotos()) { changed = true; if (oc.hidden) pics.clear(); if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) heroPhoto(PIECE(cur.id) || cur); }
     if (changed) render();
+    fillTags(); // here, so items added on another device are in too
     const same = ov === over; pullWish(j.wishlist, v); pullOutfits(j.outfits, ov);
     if (Array.isArray(j.outfits)) { if (same || ofGot) { ofGot = true; dailyRecs(); } else return pullItems(); } // an outfit changed here meanwhile: read them again
   }).catch(() => {}).then(() => { if (ofWait) { ofWait = false; if (tab === 'home' && !shOpen) renderHome(); } });
@@ -2369,35 +2370,76 @@ const OCCSYNC = mkSync('occasions', 'occasions', 'wd-occasions', OCS, v => Array
 const MOODSYNC = mkSync('moods', 'moods', 'wd-moods', MDS, v => Array.isArray(v), (i, v) => v.join('|') === i.m.join('|'), (i, v) => { i.m = noSexy(v); });
 const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES.includes(v), (i, v) => v === i.z, (i, v) => { i.z = v; });
 
-// Tags Becca approved in the Closet tag fixer: { item: [[occasions and seasons], [moods]] }. Saved once, the first time the closet opens signed in.
-// An item whose occasions or moods were already saved on the server, or changed here, keeps those.
-const TAGFILL = { v: '1', items: {
+// Tags Becca approved in the Closet tag fixer: { item: [[occasions and seasons], [moods], [the occasions and moods these replace]] }. Saved once, the first time the closet opens signed in.
+// An item whose occasions or moods were changed on the site since then keeps those.
+const TAGFILL = { v: '2', items: {
   w0: [["Casual", "Everyday", "Work", "Professional", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w1: [["Date night", "Semi formal", "Lounge", "Party", "Winter", "Spring", "Fall"], ["Romantic", "Sophisticated", "Playful", "Relaxed", "Adventurous"]],
   w101: [["Beach/swim", "Casual", "Everyday", "Summer"], ["Playful", "Happy"]],
+  w102: [["Club", "Spring", "Summer"], ["Playful"]],
   w104: [["Party", "Festival", "Club", "Date day", "Night out", "Brunch", "Spring", "Summer"], ["Playful", "Confident", "Happy"]],
   w11: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Adventurous"]],
   w110: [["Work", "Professional", "Brunch", "Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
   w111: [["Brunch", "Date day", "Professional", "Date night", "Semi formal", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Sophisticated"]],
   w115: [["Work", "Everyday", "Professional", "Date day", "Formal", "Semi formal", "Date night", "Night out", "Winter", "Fall"], ["Sophisticated"]],
+  w116: [["Casual", "Spring", "Summer", "Fall"], ["Playful"]],
   w117: [["Casual", "Everyday", "Work", "Winter", "Spring", "Fall"], ["Relaxed"]],
   w118: [["Casual", "Night out", "Date day", "Everyday", "Winter", "Spring", "Fall"], ["Confident", "Playful"]],
   w119: [["Work", "Brunch", "Date night", "Wedding", "Date day", "Night out", "Club", "Party", "Formal", "Semi formal", "Eveningwear", "Black tie", "Dance", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
   w12: [["Casual", "Night out", "Lounge", "Party", "Club", "Dance", "Festival", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Confident"]],
+  w121: [["Festival", "Club", "Summer"], ["Playful", "Edgy"]],
+  w123: [["Festival", "Night out", "Club", "Party", "Dance", "Spring", "Summer"], ["Adventurous", "Playful"], [["Festival", "Night out"], null]],
   w124: [["Festival", "Party", "Club", "Dance", "Date night", "Night out", "Winter", "Spring", "Fall"], ["Playful"]],
   w126: [["Night out", "Date night", "Casual", "Work", "Party", "Dance", "Club", "Semi formal", "Eveningwear", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w127: [["Casual", "Everyday", "Date day", "Beach/swim", "Spring", "Summer"], ["Playful"]],
+  w128: [["Casual", "Club", "Formal", "Date night", "Night out", "Party", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy", "Sophisticated", "Romantic"]],
   w129: [["Casual", "Brunch", "Date day", "Work", "Professional", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w13: [["Casual", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w133: [["Casual", "Brunch", "Date day", "Beach/swim", "Everyday", "Spring", "Summer"], ["Sophisticated"]],
+  w136: [["Club", "Winter", "Spring", "Fall"], ["Playful", "Edgy"]],
   w137: [["Casual", "Work", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Relaxed"]],
-  w144: [["Brunch", "Date day", "Wedding", "Spring", "Summer"], ["Romantic", "Happy"]],
+  w138: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w14: [["Casual", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w144: [["Brunch", "Date day", "Wedding", "Spring", "Summer"], ["Romantic", "Happy"], [["Summer", "Spring"], null]],
+  w150: [["Casual", "Spring", "Summer"], ["Playful"]],
   w154: [["Work", "Professional", "Everyday", "Casual", "Winter", "Spring", "Fall"], ["Sophisticated"]],
+  w157: [["Festival", "Club", "Summer"], ["Edgy"]],
+  w16: [["Festival", "Club", "Summer"], ["Playful", "Edgy"]],
   w160: [["Brunch", "Date night", "Date day", "Semi formal", "Spring", "Summer"], ["Romantic", "Playful"]],
   w161: [["Brunch", "Date night", "Wedding", "Formal", "Semi formal", "Spring", "Summer"], ["Playful"]],
   w164: [["Night out", "Party", "Casual", "Date night", "Dance", "Semi formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Playful"]],
+  w166: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
   w168: [["Casual", "Work", "Everyday", "Winter", "Fall"], ["Relaxed"]],
   w169: [["Casual", "Brunch", "Date day", "Everyday", "Date night", "Party", "Lounge", "Winter", "Spring", "Summer", "Fall"], ["Romantic", "Relaxed"]],
+  w170: [["Festival", "Club", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"]],
+  w171: [["Party", "Festival", "Club", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w176: [["Everyday", "Casual", "Sporty", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Confident"]],
+  w179: [["Club", "Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w18: [["Casual", "Everyday", "Spring", "Summer"], ["Relaxed"]],
+  w183: [["Casual", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
+  w184: [["Everyday", "Casual", "Work", "Winter", "Spring", "Summer", "Fall"], ["Relaxed"]],
+  w187: [["Work", "Professional", "Everyday", "Winter", "Spring", "Fall"], ["Sophisticated", "Confident", "Classic"]],
+  w189: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Relaxed"]],
+  w190: [["Night out", "Party", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
+  w191: [["Everyday", "Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Confident", "Sophisticated"]],
+  w192: [["Festival", "Party", "Casual", "Winter", "Spring", "Summer", "Fall"], ["Creative", "Adventurous"]],
+  w193: [["Everyday", "Date night", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Romantic"]],
+  w194: [["Eveningwear", "Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
+  w195: [["Night out", "Date night", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
+  w196: [["Party", "Date night", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Sophisticated"]],
+  w197: [["Party", "Casual", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Creative", "Playful"]],
+  w199: [["Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
+  w200: [["Party", "Night out", "Club", "Winter", "Spring", "Summer", "Fall"], ["Confident", "Playful"]],
+  w201: [["Night out", "Party", "Club", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Confident"]],
+  w202: [["Casual", "Night out", "Date night", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Happy"]],
+  w203: [["Party", "Night out", "Festival", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w204: [["Professional", "Work", "Semi formal", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
+  w206: [["Everyday", "Casual", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
+  w207: [["Festival", "Club", "Party", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
+  w21: [["Festival", "Summer"], ["Playful"]],
+  w210: [["Beach/swim", "Festival", "Party", "Winter", "Spring", "Summer", "Fall"], ["Confident", "Playful", "Adventurous"]],
+  w24: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"]],
+  w26: [["Date night", "Eveningwear", "Semi formal", "Night out", "Winter", "Fall"], ["Playful"], [["Date night", "Eveningwear", "Semi formal", "Night out"], null]],
   w29: [["Casual", "Date day", "Beach/swim", "Spring", "Summer"], ["Playful", "Happy"]],
   w3: [["Casual", "Everyday", "Winter", "Fall"], ["Sophisticated", "Creative"]],
   w32: [["Casual", "Sporty", "Festival", "Dance", "Party", "Winter", "Fall"], ["Adventurous", "Playful", "Relaxed"]],
@@ -2405,17 +2447,33 @@ const TAGFILL = { v: '1', items: {
   w36: [["Party", "Date night", "Night out", "Winter", "Fall"], ["Sophisticated", "Confident"]],
   w37: [["Party", "Night out", "Date night", "Lounge", "Semi formal", "Winter", "Spring", "Fall"], ["Confident", "Creative"]],
   w38: [["Date night", "Brunch", "Wedding", "Night out", "Festival", "Dance", "Professional", "Eveningwear", "Party", "Club", "Lounge", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Romantic"]],
+  w4: [["Casual", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w41: [["Casual", "Brunch", "Date day", "Work", "Professional", "Everyday", "Semi formal", "Spring", "Summer", "Fall"], ["Playful", "Happy"]],
   w43: [["Date day", "Brunch", "Everyday", "Casual", "Semi formal", "Spring", "Summer"], ["Playful", "Happy"]],
+  w46: [["Casual", "Lounge", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w48: [["Festival", "Club", "Summer"], ["Playful"]],
+  w49: [["Club", "Formal", "Night out", "Semi formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"], [["Club", "Formal", "Night out", "Semi formal", "Eveningwear"], null]],
   w5: [["Casual", "Everyday", "Work", "Winter", "Spring", "Fall"], ["Relaxed"]],
   w50: [["Date day", "Casual", "Everyday", "Beach/swim", "Summer"], ["Playful"]],
+  w53: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"]],
   w54: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Sophisticated"]],
+  w56: [["Club", "Dance", "Winter", "Spring", "Summer", "Fall"], ["Playful"], [["Club", "Dance"], null]],
   w57: [["Everyday", "Work", "Date day", "Night out", "Date night", "Professional", "Semi formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
+  w59: [["Festival", "Club", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"]],
+  w61: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
+  w64: [["Festival", "Club", "Summer"], ["Playful"], [["Festival", "Club"], null]],
+  w66: [["Club", "Festival", "Party", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy"], [["Club", "Festival", "Party"], null]],
   w69: [["Party", "Night out", "Club", "Date night", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w70: [["Formal", "Eveningwear", "Date night", "Wedding", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w73: [["Casual", "Club", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w74: [["Club", "Spring", "Summer", "Fall"], ["Playful", "Edgy"]],
+  w75: [["Club", "Spring", "Summer"], ["Sophisticated", "Romantic", "Playful"]],
   w78: [["Work", "Professional", "Everyday", "Brunch", "Date day", "Date night", "Semi formal", "Formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated"]],
+  w79: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w8: [["Casual", "Winter", "Spring", "Fall"], ["Sophisticated"]],
   w80: [["Date night", "Party", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w81: [["Party", "Night out", "Club", "Festival", "Dance", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w82: [["Casual", "Winter", "Fall"], ["Sophisticated"]],
   w84: [["Party", "Date night", "Night out", "Lounge", "Semi formal", "Formal", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w85: [["Casual", "Everyday", "Semi formal", "Date night", "Work", "Winter", "Spring", "Summer", "Fall"], ["Confident"]],
   w92: [["Festival", "Everyday", "Dance", "Club", "Party", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Adventurous", "Edgy"]],
@@ -2433,7 +2491,10 @@ async function fillTags() {
     for (const [id, vals] of Object.entries(TAGFILL.items)) {
       const i = ITEMS.find(x => x.id === id); if (!i) continue;
       [OCCSYNC, MOODSYNC].forEach((S, n) => {
-        if (id in saved[n] || id in S.pend) return;
+        if (!vals[n].length) return; // no moods were asked for this item
+        // tags saved on the server stay, unless they are still the ones Becca was shown when approving new ones (3rd entry)
+        const was = vals[2] && vals[2][n];
+        if (id in S.pend || (id in saved[n] && JSON.stringify(saved[n][id]) !== JSON.stringify(was))) return;
         S.all[id] = S.pend[id] = vals[n]; i[n ? 'm' : 'o'] = [...vals[n]]; i.h = hay(i); todo.push([S, id]);
       });
     }
@@ -2443,7 +2504,6 @@ async function fillTags() {
   } catch (e) {} // tried again on the next visit
   filling = false;
 }
-addEventListener('closet-owner', fillTags);
 
 /* ---- tag and fabric pickers (one taller bottom sheet, pick several, search, add new) ---- */
 const tsheet = $('tsheet'), tsbg = $('tsbg');
@@ -4291,7 +4351,7 @@ addEventListener('closet-wx', () => { if (tab === 'home' && !shOpen) renderHome(
 addEventListener('online', stSend);
 
 document.querySelectorAll('.snav .nv').forEach(b => { b.addEventListener('click', () => b.classList.add('hush')); ['pointerleave', 'blur'].forEach(e => b.addEventListener(e, () => b.classList.remove('hush'))); }); // a click puts the tooltip away until the pointer comes back
-render(); route(); fillTags(); pullStylist(); Promise.all(Object.keys(TIPENDING).map(pushTitle)).then(pullItems);
+render(); route(); pullStylist(); Promise.all(Object.keys(TIPENDING).map(pushTitle)).then(pullItems);
 // Fresh copy on return: check for a new version each time the app comes back; a new service worker reloads the page
 if ('serviceWorker' in navigator) {
   const hadSW = !!navigator.serviceWorker.controller;
