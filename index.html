@@ -3373,7 +3373,7 @@ const LOCKED = [
   mkRule('b1', 'Only use items in my closet, never my wishlist', 'an item is on the wishlist', 'out', 'that item'),
   mkRule('b2', 'Never repeat an outfit I have or a rec I’ve had', 'an outfit is saved or was recommended before', 'out', 'that outfit'),
   mkRule('b4', 'Never repeat a top and bottom from an outfit I have', 'a top and bottom are together in one of my outfits', 'out', 'that pair'),
-  mkRule('b3', 'Use an item once a day at most', 'an item is already in one of today’s recs', 'out', 'that item'),
+  mkRule('b3', 'Use an item once a day at most', 'an item is already in one of today’s recs that I didn’t pass on (shoes and jewelry can repeat when few are left)', 'out', 'that item'),
 ].map(r => ({ ...r, lock: true }));
 const VERB = { in: 'include', out: 'leave out', pre: 'prefer' };
 const endDot = t => String(t).replace(/[.\s]+$/, '') + '.';
@@ -3385,7 +3385,7 @@ const ST0 = { facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 
 // Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Settings shows and edits them all, so nothing about picking is hidden in the code.
 // Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch. Only what was changed is saved (ST.cfg).
 const SETS = {
-  more: ['“Get more” button', '', [['mToday', 'Today’s outfit', 0, 0, 5, 1, 'n'], ['mFree', 'Unstyled item', 4, 0, 5, 1, 'n'], ['mCombo', 'New combo', 1, 0, 5, 1, 'n']]],
+  more: ['“Get more” button', '', [['mToday', 'Today’s outfit', 0, 0, 5, 1, 'n'], ['mFree', 'Unstyled item', 5, 0, 5, 1, 'n'], ['mCombo', 'New combo', 0, 0, 5, 1, 'n']]],
   size: ['Items per outfit', '', [['iMin', 'At least', 3, 2, 4, 1, 'n'], ['iMax', 'At most', 6, 4, 8, 1, 'n']]],
   keep: ['Unrated recs', 'Today’s Outfit is only for that day, so it always leaves the next day.', [['days', 'Days on Home', 15, 1, 30, 1, 'n']]],
   sugg: ['Suggested rules', 'How many ratings need the same pattern before it becomes a suggested rule.', [['minr', 'Ratings', 3, 2, 10, 1, 'n']]],
@@ -3501,10 +3501,11 @@ function coverText(text) {
 const NIGHT = /night out|club|party|date night|dance/i;
 function condHolds(r, l, cx) {
   const c = r.cond.toLowerCase().replace(/’/g, "'");
-  if (/any outfit|every outfit|all outfits/.test(c)) return true;
+  if (/\b(any outfit|every outfit|all outfits)/.test(c)) return true; // not the end of "winter & fall outfits"
   return c.split(/ and (?=the |an outfit|it's )/).every(p => {
     let m;
     if ((m = /the season is (?:a |an )?(\w+)/.exec(p))) return cx.season.toLowerCase() === m[1].replace('autumn', 'fall');
+    if ((m = /an outfit (?:has|is) (?:a |an |for )?((?:(?:winter|spring|summer|fall|autumn)(?:,? (?:and|or|&) |, )?)+)(?: outfits?)?$/.exec(p.trim()))) return m[1].replace('autumn', 'fall').includes(cx.season.toLowerCase()); // "winter & fall outfits" is about the season, not about one item's tags
     if ((m = /the weather is (\w+)/.exec(p))) return cx.band === ({ cool: 'cold', hot: 'warm' }[m[1]] || m[1]);
     if ((m = /the occasion is (?:an? )?(.+)$/.exec(p))) return cx.o.some(o => /night out/.test(m[1]) ? NIGHT.test(o) : o.toLowerCase().includes(m[1].trim()) || m[1].includes(o.toLowerCase()));
     if (/an outfit has/.test(p)) { const s = covers({ ...r, cond: p }, 'cond'); return l.some(i => s.includes(i.id)); }
@@ -3514,6 +3515,8 @@ function condHolds(r, l, cx) {
 const activeRules = () => rulesNow().filter(r => r.on && !r.lock);
 const rulesNow = () => [...(ST.rules || RULES0), ...LOCKED];
 // Returns { ok, score, used: rules that shaped it }
+// "shoes, jewelry, and a top and bottom, dress or swimsuit": what stands before ", and" has to be there one by one (wholeOutfit checks the clothes)
+const mustHave = r => { const m = r.verb === 'in' && !(r.sel && r.sel.what) && /^(.+?), and /i.exec(r.what); return m ? m[1].split(/,\s*/).map(what => covers({ what, cond: '' }, 'what')).filter(l => l.length) : []; };
 function ruleCheck(l, cx, rules = activeRules()) {
   let score = 0; const used = [], bad = [];
   for (const r of rules.flatMap(ruleParts)) {
@@ -3525,7 +3528,7 @@ function ruleCheck(l, cx, rules = activeRules()) {
       else if (max ? inIt.length > max : inIt.some(i => !c.includes(i.id))) bad.push(r); else if (c.length) used.push(r);
     } else {
       if (!w.length) continue; // nothing in the closet fits these words
-      const hit = /\banother\b/.test(word) ? inIt.some(i => !c.includes(i.id)) : inIt.length > 0;
+      const hit = /\banother\b/.test(word) ? inIt.some(i => !c.includes(i.id)) : inIt.length > 0 && mustHave(r).every(need => l.some(i => need.includes(i.id)));
       if (hit) { score += r.verb === 'pre' ? cfg().preY : 0; used.push(r); } else if (r.verb === 'in') bad.push(r);
       else { const gs = new Set(w.map(id => PIECE(id).g)); if (l.some(i => gs.has(i.g))) score -= cfg().preN; }
     }
@@ -3634,9 +3637,27 @@ function localIdea(slot, cx, mind, taken, tries = 900) {
   return best;
 }
 // Unstyled pieces to build around, the ones that fit the season first
+// An unstyled item that is tagged for other seasons gets an outfit for the next one of those, not for today's weather
+function cxFor(slot, cx) {
+  const tags = ((slot.f && PIECE(slot.f) || {}).o || []).filter(o => SEASONS.includes(o)); if (!tags.length || tags.includes(cx.season)) return cx;
+  const year = ['Winter', 'Spring', 'Summer', 'Fall'], from = year.indexOf(cx.season), season = [1, 2, 3].map(n => year[(from + n) % 4]).find(x => tags.includes(x));
+  return season ? { ...cx, season, t: null, band: { Winter: 'cold', Summer: 'warm' }[season] || 'mild', later: true } : cx;
+}
+// Today's recs hold on to their items, except the ones that were passed on: those items can be tried again with something else.
+// Every outfit needs shoes and the closet has few, so when there aren't enough left for n recs, shoes can come back. The same goes for jewelry.
+function heldToday(n) {
+  const held = new Set(ST.recs.filter(r => r.d === todayKey() && r.rt !== 'no').flatMap(r => r.lay.map(p => p.i)));
+  for (const kind of [i => i.g === 'shoes', i => subIs(i, /jewel/)]) { const l = usable().filter(kind); if (l.filter(i => !held.has(i.id)).length < n * 2) l.forEach(i => held.delete(i.id)); }
+  return held;
+}
+// What each rec will be: today's outfit, an outfit around an unstyled item, or a new combo
+function slotsFor(mix, cx, held) {
+  const free = freePicks(mix[1], cx, held);
+  return [...Array(mix[0]).fill({ k: 'today' }), ...free.map(i => { const c = cxFor({ f: i.id }, cx); return { k: 'free', f: i.id, ...(c.later ? { sn: c.season, wx: c.band } : {}) }; }), ...Array(mix[2] + mix[1] - free.length).fill({ k: 'combo' })];
+}
 function freePicks(n, cx, taken) {
   const f = cfg(), used = usedPieces(), had = new Map(); ST.recs.forEach(r => { if (r.f) had.set(r.f, (had.get(r.f) || 0) + 1); });
-  const l = usable().filter(i => !used.has(i.id) && !taken.has(i.id) && i.g !== 'accessories' && i.g !== 'bags' && (i.g !== 'swimwear' || cx.band === 'warm'));
+  const l = usable().filter(i => !used.has(i.id) && !taken.has(i.id) && i.g !== 'accessories' && (i.g !== 'swimwear' || cxFor({ f: i.id }, cx).band === 'warm'));
   const w = i => { const s = (i.o || []).filter(o => SEASONS.includes(o)); return (s.length ? (s.includes(cx.season) ? 0 : f.fSeas) : f.fNone) + (had.get(i.id) || 0) * f.fHad + (cx.band === 'cold' && subIs(i, /short|tank|sandal/) ? f.fCold : 0) - Math.random() * f.fRand; };
   return l.map(i => [w(i), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
@@ -3650,7 +3671,7 @@ function dressRec(slot, l, v, cx, idea) { // the words around the picture
   let ti = idea && idea.title;
   if (slot.k === 'today') {
     if (t != null) { why.push(cx.band === 'cold' ? `It gets up to ${t}° today, so ${jacket ? 'there’s a warm layer on top' : 'it’s one for indoors'}.` : cx.band === 'warm' ? `It gets up to ${t}° today, so it stays light.` : `It gets up to ${t}° today, so ${jacket ? 'one light layer is enough' : 'no jacket is needed'}.`); ti = cx.band === 'cold' ? `Layers for a cool ${t}° day` : cx.band === 'warm' ? `Light and easy for a ${t}° day` : `${upper1(shortTitle([...l].sort((a, b) => heroRank(a) - heroRank(b))[0]))} for a ${t}° day`; }
-  } else if (slot.k === 'free' && seed) { why.push(`The ${pieceWord(seed)} ${isPlural(seed) ? 'aren’t' : 'isn’t'} in any outfit yet.`); ti = `First outfit for your ${pieceWord(seed)}`; }
+  } else if (slot.k === 'free' && seed) { why.push(`The ${pieceWord(seed)} ${isPlural(seed) ? 'aren’t' : 'isn’t'} in any outfit yet.`); ti = `First outfit for your ${pieceWord(seed)}`; if (cx.later) why.push(`Styled for ${cx.season.toLowerCase()}, when you’d wear ${isPlural(seed) ? 'them' : 'it'}.`); }
   if (slot.k !== 'free') why.push('These pieces aren’t in an outfit together yet.');
   if (idea && idea.why) why.push(endDot(idea.why));
   if (!ti) ti = localIdeas(l).names[0] || 'New combo';
@@ -3750,7 +3771,7 @@ async function lookAtIdeas(looks, cx) {
   const on = { love: w.aiLove, like: w.aiLike, no: w.aiNo }, rated = ST.recs.filter(r => r.rt && on[r.rt]).slice(0, 60).map(r => { const said = w.aiSay ? [...whyText(r), r.cm].filter(Boolean).join('; ') : '', sw = w.aiSwap ? (r.sx || []).map(([a, b]) => `${name(a)} for ${name(b)}`).join(', ') : ''; return { love: 'LOVED', like: 'LIKED', no: 'NOT FOR ME' }[r.rt] + ': ' + r.lay.map(p => name(p.i)).filter(Boolean).join(' + ') + (sw ? '. First swapped out ' + sw : '') + (said ? '. They said: ' + said : ''); });
   try {
     const outfits = [];
-    for (const l of looks.slice(0, 25)) { try { const lay = await layFor(l.map(i => i.id)), of = new Map(); for (const p of lay) of.set(p.i, await loadPic(p.i)); outfits.push({ l, items: l.map(say), image: smallPic(600, 800, x => lay.forEach(p => { const c = of.get(p.i), pw = p.w * 600, ph = pw / c.r; x.drawImage(c.el, p.x * 600 - pw / 2, p.y * 800 - ph / 2, pw, ph); })) }); } catch (e) {} }
+    for (const { l, cx: c } of looks.slice(0, 25)) { try { const lay = await layFor(l.map(i => i.id)), of = new Map(); for (const p of lay) of.set(p.i, await loadPic(p.i)); outfits.push({ l, ...(c.later ? { season: c.season } : {}), items: l.map(say), image: smallPic(600, 800, x => lay.forEach(p => { const c = of.get(p.i), pw = p.w * 600, ph = pw / c.r; x.drawImage(c.el, p.x * 600 - pw / 2, p.y * 800 - ph / 2, pw, ph); })) }); } catch (e) {} }
     if (!outfits.length) return out;
     const { scores } = await inTime(rvApi('/api/removebg', { look: { outfits: outfits.map(({ l, ...o }) => o), rated, season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F` } }), 25000);
     outfits.forEach((o, n) => { if (typeof scores[n] === 'number') out.set(lookKey(o.l), scores[n]); });
@@ -3782,6 +3803,7 @@ function mendIdea(l, slot, cx, mind, busy) {
     if (!busy.has(out[n].id)) continue; if (out[n].id === slot.f) return null;
     const rest = out.filter((_, x) => x !== n), used = slot.k === 'combo' ? usedPieces() : null;
     let best = null; free.filter(i => i.g === out[n].g && !rest.includes(i) && (!used || used.has(i.id))).forEach(i => { const t = [...rest, i], v = ruleCheck(t, { ...cx, o: outfitOcc(t) }), s = taste(t, cx, mind) + v.score - (v.ok ? 0 : 20) - (pairWorn(t, mind) ? 20 : 0); if (!best || s > best.s) best = { i, s }; });
+    if (['outerwear', 'bags', 'accessories'].includes(out[n].g)) { const v = ruleCheck(rest, { ...cx, o: outfitOcc(rest) }), s = taste(rest, cx, mind) + v.score - (v.ok ? 0 : 20); if (!best || s > best.s) { out.splice(n--, 1); continue; } } // better without it
     if (!best) return null; out[n] = best.i;
   }
   return out;
@@ -3801,19 +3823,22 @@ async function makeRecs(mix) {
   making = true; if (tab === 'home') renderHome();
   let made = 0;
   try {
-    const cx = dayContext(), day = todayKey(), today = new Set(ST.recs.filter(r => r.d === day).flatMap(r => r.lay.map(p => p.i))), mind = stylistMind(), once = cfg().once, taken = once ? today : new Set();
-    const free = freePicks(mix[1], cx, today), slots = [...Array(mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(mix[2] + mix[1] - free.length).fill({ k: 'combo' })];
+    const cx = dayContext(), day = todayKey(), held = heldToday(mix.reduce((a, b) => a + b, 0)), mind = stylistMind(), once = cfg().once, taken = once ? held : new Set(), slots = slotsFor(mix, cx, held);
     await inTime(cfg().aiPic ? readFacts() : loadFacts(), 20000).catch(() => {}); // only new items and changed photos
-    const ideas = await askStylist(slots, cx, taken), at = Date.now(), recs = {};
+    const ideas = await askStylist(slots, cx, taken), at = Date.now(), recs = {}, given = new Set(taken);
+    slots.forEach((slot, n) => (ideas[n] || []).forEach(idea => { // an idea without the shoes or jewelry a rule asks for gets the best match
+      const c = cxFor(slot, cx), l = idea.ids.map(PIECE).filter(Boolean), needs = activeRules().filter(r => condHolds(r, l, { ...c, o: outfitOcc(l) })).flatMap(mustHave).filter(need => !l.some(i => need.includes(i.id)));
+      for (const need of needs) { if (l.length >= cfg().iMax) break; const free = usable().filter(i => need.includes(i.id) && !given.has(i.id)), best = free.map(i => { const t = [...l, i]; return [taste(t, c, mind) - (ruleCheck(t, { ...c, o: outfitOcc(t) }).ok ? 0 : 20), i]; }).sort((a, b) => b[0] - a[0])[0]; if (best) { l.push(best[1]); idea.ids.push(best[1].id); given.add(best[1].id); } }
+    }));
     // an unstyled piece belongs to its own rec, so the others leave it alone
     const hold = new Set(once ? slots.map(s => s.f).filter(Boolean) : []);
-    const looks = new Map(), asIs = slots.map(() => []); slots.forEach((slot, n) => (ideas[n] || []).forEach(idea => { // the pictures the AI judges: every idea that could be shown as it is
-      const l = idea.ids.map(PIECE).filter(Boolean); if (l.length === idea.ids.length && (!slot.f || idea.ids.includes(slot.f)) && !l.some(i => i.id !== slot.f && (hold.has(i.id) || taken.has(i.id)))) { const v = recCheck(l, cx, mind, taken); if (v) { looks.set(lookKey(l), l); asIs[n].push({ idea, l, s: taste(l, cx, mind) + v.score }); } }
-    }));
+    const day0 = cx, looks = new Map(), asIs = slots.map(() => []); slots.forEach((slot, n) => { const cx = cxFor(slot, day0); (ideas[n] || []).forEach(idea => { // the pictures the AI judges: every idea that could be shown as it is
+      const l = idea.ids.map(PIECE).filter(Boolean); if (l.length === idea.ids.length && (!slot.f || idea.ids.includes(slot.f)) && !l.some(i => i.id !== slot.f && (hold.has(i.id) || taken.has(i.id)))) { const v = recCheck(l, cx, mind, taken); if (v) { looks.set(lookKey(l), { l, cx }); asIs[n].push({ idea, l, s: taste(l, cx, mind) + v.score }); } }
+    }); });
     const seen = await lookAtIdeas([...looks.values()], cx), likely = l => seen.has(lookKey(l)) ? seen.get(lookKey(l)) : null, seePts = l => cfg().see * (likely(l) ?? cfg().unseen) / 100;
     const plan = planIdeas(asIs.map(l => l.map(x => ({ ...x, all: x.s + cfg().whole + seePts(x.l) }))), once);
     for (let n = 0; n < slots.length; n++) {
-      const slot = slots[n], later = once ? plan.slice(n + 1).flatMap(x => x ? x.l.map(i => i.id) : []) : [], busy = new Set([...taken, ...later, ...[...hold].filter(f => f !== slot.f)]);
+      const slot = slots[n], cx = cxFor(slot, day0), later = once ? plan.slice(n + 1).flatMap(x => x ? x.l.map(i => i.id) : []) : [], busy = new Set([...taken, ...later, ...[...hold].filter(f => f !== slot.f)]);
       let best = null;
       for (const idea of plan[n] ? [plan[n].idea] : ideas[n] || []) {
         const l = idea.ids.map(PIECE).filter(Boolean); if (l.length !== idea.ids.length || (slot.f && !idea.ids.includes(slot.f))) continue;
@@ -4010,7 +4035,7 @@ const stTgl = (act, l, on) => `<div class="tgr"><span>${l}</span><button type="b
 let R = null; // the open rating: { id, past, rt, rs, cm, hd, items: picked to change, opt: { out: what could replace it }, sw: { out: in }, saved }
 const recLay = () => REC(R.id).lay.map(p => R.sw[p.i] || p.i);
 function swapsFor(id) { // every other piece of that kind in the closet, the best match first
-  const cx = dayContext(), mind = stylistMind(), me = PIECE(id), rest = recLay().filter(x => x !== (R.sw[id] || id)).map(PIECE), isJ = i => subIs(i, /jewel/);
+  const cx = cxFor(REC(R.id) || {}, dayContext()), mind = stylistMind(), me = PIECE(id), rest = recLay().filter(x => x !== (R.sw[id] || id)).map(PIECE), isJ = i => subIs(i, /jewel/);
   return usable().filter(i => i.g === me.g && i.id !== id && !rest.includes(i)).map(i => { const l = [...rest, i], c = { ...cx, o: outfitOcc(l) }, v = ruleCheck(l, c); return [taste(l, cx, mind) + v.score - (v.ok ? 0 : 20) - (me.g === 'accessories' && isJ(i) !== isJ(me) ? 40 : 0), i]; }).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 const pcBtn = (act, i, on, v = i.id, sw = '') => `<button type="button" class="pc" data-do="${act}" data-v="${v}" aria-pressed="${!!on}"><span><img src="${esc(imgOf(i))}" alt="" loading="lazy" decoding="async">${sw ? `<i>${T18(IP.check)}</i>` : ''}</span>${esc(shortTitle(i))}${sw ? '<small>Swapped</small>' : ''}</button>`;
@@ -4384,8 +4409,7 @@ DO.aiShow = async () => {
   const me = AIS = {}; openSt('ai', 'mid', () => ({ title: 'What the AI gets', body: AIS.text ? `<p class="lin" style="margin:0">This is the text Gemini (${esc(AIS.model)}) would get for your next recs. Every item has an id, like w12. After that, it gets a picture of each idea with your ratings, to say how likely you’d wear it.</p><pre class="aip">${esc(AIS.text)}</pre>` : AIS.err ? `<p class="none1">${esc(AIS.err)}</p>` : SPIN }));
   try {
     if (cfg().aiPic) await loadFacts().catch(() => {});
-    const cx = dayContext(), day = new Set(ST.recs.filter(r => r.d === todayKey()).flatMap(r => r.lay.map(p => p.i))), free = freePicks(ST.mix[1], cx, day);
-    const slots = [...Array(ST.mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(ST.mix[2] + ST.mix[1] - free.length).fill({ k: 'combo' })];
+    const cx = dayContext(), day = heldToday(ST.mix.reduce((a, b) => a + b, 0)), slots = slotsFor(ST.mix, cx, day);
     const j = await rvApi('/api/removebg', { stylist: { ...stylistAsk(slots, cx, cfg().once ? day : new Set()), show: 1 } }); me.text = j.prompt; me.model = j.model;
   } catch (e) { me.err = 'This didn’t load. ' + (e.message || 'Try again.'); }
   if (AIS === me && shOpen === 'ai') drawSt();
