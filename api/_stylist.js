@@ -1,6 +1,6 @@
 // The stylist's outfit recs, their ratings and the style rules. Not a Vercel function (the name starts with "_"); /api/items hands them out and saves them.
 // They are one JSON file in a private bucket, so no SQL is needed. Preview deployments use their own file, so trying things there never changes the live site's recs or rules.
-// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm, sug: { k, l: [rules] } rules the AI found in the comments and which comments it read, cfg: { name: number } the settings that were changed (their names and limits are SETS in index.html) }
+// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm, sug: { k, l: [rules] } rules the AI found in the comments and which comments it read, facts: { item: [photo it was read from, what the AI saw in it] } for items that aren't in /facts.json, cfg: { name: number } the settings that were changed (their names and limits are SETS in index.html) }
 const BUCKET = 'closet-stylist';
 const LIVE = process.env.VERCEL_ENV === 'production';
 const FILE = LIVE ? 'stylist.json' : 'stylist-preview.json';
@@ -19,6 +19,7 @@ function cleanRec(raw) {
   const r = { id: raw.id, d: raw.d, a: str(raw.a, 40), k: ['today', 'free', 'combo'].includes(raw.k) ? raw.k : 'combo', ti: str(raw.ti, 80) || 'Outfit rec', sn: list(raw.sn, 3, 20), o: list(raw.o, 3, 30), why: list(raw.why, 3, 160), lay };
   if (isItem(raw.f)) r.f = raw.f; // the unstyled item it was built around
   if (raw.lv) r.lv = 1; // laid out without overlaps
+  if (Number.isFinite(raw.ck)) r.ck = Math.round(num(raw.ck, 0, 100, 0)); // how likely the AI thought it would be worn, from the finished picture
   if (raw.wx) r.wx = { t: num(raw.wx.t, -80, 140, 60), ic: str(raw.wx.ic, 12) };
   if (raw.ru && isRule(raw.ru.id)) r.ru = { id: raw.ru.id, say: str(raw.ru.say, 200) };
   if (['love', 'like', 'no'].includes(raw.rt)) {
@@ -40,12 +41,12 @@ function cleanRule(raw) {
   if (raw.sel && typeof raw.sel === 'object') { const s = {}; for (const k of ['cond', 'what']) if (Array.isArray(raw.sel[k])) s[k] = raw.sel[k].filter(isItem).slice(0, 400); if (Object.keys(s).length) r.sel = s; } // items picked by hand
   return r;
 }
-const blank = () => ({ recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null });
+const blank = () => ({ facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null });
 const cleanCfg = raw => Object.fromEntries(Object.entries(raw).filter(([k, v]) => /^[a-z][A-Za-z]{0,11}$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, Math.min(100, Math.max(0, v))]));
 
 // What visitors may see: no private comments, and no outfits hidden from them
 function forVisitors(s) {
-  return { ...s, gone: [], cfg: {}, sug: null, rules: s.rules && s.rules.filter(r => r.on), recs: s.recs.filter(r => !r.hd).map(r => r.pv ? { ...r, cm: '', pv: undefined } : r) };
+  return { ...s, facts: {}, gone: [], cfg: {}, sug: null, rules: s.rules && s.rules.filter(r => r.on), recs: s.recs.filter(r => !r.hd).map(r => r.pv ? { ...r, cm: '', pv: undefined } : r) };
 }
 
 module.exports = (root, service) => {
@@ -77,6 +78,7 @@ module.exports = (root, service) => {
       }
       s.recs = [...recs.values()].sort((a, b) => a.a < b.a ? 1 : -1).slice(0, 6000);
       if (Array.isArray(set.rules)) s.rules = set.rules.map(cleanRule).filter(Boolean).slice(0, 200);
+      if (set.facts && typeof set.facts === 'object') for (const [id, v] of Object.entries(set.facts).slice(0, 500)) if (isItem(id) && Array.isArray(v)) s.facts = { ...s.facts, [id]: [str(v[0], 60), str(v[1], 260)] }; // what the AI saw in an item's photo, added to what's there
       if (Array.isArray(set.gone)) s.gone = set.gone.filter(isRule).slice(-500);
       if (Array.isArray(set.mix) && set.mix.length === 3) s.mix = set.mix.map(n => Math.round(num(n, 0, 5, 0)));
       s.cold = num(set.cold, 20, 100, s.cold); s.warm = num(set.warm, 20, 110, s.warm);
