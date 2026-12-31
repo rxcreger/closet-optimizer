@@ -3395,7 +3395,7 @@ const SETS = {
   mild: ['Mild weather', '', [['mSwim', 'Swimwear', 6, 0, 20, 1, '-']]],
   warm: ['Warm weather', '', [['wOut', 'Jacket or coat', 3, 0, 10, .5, '-'], ['wKnit', 'Sweater or hoodie', 3, 0, 10, .5, '-'], ['wBoot', 'Boots', 1, 0, 10, .5, '-']]],
   seas: ['Season tags', 'For each item that has a season tag.', [['sYes', 'Tagged for this season', .6, 0, 5, .2, '+'], ['sNo', 'Tagged for other seasons', 1.4, 0, 5, .2, '-']]],
-  look: ['Colors and prints', 'Neutrals, denim, navy, gold and silver don’t count as strong colors.', [['colMax', 'Strong colors allowed', 2, 0, 6, 1, 'n'], ['colOver', 'Each strong color over that', 1.2, 0, 10, .2, '-'], ['prMax', 'Prints allowed', 1, 0, 4, 1, 'n'], ['prOver', 'Each print over that', 2, 0, 10, .5, '-']]],
+  look: ['Colors and prints', 'Tones come from the photos. Neutrals and denim go with everything, so they get no tone points. For strong colors, denim, navy, gold and silver don’t count either.', [['toneY', 'Top and bottom have matching color tones', 1, 0, 10, .5, '+'], ['toneN', 'Top and bottom have clashing color tones', 4, 0, 10, .5, '-'], ['colMax', 'Strong colors allowed', 2, 0, 6, 1, 'n'], ['colOver', 'Each strong color over that', 1.2, 0, 10, .2, '-'], ['prMax', 'Prints allowed', 1, 0, 4, 1, 'n'], ['prOver', 'Each print over that', 2, 0, 10, .5, '-']]],
   tags: ['Occasion and mood', 'For every two items that share a tag.', [['occ', 'Same occasion', .5, 0, 5, .1, '+'], ['mood', 'Same mood', .3, 0, 5, .1, '+']]],
   fresh: ['Unused items', 'For each item that isn’t in an outfit or another new rec yet, so more of your closet gets used.', [['fresh', 'Not in an outfit yet', 2, 0, 10, .5, '+']]],
   free: ['Which unstyled item is next', 'The item with the most points gets an outfit.', [['fSeas', 'Tagged for other seasons', 3, 0, 10, .5, '-'], ['fNone', 'No season tag', 1, 0, 10, .5, '-'], ['fHad', 'Each time it was in a rec for unstyled items', 2, 0, 10, .5, '-'], ['fCold', 'Shorts, tanks or sandals when it’s cold', 2, 0, 10, .5, '-'], ['fRand', 'Luck, up to', 2, 0, 10, .5, '+']]],
@@ -3580,6 +3580,21 @@ function recCheck(l, cx, mind, taken) {
   if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today) || pairWorn(l, mind)) return null;
   const v = ruleCheck(l, c); return v.ok ? v : null;
 }
+// The color tone of an item: the average color of its photo on two scales, [green to red, blue to yellow] (a and b of the Lab color space). Near 0 is a neutral.
+function toneOfPic(pic) {
+  const w = 90, h = 90, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(pic.el, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h).data, lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, f = v => v > .008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116; let n = 0, A = 0, B = 0;
+  for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200) { const R = lin(d[k]), G = lin(d[k + 1]), L = lin(d[k + 2]), y = f(.2126 * R + .7152 * G + .0722 * L); A += 500 * (f((.4124 * R + .3576 * G + .1805 * L) / .9505) - y); B += 200 * (y - f((.0193 * R + .1192 * G + .9505 * L) / 1.089)); n++; }
+  return n < 50 ? null : [Math.round(A / n), Math.round(B / n)];
+}
+const toneOf = i => { const f = [(ST.facts || {})[i.id], (FACTS || {})[i.id]].find(f => f && f[0] === photoKey(i) && Array.isArray(f[2])); return f ? f[2] : null; };
+const isDenim = i => /\b(jeans?|denim)\b/i.test([titleOf(i), i.s, ...i.c, ...i.t, ...(i.f || [])].join(' '));
+// 1: two colors in the same tone, -1: two colors that are far apart, 0: a neutral or denim is one of them, or a photo wasn't read yet
+function toneFit(a, b) {
+  const [p, q] = [toneOf(a), toneOf(b)]; if (isDenim(a) || isDenim(b) || !p || !q || Math.hypot(...p) <= 9 || Math.hypot(...q) <= 9) return 0;
+  const turn = Math.abs(Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])) * 180 / Math.PI;
+  return Math.min(turn, 360 - turn) > 60 || Math.hypot(p[0] - q[0], p[1] - q[1]) > 30 ? -1 : 1;
+}
 function taste(l, cx, mind) { // all the points are in SETS
   const w = cfg(), cut = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v)), { cap } = mind;
   let s = 0; const g = k => l.filter(i => i.g === k), colors = new Set(l.flatMap(i => i.c).filter(c => !NEUTRAL.includes(c) && !['Denim', 'Navy', 'Gold', 'Silver'].includes(c)));
@@ -3590,6 +3605,7 @@ function taste(l, cx, mind) { // all the points are in SETS
   }));
   s = s / Math.sqrt(l.length); // so more items alone don't win
   s -= Math.max(0, colors.size - w.colMax) * w.colOver; s -= Math.max(0, l.filter(isPrint).length - w.prMax) * w.prOver;
+  g('tops').forEach(a => g('bottoms').forEach(b => { const t = toneFit(a, b); s += t > 0 ? w.toneY : t < 0 ? -w.toneN : 0; }));
   const seasons = i => (i.o || []).filter(o => SEASONS.includes(o)), cold = cx.band === 'cold', warm = cx.band === 'warm';
   l.forEach(i => { const v = seasons(i); if (v.length) s += v.includes(cx.season) ? w.sYes : -w.sNo; });
   if (cold) { s += g('outerwear').length ? w.cOut : -w.cNone; if (g('outerwear').some(isWarmLayer)) s += w.cWarm; if (g('shoes').some(i => subIs(i, /sandal/))) s -= w.cSand; if (g('bottoms').some(i => subIs(i, /short/))) s -= w.cShort; if (g('bottoms').some(i => subIs(i, /skirt/)) || g('dresses').some(i => subIs(i, /mini/))) s -= w.cSkirt; }
@@ -3718,10 +3734,10 @@ function readFacts() {
   return factsBusy = factsBusy || (async () => {
     try {
       await loadFacts();
-      const l = usable().filter(i => !factOf(i)).slice(0, 10); if (!l.length || !editKey()) return;
-      const ask = []; for (const i of l) { const p = await loadPic(i.id).catch(() => null); if (p) { const w = Math.round(Math.min(640, 640 * p.r)), h = Math.round(w / p.r); ask.push({ id: i.id, key: photoKey(i), name: titleOf(i), image: smallPic(w, h, x => x.drawImage(p.el, 0, 0, w, h)) }); } }
-      if (!ask.length) return;
-      const { facts } = await rvApi('/api/removebg', { facts: ask.map(({ key, ...x }) => x) }), set = {}; ask.forEach(x => { if (facts[x.id]) set[x.id] = [x.key, facts[x.id]]; });
+      const set = {}, l = editKey() ? usable().filter(i => !factOf(i)).slice(0, 10) : [], ask = [];
+      for (const i of l) { const p = await loadPic(i.id).catch(() => null); if (p) { const w = Math.round(Math.min(640, 640 * p.r)), h = Math.round(w / p.r); ask.push({ id: i.id, key: photoKey(i), name: titleOf(i), tone: toneOfPic(p) || [], image: smallPic(w, h, x => x.drawImage(p.el, 0, 0, w, h)) }); } }
+      if (ask.length) try { const { facts } = await rvApi('/api/removebg', { facts: ask.map(({ key, tone, ...x }) => x) }); ask.forEach(x => { if (facts[x.id]) set[x.id] = [x.key, facts[x.id], x.tone]; }); } catch (e) {}
+      for (const i of usable().filter(i => ['tops', 'bottoms'].includes(i.g) && factOf(i) && !toneOf(i)).slice(0, 10)) { const p = await loadPic(i.id).catch(() => null); if (p) set[i.id] = [photoKey(i), factOf(i), toneOfPic(p) || []]; } // read before tones were
       if (Object.keys(set).length && owner) stSave({ set: { facts: { ...ST.facts, ...set } } });
     } catch (e) {}
   })().then(() => { factsBusy = null; });
@@ -3749,7 +3765,7 @@ function stylistAsk(slots, cx, taken) {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0, ...(w.aiPic && factOf(i) ? [factOf(i)] : [])]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
     rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots,
-    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, reuse: !w.once, fresh: w.fresh > 0 } };
+    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, tones: w.toneY > 0 || w.toneN > 0, reuse: !w.once, fresh: w.fresh > 0 } };
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
@@ -3787,7 +3803,7 @@ async function makeRecs(mix) {
   try {
     const cx = dayContext(), day = todayKey(), today = new Set(ST.recs.filter(r => r.d === day).flatMap(r => r.lay.map(p => p.i))), mind = stylistMind(), once = cfg().once, taken = once ? today : new Set();
     const free = freePicks(mix[1], cx, today), slots = [...Array(mix[0]).fill({ k: 'today' }), ...free.map(i => ({ k: 'free', f: i.id })), ...Array(mix[2] + mix[1] - free.length).fill({ k: 'combo' })];
-    if (cfg().aiPic) await inTime(readFacts(), 20000).catch(() => {}); // only new items and changed photos
+    await inTime(cfg().aiPic ? readFacts() : loadFacts(), 20000).catch(() => {}); // only new items and changed photos
     const ideas = await askStylist(slots, cx, taken), at = Date.now(), recs = {};
     // an unstyled piece belongs to its own rec, so the others leave it alone
     const hold = new Set(once ? slots.map(s => s.f).filter(Boolean) : []);
