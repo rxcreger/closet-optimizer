@@ -1,6 +1,6 @@
 // The stylist's outfit recs, their ratings and the style rules. Not a Vercel function (the name starts with "_"); /api/items hands them out and saves them.
 // They are one JSON file in a private bucket, so no SQL is needed. Preview deployments use their own file, so trying things there never changes the live site's recs or rules.
-// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm, sug: { k, l: [rules] } rules the AI found in the comments and which comments it read, facts: { item: [photo it was read from, what the AI saw in it] } for items that aren't in /facts.json, cfg: { name: number } the settings that were changed (their names and limits are SETS in index.html) }
+// Shape: { recs: [ ... ], rules: [ ... ] or null (the starting rules in index.html), gone: [ids of dismissed suggestions], mix: [today's outfit, unstyled item, new combo], cold, warm, sug: { k, l: [rules] } rules the AI found in the comments and which comments it read, facts: { item: [photo it was read from, what the AI saw in it, its color tone [a, b]] } for items that aren't in /facts.json, cfg: { name: number } the settings that were changed (their names and limits are SETS in index.html) }
 const BUCKET = 'closet-stylist';
 const LIVE = process.env.VERCEL_ENV === 'production';
 const FILE = LIVE ? 'stylist.json' : 'stylist-preview.json';
@@ -78,7 +78,7 @@ module.exports = (root, service) => {
       }
       s.recs = [...recs.values()].sort((a, b) => a.a < b.a ? 1 : -1).slice(0, 6000);
       if (Array.isArray(set.rules)) s.rules = set.rules.map(cleanRule).filter(Boolean).slice(0, 200);
-      if (set.facts && typeof set.facts === 'object') for (const [id, v] of Object.entries(set.facts).slice(0, 500)) if (isItem(id) && Array.isArray(v)) s.facts = { ...s.facts, [id]: [str(v[0], 60), str(v[1], 260)] }; // what the AI saw in an item's photo, added to what's there
+      if (set.facts && typeof set.facts === 'object') for (const [id, v] of Object.entries(set.facts).slice(0, 500)) if (isItem(id) && Array.isArray(v)) s.facts = { ...s.facts, [id]: [str(v[0], 60), str(v[1], 260), ...(Array.isArray(v[2]) ? [v[2].slice(0, 2).map(n => num(n, -128, 127, 0))] : [])] }; // what the AI saw in an item's photo, added to what's there
       if (Array.isArray(set.gone)) s.gone = set.gone.filter(isRule).slice(-500);
       if (Array.isArray(set.mix) && set.mix.length === 3) s.mix = set.mix.map(n => Math.round(num(n, 0, 5, 0)));
       s.cold = num(set.cold, 20, 100, s.cold); s.warm = num(set.warm, 20, 110, s.warm);
