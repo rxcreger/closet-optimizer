@@ -90,7 +90,7 @@ async function askJson(prompt, gkey, temperature, more = []) { // more: pictures
 }
 const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1, what the AI saw in its photo]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }], set: { ideas, temp, min, max, repeat, reuse, fresh } } }
+// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1, what the AI saw in its photo]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }], set: { ideas, temp, min, max, repeat, newPair, reuse, fresh } } }
 //   With show: 1 it only returns { ok, prompt, model }, without asking the AI.
 //   -> { ok, recs: [[{ ids, title, why }, ...], ...] }  a few ideas for each slot. The page checks every idea against the rules before showing it.
 async function stylistRecs(q, gkey, res) {
@@ -129,7 +129,7 @@ It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
 Make ${ideas} different idea${ideas === 1 ? '' : 's'} for each of these:
 ${slots.join('\n')}
 
-Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}${photos ? `
+Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.newPair ? ' Never use a top with a bottom that are already together in one of the outfits they have, even with other shoes or a different jacket.' : ''}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}${photos ? `
 ${FACTS} Use this to choose items that really go together, and never call a clash a balance:
 - How dressy: the ranges of the top, bottom, shoes and jacket should meet. One dressy item with casual ones works only when it is clearly on purpose, such as a corset with jeans.
 - Setting: do not mix festival, club or evening items with plain daytime or office ones.

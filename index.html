@@ -3372,6 +3372,7 @@ const withShoes = l => l && l.some(r => r.id === 'a5' && r.say === 'All outfit r
 const LOCKED = [
   mkRule('b1', 'Only use items in my closet, never my wishlist', 'an item is on the wishlist', 'out', 'that item'),
   mkRule('b2', 'Never repeat an outfit I have or a rec I’ve had', 'an outfit is saved or was recommended before', 'out', 'that outfit'),
+  mkRule('b4', 'Never repeat a top and bottom from an outfit I have', 'a top and bottom are together in one of my outfits', 'out', 'that pair'),
   mkRule('b3', 'Use an item once a day at most', 'an item is already in one of today’s recs', 'out', 'that item'),
 ].map(r => ({ ...r, lock: true }));
 const VERB = { in: 'include', out: 'leave out', pre: 'prefer' };
@@ -3401,7 +3402,7 @@ const SETS = {
   idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n'], ['whole', 'Idea used with no swaps', 1, 0, 5, .5, '+'], ['see', 'AI likes the finished picture, up to', 6, 0, 20, 1, '+'], ['unseen', 'Picture not checked counts as', 35, 0, 100, 5, '%']]],
   back: ['When no AI idea fits', 'How often the app adds these when it puts an outfit together by itself.', [['bDress', 'Dress or jumpsuit', 20, 0, 100, 5, '%'], ['bCold', 'Jacket when it’s cold', 95, 0, 100, 5, '%'], ['bMild', 'Jacket when it’s mild', 55, 0, 100, 5, '%'], ['bWarm', 'Jacket when it’s warm', 8, 0, 100, 5, '%'], ['bAcc', 'Accessory', 45, 0, 100, 5, '%'], ['bBag', 'Bag, if no accessory', 40, 0, 100, 5, '%']]],
   luck: ['Luck', 'Only for outfits the app puts together by itself, so they aren’t always the same.', [['luck', 'Random points, up to', .8, 0, 5, .2, '+']]],
-  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
+  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['newPair', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
 };
 const SETOF = Object.fromEntries(Object.values(SETS).flatMap(g => g[2]).map(s => [s[0], s]));
 let cfgFor = null, cfgNow = null;
@@ -3549,27 +3550,34 @@ const itemsOf = lay => (lay || []).map(p => PIECE(p.i || p)).filter(Boolean);
 const outfitOcc = l => topOf(l.flatMap(i => i.o || []).filter(x => !SEASONS.includes(x)), 3, l.length > 2 ? 2 : 1);
 
 /* picking outfits. Each idea, from the AI or from here, has to pass the same checks. */
+// A reason as the AI gets it: the short ones are spelled out
+const whyText = r => (r.rs || []).map(x => x === 'Wrong season' && r.sn && r.sn[0] ? `${x} for ${r.sn[0].toLowerCase()}` : x === 'Occasion mismatch' ? 'Occasion mismatch: the items are for different occasions' : x === 'Duplicate outfit' ? 'Duplicate outfit: they already have this outfit, so do not repeat it. Nothing is wrong with how the items go together' : x);
+const onlyDup = r => r.rt === 'no' && (r.rs || []).length === 1 && r.rs[0] === 'Duplicate outfit'; // the items do go together, so their pairs lose no points
 function stylistMind() {
   const w = cfg(), day = todayKey();
   const pair = new Map(), subs = new Map(), k2 = (a, b) => a < b ? a + '|' + b : b + '|' + a, add = (m, k, n) => m.set(k, (m.get(k) || 0) + n);
   const learn = (l, n) => l.forEach((a, x) => l.slice(x + 1).forEach(b => { add(pair, k2(a.id, b.id), n); add(subs, k2(a.g + a.s, b.g + b.s), n); a.c.slice(0, 2).forEach(c => b.c.slice(0, 2).forEach(d => add(subs, 'c' + k2(c, d), n * .5))); }));
   OUTFITS.forEach(o => learn(piecesOf(o), w.own));
   const rated = ST.recs.filter(r => r.rt); rated.forEach(r => {
-    learn(itemsOf(r.lay), { love: w.love, like: w.like, no: -w.no }[r.rt]);
+    if (!onlyDup(r)) learn(itemsOf(r.lay), { love: w.love, like: w.like, no: -w.no }[r.rt]);
     (r.sx || []).forEach(([out, into]) => r.lay.forEach(p => { if (p.i !== into) add(pair, k2(out, p.i), -w.swap); })); // what was swapped out didn't go with the rest
   });
   const sets = [...OUTFITS.map(o => (o.lay || []).map(p => p.i)), ...ST.recs.map(r => r.lay.map(p => p.i)), ...rated.flatMap(r => (r.sx || []).length ? [r.lay.map(p => (r.sx.find(x => x[1] === p.i) || [p.i])[0])] : [])];
   const up = Math.max(w.own, w.love, w.like), down = Math.max(w.no, w.swap); // how far one pair can count, so a few pairs never decide everything
   const seen = new Set([...usedPieces(), ...newRecs().flatMap(r => r.lay.map(p => p.i))]); // in an outfit, or in a rec that still waits for a rating
-  return { pair, subs, k2, sets, seen, today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
+  return { pair, subs, k2, sets, seen, worn: ownPairs(), today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
 }
 const mainOf = l => l.filter(i => !['accessories', 'bags'].includes(i.g)).map(i => i.id);
 const seenBefore = (l, sets) => { const m = mainOf(l); return sets.some(s => { const same = m.filter(id => s.includes(id)).length; return same >= Math.max(2, m.length - (m.length > 3 ? 1 : 0)); }); };
 const usable = () => ITEMS.filter(i => !i.p && !DEL.includes(i.id) && i.g !== 'other'); // photos that still have their background would sit in the picture as a box
+// A top and bottom that are already together in one of the outfits
+const topBottoms = l => l.filter(i => i.g === 'tops').flatMap(a => l.filter(i => i.g === 'bottoms').map(b => a.id + '|' + b.id));
+const ownPairs = () => new Set(OUTFITS.flatMap(o => topBottoms(piecesOf(o))));
+const pairWorn = (l, mind) => !!cfg().newPair && topBottoms(l).some(k => mind.worn.has(k));
 function recCheck(l, cx, mind, taken) {
   if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p)) return null;
   const c = { ...cx, o: outfitOcc(l) };
-  if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today)) return null;
+  if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today) || pairWorn(l, mind)) return null;
   const v = ruleCheck(l, c); return v.ok ? v : null;
 }
 function taste(l, cx, mind) { // all the points are in SETS
@@ -3723,7 +3731,7 @@ const lookKey = l => l.map(i => i.id).sort().join(' ');
 async function lookAtIdeas(looks, cx) {
   const out = new Map(), w = cfg(); if (!w.see || !looks.length || !editKey()) return out;
   const say = i => titleOf(i) + '; ' + (w.aiPic && factOf(i) || i.c.join('/')) + (i.o.length ? '; for ' + i.o.join('/') : ''), name = id => { const i = PIECE(id); return i ? titleOf(i) + (w.aiPic && factOf(i) ? ` (${factOf(i).split(';')[0]})` : '') : ''; };
-  const on = { love: w.aiLove, like: w.aiLike, no: w.aiNo }, rated = ST.recs.filter(r => r.rt && on[r.rt]).slice(0, 60).map(r => { const said = w.aiSay ? [...(r.rs || []), r.cm].filter(Boolean).join('; ') : '', sw = w.aiSwap ? (r.sx || []).map(([a, b]) => `${name(a)} for ${name(b)}`).join(', ') : ''; return { love: 'LOVED', like: 'LIKED', no: 'NOT FOR ME' }[r.rt] + ': ' + r.lay.map(p => name(p.i)).filter(Boolean).join(' + ') + (sw ? '. First swapped out ' + sw : '') + (said ? '. They said: ' + said : ''); });
+  const on = { love: w.aiLove, like: w.aiLike, no: w.aiNo }, rated = ST.recs.filter(r => r.rt && on[r.rt]).slice(0, 60).map(r => { const said = w.aiSay ? [...whyText(r), r.cm].filter(Boolean).join('; ') : '', sw = w.aiSwap ? (r.sx || []).map(([a, b]) => `${name(a)} for ${name(b)}`).join(', ') : ''; return { love: 'LOVED', like: 'LIKED', no: 'NOT FOR ME' }[r.rt] + ': ' + r.lay.map(p => name(p.i)).filter(Boolean).join(' + ') + (sw ? '. First swapped out ' + sw : '') + (said ? '. They said: ' + said : ''); });
   try {
     const outfits = [];
     for (const l of looks.slice(0, 25)) { try { const lay = await layFor(l.map(i => i.id)), of = new Map(); for (const p of lay) of.set(p.i, await loadPic(p.i)); outfits.push({ l, items: l.map(say), image: smallPic(600, 800, x => lay.forEach(p => { const c = of.get(p.i), pw = p.w * 600, ph = pw / c.r; x.drawImage(c.el, p.x * 600 - pw / 2, p.y * 800 - ph / 2, pw, ph); })) }); } catch (e) {} }
@@ -3736,12 +3744,12 @@ async function lookAtIdeas(looks, cx) {
 // What the AI gets: the closet, the rules, and the parts of Becca's history that are on in "What the AI reads"
 function stylistAsk(slots, cx, taken) {
   const w = cfg(), used = usedPieces(), rated = ST.recs.filter(r => r.rt), name = id => { const i = PIECE(id); return i ? `${id} ${titleOf(i)}` : id; };
-  const looks = (rt, on) => !on ? [] : rated.filter(r => r.rt === rt).map(r => ({ ids: r.lay.map(p => p.i), why: [...(w.aiSwap ? (r.sx || []).map(([a, b]) => `they swapped out ${name(a)} for ${name(b)}`) : []), ...(w.aiSay ? [...(r.rs || []).map(x => x === 'Wrong season' && r.sn && r.sn[0] ? `${x} for ${r.sn[0].toLowerCase()}` : x === 'Occasion mismatch' ? 'Occasion mismatch: the items are for different occasions' : x), r.cm] : [])].filter(Boolean).join('. ') }));
+  const looks = (rt, on) => !on ? [] : rated.filter(r => r.rt === rt).map(r => ({ ids: r.lay.map(p => p.i), why: [...(w.aiSwap ? (r.sx || []).map(([a, b]) => `they swapped out ${name(a)} for ${name(b)}`) : []), ...(w.aiSay ? [...whyText(r), r.cm] : [])].filter(Boolean).join('. ') }));
   return {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0, ...(w.aiPic && factOf(i) ? [factOf(i)] : [])]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
     rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots,
-    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, reuse: !w.once, fresh: w.fresh > 0 } };
+    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, reuse: !w.once, fresh: w.fresh > 0 } };
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
@@ -3757,7 +3765,7 @@ function mendIdea(l, slot, cx, mind, busy) {
   for (let n = 0; n < out.length; n++) {
     if (!busy.has(out[n].id)) continue; if (out[n].id === slot.f) return null;
     const rest = out.filter((_, x) => x !== n), used = slot.k === 'combo' ? usedPieces() : null;
-    let best = null; free.filter(i => i.g === out[n].g && !rest.includes(i) && (!used || used.has(i.id))).forEach(i => { const t = [...rest, i], v = ruleCheck(t, { ...cx, o: outfitOcc(t) }), s = taste(t, cx, mind) + v.score - (v.ok ? 0 : 20); if (!best || s > best.s) best = { i, s }; });
+    let best = null; free.filter(i => i.g === out[n].g && !rest.includes(i) && (!used || used.has(i.id))).forEach(i => { const t = [...rest, i], v = ruleCheck(t, { ...cx, o: outfitOcc(t) }), s = taste(t, cx, mind) + v.score - (v.ok ? 0 : 20) - (pairWorn(t, mind) ? 20 : 0); if (!best || s > best.s) best = { i, s }; });
     if (!best) return null; out[n] = best.i;
   }
   return out;
@@ -3854,7 +3862,7 @@ async function readComments() {
   reading = true; readTried = k; if (tab === 'settings') renderSet();
   try {
     const l = commented(), brief = i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o];
-    const j = await Promise.race([rvApi('/api/removebg', { learn: { min: cfg().minr, items: ITEMS.map(brief), rated: l.map(r => ({ ids: r.lay.map(p => p.i), rt: r.rt, rs: r.rs || [], cm: r.cm, sn: r.sn || [] })), rules: ownRules().map(r => r.say + ' (' + ruleLine(r) + ')'), gone: ST.gone.filter(x => /^c-/.test(x)).map(x => x.slice(2).replace(/-/g, ' ')) } }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 40000))]);
+    const j = await Promise.race([rvApi('/api/removebg', { learn: { min: cfg().minr, items: ITEMS.map(brief), rated: l.map(r => ({ ids: r.lay.map(p => p.i), rt: r.rt, rs: whyText(r), cm: r.cm, sn: r.sn || [] })), rules: ownRules().map(r => r.say + ' (' + ruleLine(r) + ')'), gone: ST.gone.filter(x => /^c-/.test(x)).map(x => x.slice(2).replace(/-/g, ' ')) } }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 40000))]);
     const seen = new Set(), out = (j.rules || []).map(x => {
       const from = [...new Set(x.from)].filter(n => l[n - 1]), rule = mkRule('c-' + x.say.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 56).replace(/^-|-$/g, ''), x.say, x.cond, x.verb, x.what, `${from.length} of your comments, like “${cut(l[(from[0] || 1) - 1].cm, 110)}”`), sel = {};
       if (from.length < cfg().minr || seen.has(rule.id)) return null; seen.add(rule.id);
@@ -3887,7 +3895,7 @@ function clashOf(rule, all) {
 
 /* ---- Home: outfit recs to rate, and the past ones ---- */
 const RATE = { no: ['Not for me', IP.no, 'Not for me'], like: ['Like it', IP.like, 'Liked'], love: ['Love it', IP.love, 'Loved'] };
-const WHYNO = ['Colors', 'Proportions', 'Too dressy', 'Too casual', 'Occasion mismatch', 'Wrong for the weather', 'Wrong season', 'Too close to one I have', 'Not me'], WHYLOVE = ['Colors', 'Proportions', 'The mood', 'Right for the occasion', 'Wouldn’t have thought of it', 'So me'];
+const WHYNO = ['Colors', 'Proportions', 'Too dressy', 'Too casual', 'Occasion mismatch', 'Wrong for the weather', 'Wrong season', 'Duplicate outfit', 'Too close to one I have', 'Not me'], WHYLOVE = ['Colors', 'Proportions', 'The mood', 'Right for the occasion', 'Wouldn’t have thought of it', 'So me'];
 const moreMix = () => { const w = cfg(); return [w.mToday, w.mFree, w.mCombo]; };
 const REC = id => ST.recs.find(r => r.id === id);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, listOf = a => a.join(', ').replace(/, ([^,]*)$/, ' and $1');
@@ -4211,7 +4219,7 @@ function settingsPage() {
     const w = cfg(), mixSay = m => [['Today’s Outfit', 'Today’s Outfits'], ['Unstyled Item', 'Unstyled Items'], ['new combo', 'new combos']].map((x, i) => m[i] ? m[i] + ' ' + x[m[i] === 1 ? 0 : 1] : '').filter(Boolean).join(', ');
     const pen = (l, k) => penBtn('cfOpen', 'Edit ' + l, k, 'aria-haspopup="dialog"'), flip = (k, l) => `<button type="button" class="rv-tgl" role="switch" data-do="cfFlip" data-v="${k}" aria-label="${esc(l)}" aria-checked="${!!w[k]}"></button>`;
     const pts = k => set(SETS[k][0], SETS[k][2].map(s => `<span class="pval">${s[1]} <b>${cfgSay(s, w[s[0]])}</b></span>`).join(' '), pen(SETS[k][0], k)), box = (title, note, rows) => `<section><div class="r-h"><h2 class="h-sec">${title}</h2></div>${note ? `<p class="lin r-n">${note}</p>` : ''}<div class="tb" role="list" aria-label="${title}">${rows.join('')}</div></section>`;
-    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip(r.id === 'b2' ? 'norep' : 'once', r.say), more = moreMix(), days = w.days;
+    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip({ b2: 'norep', b4: 'newPair' }[r.id] || 'once', r.say), more = moreMix(), days = w.days;
     h += box('Outfit Rec Settings', '', [
       set(`${plural(sum, 'new rec')} per day`, mixSay(ST.mix), penBtn('pkOpen', 'Edit new recs per day', 'mix', 'aria-haspopup="dialog"')),
       set(`“Get ${more[0] + more[1] + more[2]} more” button`, mixSay(more), pen('the Get more button', 'more')),
