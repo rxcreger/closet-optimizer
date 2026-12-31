@@ -79,10 +79,10 @@ Reply with JSON only: {"names":[],"o":[],"m":[],"sn":[],"t":[]}`;
 }
 
 // One text question to Gemini, answered in JSON; null when the answer can't be read
-async function askJson(prompt, gkey, temperature) {
+async function askJson(prompt, gkey, temperature, more = []) { // more: pictures and words after the question
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature, thinkingConfig: { thinkingBudget: 0 } } }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...more] }], generationConfig: { responseMimeType: 'application/json', temperature, thinkingConfig: { thinkingBudget: 0 } } }),
   });
   if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return null; }
   const txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
@@ -90,14 +90,14 @@ async function askJson(prompt, gkey, temperature) {
 }
 const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }], set: { ideas, temp, min, max, repeat, reuse, fresh } } }
+// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1, what the AI saw in its photo]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f }], set: { ideas, temp, min, max, repeat, reuse, fresh } } }
 //   With show: 1 it only returns { ok, prompt, model }, without asking the AI.
 //   -> { ok, recs: [[{ ids, title, why }, ...], ...] }  a few ideas for each slot. The page checks every idea against the rules before showing it.
 async function stylistRecs(q, gkey, res) {
   const set = q.set && typeof q.set === 'object' ? q.set : {};
   const ids = (v, n) => list(v, n).filter(x => /^w\d{1,5}$/.test(x));
-  const items = (Array.isArray(q.items) ? q.items : []).slice(0, 500).filter(Array.isArray).map(i => [line(i[0], 8), line(i[1], 80), line(i[2], 50), list(i[3], 5).join('/'), list(i[4], 8).join('/'), list(i[5], 8).join('/'), i[6] ? 1 : 0].join(' | '));
-  const slots = (Array.isArray(q.slots) ? q.slots : []).slice(0, 15).map((s, n) => `${n + 1}. ` + (s.k === 'today' ? `Today's outfit for this weather: ${line(q.weather, 80)}.` : s.k === 'free' ? `An outfit built around ${line(s.f, 8)}, which must be in it.${set.fresh ? ' Pair it with other items that are not in an outfit yet (0 in the last column) when they look good together.' : ''}` : 'A new combination of items that are already in outfits (1 in the last column) but not together yet.'));
+  const items = (Array.isArray(q.items) ? q.items : []).slice(0, 500).filter(Array.isArray).map(i => [line(i[0], 8), line(i[1], 80), line(i[2], 50), list(i[3], 5).join('/'), list(i[4], 8).join('/'), list(i[5], 8).join('/'), i[6] ? 1 : 0, ...(i[7] ? [line(i[7], 260)] : [])].join(' | ')), photos = items.some((_, n) => q.items[n] && q.items[n][7]);
+  const slots = (Array.isArray(q.slots) ? q.slots : []).slice(0, 15).map((s, n) => `${n + 1}. ` + (s.k === 'today' ? `Today's outfit for this weather: ${line(q.weather, 80)}.` : s.k === 'free' ? `An outfit built around ${line(s.f, 8)}, which must be in it.${set.fresh ? ' Pair it with other items that are not in an outfit yet (0 for already in an outfit) when they look good together.' : ''}` : 'A new combination of items that are already in outfits (1 for already in an outfit) but not together yet.'));
   if (!items.length || !slots.length) return res.status(400).json({ ok: false, error: 'Send items and slots' });
   const looks = (v, n) => (Array.isArray(v) ? v : []).slice(0, n).map(x => ids(x, 12).join(' ')).filter(Boolean).join('\n') || 'none';
   const rated = v => (Array.isArray(v) ? v : []).slice(0, 40).map(x => ids(x && x.ids, 12).join(' ') + (x && x.why ? ` (${line(x.why, 240)})` : '')).filter(Boolean).join('\n') || 'none';
@@ -106,7 +106,7 @@ async function stylistRecs(q, gkey, res) {
   const ideas = Math.round(whole(set.ideas, 1, 5, 3)), min = Math.round(whole(set.min, 2, 4, 3)), max = Math.round(whole(set.max, 4, 8, 6)), temp = whole(set.temp, 0, 2, 0.9);
   const prompt = `You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.
 
-CLOSET (id | name | category | colors | tags | occasions | already in an outfit)
+CLOSET (id | name | category | colors | tags | occasions | already in an outfit${photos ? ' | from its photo' : ''})
 ${items.join('\n')}
 
 OUTFITS THEY HAVE, one per line. Learn their style from these: how they mix colors, shapes, fabrics and how dressed up they go.
@@ -129,7 +129,13 @@ It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
 Make ${ideas} different idea${ideas === 1 ? '' : 's'} for each of these:
 ${slots.join('\n')}
 
-Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}
+Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}${photos ? `
+${FACTS} Use this to choose items that really go together, and never call a clash a balance:
+- How dressy: the ranges of the top, bottom, shoes and jacket should meet. One dressy item with casual ones works only when it is clearly on purpose, such as a corset with jeans.
+- Setting: do not mix festival, club or evening items with plain daytime or office ones.
+- Shape: loose with loose or skintight with skintight rarely works, and a long top hides a high waist.
+- Boldness: give a bold item plainer company, but do not make a whole outfit of plain items.
+- Warmth: do not mix summer items with deep winter ones.` : ''}
 title: 2 to 6 words in sentence case, specific to the outfit, with no puns, no emoji and no names of brands.
 why: one short plain sentence of at most 14 words about why these pieces work together, in the second person or with no person, for example "The brown leather warms up the cream pieces." Do not mention ids, rules or the weather.
 Reply with JSON only: {"recs":[[{"ids":[],"title":"","why":""}]]} with one inner list per numbered outfit, in the same order.`;
@@ -223,6 +229,52 @@ Reply with JSON only: {"notes":["1: ..."],"rules":[{"say":"","cond":"","verb":""
   return res.status(200).json({ ok: true, rules });
 }
 
+// What the photo facts mean, for the two questions that use them
+const FACTS = '"From its photo" is what the item looks like. Dressy goes from 1 (gym or lounge) through 2 (casual), 3 (smart casual or office) and 4 (evening) to 5 (formal). Bold goes from 1 (plain) to 5 (statement piece), and warmth from 1 (summer only) to 5 (deep winter).';
+const dataUrl = v => { const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(v || '')); return m && { inlineData: { mimeType: m[1], data: m[2] } }; };
+
+// { facts: [{ id, name, image }] } up to 10 items -> { ok, facts: { id: "what the photo shows" } }
+async function itemFacts(q, gkey, res) {
+  const l = q.slice(0, 10).map(x => ({ id: line(x && x.id, 8), name: line(x && x.name, 80), pic: dataUrl(x && x.image) })).filter(x => /^w\d{1,5}$/.test(x.id) && x.pic);
+  if (!l.length) return res.status(400).json({ ok: false, error: 'Send items with photos' });
+  const s = await askJson(`Each photo shows one item from a person's closet. Judge only what the photo shows. Reply with JSON only, one entry per item in the same order:
+{"items":[{"id":"", "dressy":[lowest, highest] (1 = gym or lounge, 2 = casual daytime, 3 = smart casual or office, 4 = evening or party, 5 = formal; the outfits it can honestly sit in, usually 1 or 2 steps wide),
+"setting":"daytime"|"office"|"evening"|"club"|"festival"|"beach"|"any" (where it clearly belongs),
+"fit":"skintight"|"fitted"|"regular"|"loose"|"oversized"|"na",
+"length":"cropped"|"waist"|"hip"|"long"|"mini"|"midi"|"maxi"|"full"|"ankle"|"knee-high"|"na",
+"rise":"high"|"mid"|"low"|"na",
+"bold":1-5 (1 = plain basic, 5 = statement piece),
+"warmth":1-5 (1 = summer only, 3 = any season, 5 = deep winter),
+"look":"at most 14 words: color, material, shape, details"}]}`, gkey, 0, l.flatMap(x => [{ text: `${x.id}: ${x.name}` }, x.pic]));
+  if (!s || !Array.isArray(s.items)) return res.status(502).json({ ok: false, error: 'The photos could not be read' });
+  const n = v => Math.min(5, Math.max(1, Math.round(Number(v)) || 3)), word = v => /^[a-z-]{2,12}$/.test(String(v)) && v !== 'na' ? v : '', facts = {};
+  for (const x of s.items) {
+    if (!x || !l.some(i => i.id === x.id) || !line(x.look, 1)) continue;
+    const d = (Array.isArray(x.dressy) ? x.dressy : [x.dressy]).map(n).sort();
+    facts[x.id] = [line(x.look, 120).replace(/[;|.]+/g, ','), `dressy ${d[0]}-${d[d.length - 1]}`, word(x.setting) && x.setting !== 'any' && 'for ' + x.setting, word(x.fit) && x.fit + ' fit', word(x.length) && x.length + ' length', word(x.rise) && x.rise + ' rise', `bold ${n(x.bold)}`, `warmth ${n(x.warmth)}`].filter(Boolean).join('; ');
+  }
+  return res.status(200).json({ ok: true, facts });
+}
+
+// { look: { outfits: [{ items: ["name; what the photo shows"], image }], rated: ["LOVED: ... They said: ..."], weather, season } } -> { ok, scores: [0 to 100 or null] }
+// The AI looks at the finished pictures and says how likely each outfit is to be worn. It only helps to pick: nothing is dropped for a low score.
+async function lookAt(q, gkey, res) {
+  const l = (Array.isArray(q.outfits) ? q.outfits : []).slice(0, 25).map(o => ({ items: list(o && o.items, 10).map(x => line(x, 420)), pic: dataUrl(o && o.image) }));
+  if (!l.length || l.some(o => !o.pic || !o.items.length)) return res.status(400).json({ ok: false, error: 'Send outfits with pictures' });
+  const s = await askJson(`You check outfits for one person before they see them. They only want to see outfits they would really wear exactly as shown. Be strict but fair: one item that does not belong is enough for a low score, yet a mix that works on purpose scores high.
+
+WHAT THEY THOUGHT OF OTHER OUTFITS. Learn what they notice and what they like:
+${(Array.isArray(q.rated) ? q.rated : []).slice(0, 80).map(x => '- ' + line(x, 900)).join('\n') || 'none yet'}
+
+${FACTS}
+It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
+
+Below are ${l.length} outfits, each with its items and a picture. Judge each one by itself. Look at the top with the bottom, the shoes with the bottom, and the jacket with the rest. Check how dressy each item is and what occasion it is for, shape and length together, colors (also of the jewelry), plain or competing statement pieces, and season. Missing jewelry alone is not a problem.
+Reply with JSON only: {"outfits":[{"n":1,"problem":"at most 12 words, or empty","score":0-100}]} with every outfit in the same order, where score is the chance in percent that they would wear it exactly as shown. Use the whole range, so that a better outfit always scores higher than a worse one.`, gkey, 0, l.flatMap((o, n) => [{ text: `OUTFIT ${n + 1}\n${o.items.map(x => '- ' + x).join('\n')}` }, o.pic]));
+  if (!s || !Array.isArray(s.outfits)) return res.status(502).json({ ok: false, error: 'The pictures could not be checked' });
+  return res.status(200).json({ ok: true, scores: l.map((_, n) => { const x = s.outfits.find(o => o && Number(o.n) === n + 1), v = x && x.score; return typeof v === 'number' && Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : null; }) });
+}
+
 async function suggest(body, gkey, res) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ''));
   if (!m) return res.status(400).json({ ok: false, error: 'Send the photo as a data URL' });
@@ -265,6 +317,8 @@ module.exports = async (req, res) => {
     let body; try { body = await readBody(req); } catch { return res.status(400).json({ ok: false, error: 'Bad JSON' }); }
     if (Array.isArray(body.outfit)) return await suggestOutfit(body, gkey, res);
     if (body.stylist && typeof body.stylist === 'object') return await stylistRecs(body.stylist, gkey, res);
+    if (Array.isArray(body.facts)) return await itemFacts(body.facts, gkey, res);
+    if (body.look && typeof body.look === 'object') return await lookAt(body.look, gkey, res);
     if (body.learn && typeof body.learn === 'object') return await stylistLearn(body.learn, gkey, res);
     if (body.rule !== undefined) return await stylistRule(body, gkey, res);
     if (body.options) return suggest(body, gkey, res);
