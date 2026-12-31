@@ -3372,6 +3372,7 @@ const withShoes = l => l && l.some(r => r.id === 'a5' && r.say === 'All outfit r
 const LOCKED = [
   mkRule('b1', 'Only use items in my closet, never my wishlist', 'an item is on the wishlist', 'out', 'that item'),
   mkRule('b2', 'Never repeat an outfit I have or a rec I’ve had', 'an outfit is saved or was recommended before', 'out', 'that outfit'),
+  mkRule('b4', 'Never repeat a top and bottom from an outfit I have', 'a top and bottom are together in one of my outfits', 'out', 'that pair'),
   mkRule('b3', 'Use an item once a day at most', 'an item is already in one of today’s recs', 'out', 'that item'),
 ].map(r => ({ ...r, lock: true }));
 const VERB = { in: 'include', out: 'leave out', pre: 'prefer' };
@@ -3401,7 +3402,7 @@ const SETS = {
   idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n'], ['whole', 'Idea used with no swaps', 1, 0, 5, .5, '+'], ['see', 'AI likes the finished picture, up to', 6, 0, 20, 1, '+'], ['unseen', 'Picture not checked counts as', 35, 0, 100, 5, '%']]],
   back: ['When no AI idea fits', 'How often the app adds these when it puts an outfit together by itself.', [['bDress', 'Dress or jumpsuit', 20, 0, 100, 5, '%'], ['bCold', 'Jacket when it’s cold', 95, 0, 100, 5, '%'], ['bMild', 'Jacket when it’s mild', 55, 0, 100, 5, '%'], ['bWarm', 'Jacket when it’s warm', 8, 0, 100, 5, '%'], ['bAcc', 'Accessory', 45, 0, 100, 5, '%'], ['bBag', 'Bag, if no accessory', 40, 0, 100, 5, '%']]],
   luck: ['Luck', 'Only for outfits the app puts together by itself, so they aren’t always the same.', [['luck', 'Random points, up to', .8, 0, 5, .2, '+']]],
-  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
+  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['newPair', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
 };
 const SETOF = Object.fromEntries(Object.values(SETS).flatMap(g => g[2]).map(s => [s[0], s]));
 let cfgFor = null, cfgNow = null;
@@ -3564,15 +3565,19 @@ function stylistMind() {
   const sets = [...OUTFITS.map(o => (o.lay || []).map(p => p.i)), ...ST.recs.map(r => r.lay.map(p => p.i)), ...rated.flatMap(r => (r.sx || []).length ? [r.lay.map(p => (r.sx.find(x => x[1] === p.i) || [p.i])[0])] : [])];
   const up = Math.max(w.own, w.love, w.like), down = Math.max(w.no, w.swap); // how far one pair can count, so a few pairs never decide everything
   const seen = new Set([...usedPieces(), ...newRecs().flatMap(r => r.lay.map(p => p.i))]); // in an outfit, or in a rec that still waits for a rating
-  return { pair, subs, k2, sets, seen, today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
+  return { pair, subs, k2, sets, seen, worn: ownPairs(), today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
 }
 const mainOf = l => l.filter(i => !['accessories', 'bags'].includes(i.g)).map(i => i.id);
 const seenBefore = (l, sets) => { const m = mainOf(l); return sets.some(s => { const same = m.filter(id => s.includes(id)).length; return same >= Math.max(2, m.length - (m.length > 3 ? 1 : 0)); }); };
 const usable = () => ITEMS.filter(i => !i.p && !DEL.includes(i.id) && i.g !== 'other'); // photos that still have their background would sit in the picture as a box
+// A top and bottom that are already together in one of the outfits
+const topBottoms = l => l.filter(i => i.g === 'tops').flatMap(a => l.filter(i => i.g === 'bottoms').map(b => a.id + '|' + b.id));
+const ownPairs = () => new Set(OUTFITS.flatMap(o => topBottoms(piecesOf(o))));
+const pairWorn = (l, mind) => !!cfg().newPair && topBottoms(l).some(k => mind.worn.has(k));
 function recCheck(l, cx, mind, taken) {
   if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p)) return null;
   const c = { ...cx, o: outfitOcc(l) };
-  if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today)) return null;
+  if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today) || pairWorn(l, mind)) return null;
   const v = ruleCheck(l, c); return v.ok ? v : null;
 }
 function taste(l, cx, mind) { // all the points are in SETS
@@ -3744,7 +3749,7 @@ function stylistAsk(slots, cx, taken) {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0, ...(w.aiPic && factOf(i) ? [factOf(i)] : [])]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
     rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots,
-    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, reuse: !w.once, fresh: w.fresh > 0 } };
+    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, reuse: !w.once, fresh: w.fresh > 0 } };
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
@@ -3760,7 +3765,7 @@ function mendIdea(l, slot, cx, mind, busy) {
   for (let n = 0; n < out.length; n++) {
     if (!busy.has(out[n].id)) continue; if (out[n].id === slot.f) return null;
     const rest = out.filter((_, x) => x !== n), used = slot.k === 'combo' ? usedPieces() : null;
-    let best = null; free.filter(i => i.g === out[n].g && !rest.includes(i) && (!used || used.has(i.id))).forEach(i => { const t = [...rest, i], v = ruleCheck(t, { ...cx, o: outfitOcc(t) }), s = taste(t, cx, mind) + v.score - (v.ok ? 0 : 20); if (!best || s > best.s) best = { i, s }; });
+    let best = null; free.filter(i => i.g === out[n].g && !rest.includes(i) && (!used || used.has(i.id))).forEach(i => { const t = [...rest, i], v = ruleCheck(t, { ...cx, o: outfitOcc(t) }), s = taste(t, cx, mind) + v.score - (v.ok ? 0 : 20) - (pairWorn(t, mind) ? 20 : 0); if (!best || s > best.s) best = { i, s }; });
     if (!best) return null; out[n] = best.i;
   }
   return out;
@@ -4214,7 +4219,7 @@ function settingsPage() {
     const w = cfg(), mixSay = m => [['Today’s Outfit', 'Today’s Outfits'], ['Unstyled Item', 'Unstyled Items'], ['new combo', 'new combos']].map((x, i) => m[i] ? m[i] + ' ' + x[m[i] === 1 ? 0 : 1] : '').filter(Boolean).join(', ');
     const pen = (l, k) => penBtn('cfOpen', 'Edit ' + l, k, 'aria-haspopup="dialog"'), flip = (k, l) => `<button type="button" class="rv-tgl" role="switch" data-do="cfFlip" data-v="${k}" aria-label="${esc(l)}" aria-checked="${!!w[k]}"></button>`;
     const pts = k => set(SETS[k][0], SETS[k][2].map(s => `<span class="pval">${s[1]} <b>${cfgSay(s, w[s[0]])}</b></span>`).join(' '), pen(SETS[k][0], k)), box = (title, note, rows) => `<section><div class="r-h"><h2 class="h-sec">${title}</h2></div>${note ? `<p class="lin r-n">${note}</p>` : ''}<div class="tb" role="list" aria-label="${title}">${rows.join('')}</div></section>`;
-    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip(r.id === 'b2' ? 'norep' : 'once', r.say), more = moreMix(), days = w.days;
+    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip({ b2: 'norep', b4: 'newPair' }[r.id] || 'once', r.say), more = moreMix(), days = w.days;
     h += box('Outfit Rec Settings', '', [
       set(`${plural(sum, 'new rec')} per day`, mixSay(ST.mix), penBtn('pkOpen', 'Edit new recs per day', 'mix', 'aria-haspopup="dialog"')),
       set(`“Get ${more[0] + more[1] + more[2]} more” button`, mixSay(more), pen('the Get more button', 'more')),
