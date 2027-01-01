@@ -1,4 +1,4 @@
-const V = 'wardrobe-v165';
+const V = 'wardrobe-v201';
 const PHOTOS = 'closet-photos-1', KEEP = 600; // resized Supabase photos; kept when V changes, oldest dropped first
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(['/', '/manifest.webmanifest', '/icons/icon-192.png']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== PHOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
