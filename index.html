@@ -123,6 +123,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .chip.rm{padding-right:4px}
 .chip .rx{flex:none;width:20px;height:20px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
 button.chip{font-family:var(--sans);cursor:pointer}
+.chip.rv-new{border-color:var(--pri);color:var(--pri)}.chip[hidden]{display:none}
 .chip.on{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 .rv-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:flex;gap:12px}
 .rv-btn{height:52px;padding:0 24px;border:1px solid transparent;border-radius:0;font:500 16px var(--sans);letter-spacing:.03em;cursor:pointer}
@@ -1184,7 +1185,7 @@ ITEMS.forEach(i => { if (LABEL[CATS[i.id]] && CATS[i.id] !== 'all') { if (i.g !=
 /* ---- filters menu: Categories, Sort by, Colors, Tags, Brands, Fabrics, Occasion ----
    Material (i.f; called Fabric until 2026-12-22, so the code and tables still say fabric), Occasion (i.o) and Mood (i.m) are their own fields; tags with those names move out of Tags. */
 // Fabrics offered in the Fabric picker (Becca's list); any other fabric already on a piece is offered too
-const FABRIC_PICKS = ['Cashmere', 'Cotton', 'Denim', 'Knit', 'Leather', 'Mesh', 'Metal', 'Nylon', 'Polyester', 'PVC', 'Rubber', 'Silk', 'Spandex', 'Synthetic', 'Wool'];
+const FABRIC_PICKS = ['Cashmere', 'Cotton', 'Denim', 'Knit', 'Leather', 'Linen', 'Mesh', 'Metal', 'Nylon', 'Polyester', 'PVC', 'Rubber', 'Silk', 'Spandex', 'Synthetic', 'Wool'];
 // Tags with these names are fabrics: they move from Tags to Fabric
 const FABRICS = ['Cashmere', 'Chiffon', 'Corduroy', 'Cotton', 'Crochet', 'Denim', 'Faux fur', 'Faux leather', 'Fleece', 'Jersey', 'Knit', 'Lace', 'Leather', 'Linen', 'Mesh', 'Metal', 'Nylon', 'Polyester', 'PVC', 'Rubber', 'Satin', 'Sequin', 'Silk', 'Spandex', 'Suede', 'Synthetic', 'Tweed', 'Velvet', 'Wool'];
 // Occasion and Mood choices (Becca's lists, in her order; the filters menu keeps this order)
@@ -1656,7 +1657,7 @@ function rvPanelBody() {
     b.innerHTML = CAT_IDS.map(g => `<div class="grp" role="presentation">${LABEL[g]}</div>` + SUBS[g].map(sb => `<button type="button" class="opt" data-g="${g}" data-s="${esc(sb)}" aria-pressed="${g === rvd.g && sb === rvd.s}"><span>${esc(sb)}</span>${CHECK}</button>`).join('')).join(''); return;
   }
   const mine = rvd[k], all = [...mine, ...rvOpts(k).filter(x => !mine.includes(x))];
-  b.innerHTML = `<div class="rv-find"><input type="search" id="rvq" placeholder="Search or add" aria-label="Search or add"></div><div class="rv-chips" id="rvlist">${all.map(v => rvOne(k, '', v, mine.includes(v))).join('')}</div>`;
+  b.innerHTML = `<div class="rv-find"><input type="search" id="rvq" placeholder="Search or add" aria-label="Search or add"></div><div class="rv-chips" id="rvlist">${k === 'f' ? `<button type="button" class="chip rv-new" id="rvnew">${PLUS}${MP.fabric.add}</button>` : ''}${all.map(v => rvOne(k, '', v, mine.includes(v))).join('')}</div>`;
 }
 function rvOpenPanel(k) {
   rvedit = k; $('rvpt').textContent = k === 'ti' ? 'Title' : k === 's' ? 'Subcategory' : RVF.find(x => x[0] === k)[1];
@@ -1840,6 +1841,7 @@ $('rvf').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]'); if (ed) ed.dataset.edit === 'b' ? openBrands() : rvOpenPanel(ed.dataset.edit);
 });
 $('rvpb').addEventListener('click', e => {
+  if (e.target.closest('#rvnew')) { if (cleanTag($('rvq').value)) rvAddNew(); else { $('rvq').placeholder = MP.fabric.name; $('rvq').focus({ preventScroll: true }); } return; }
   const sub = e.target.closest('[data-s]'); if (sub) { rvd.g = sub.dataset.g; rvd.s = sub.dataset.s; rvClosePanel(); return; }
   const pk = e.target.closest('[data-pick]'); if (!pk) return;
   const a = rvd[rvedit], v = pk.dataset.pick, n = a.indexOf(v); n < 0 ? a.push(v) : a.splice(n, 1);
@@ -1848,16 +1850,21 @@ $('rvpb').addEventListener('click', e => {
 $('rvpb').addEventListener('input', e => {
   if (e.target.id !== 'rvq') return;
   const t = e.target.value.trim().toLowerCase();
-  [...$('rvlist').children].forEach(b => { b.hidden = t && !b.dataset.pick.toLowerCase().includes(t) && !b.dataset.add; });
+  [...$('rvlist').querySelectorAll('[data-pick]')].forEach(b => { b.hidden = t && !b.dataset.pick.toLowerCase().includes(t); });
+  const nw = $('rvnew'), v = cleanTag(e.target.value); // materials: the button names what will be added
+  if (nw) { nw.innerHTML = PLUS + (v ? `Add \u201c${esc(v)}\u201d` : MP.fabric.add); nw.hidden = !!v && rvOpts('f').concat(rvd.f).some(x => x.toLowerCase() === v.toLowerCase()); }
 });
 $('rvpb').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'rvti') { e.preventDefault(); rvClosePanel(); return; }
   if (e.target.id !== 'rvq') return;
-  e.preventDefault(); const v = cleanTag(e.target.value); if (!v || rvedit === 'c') return;
-  const a = rvd[rvedit]; if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(v);
-  rvPanelBody(); $('rvq').focus({ preventScroll: true });
+  e.preventDefault(); rvAddNew();
 });
+function rvAddNew() {
+  const v = cleanTag($('rvq').value); if (!v || rvedit === 'c') return;
+  const a = rvd[rvedit]; if (!a.some(x => x.toLowerCase() === v.toLowerCase())) a.push(rvOpts(rvedit).find(x => x.toLowerCase() === v.toLowerCase()) || v);
+  rvPanelBody(); $('rvq').focus({ preventScroll: true });
+}
 addEventListener('keydown', e => { if (e.key === 'Escape' && !rvEl.hidden && pm.hidden && bsheet.hidden && zsheet.hidden) { e.stopImmediatePropagation(); if (!rvPanel.hidden) rvClosePanel(); else rvLeave(); } }, true);
 addEventListener('closet-upload', e => rvStart(e.detail));
 addEventListener('closet-owner', () => { if (!owner && rvd) rvEnd(); });
@@ -2509,7 +2516,7 @@ async function fillTags() {
 const tsheet = $('tsheet'), tsbg = $('tsbg');
 const MP = {
   tags: { title: 'Tags', ph: 'Search or add a tag', key: 't', btn: 'tgbtn', empty: 'No tags yet. Type one to add it.', all: () => [...new Set(ITEMS.flatMap(i => i.t))].sort(byName), sync: () => TAGSYNC },
-  fabric: { title: 'Material', ph: 'Search or add a material', key: 'f', btn: 'fbbtn', empty: 'No materials match. Type one to add it.', all: () => [...new Set([...FABRIC_PICKS, ...ITEMS.flatMap(i => i.f)])].sort(byName), sync: () => FABSYNC },
+  fabric: { title: 'Material', ph: 'Search or add a material', key: 'f', btn: 'fbbtn', add: 'Add material', name: 'Name the new material', empty: 'No materials match. Type one to add it.', all: () => [...new Set([...FABRIC_PICKS, ...ITEMS.flatMap(i => i.f)])].sort(byName), sync: () => FABSYNC },
   occasion: { title: 'Occasion', ph: 'Search or add an occasion', key: 'o', btn: 'ocbtn', empty: 'No occasions match. Type one to add it.', all: () => [...new Set([...OCCASIONS, ...ITEMS.flatMap(i => i.o).sort(byName)])], sync: () => OCCSYNC },
   mood: { title: 'Mood', ph: 'Search or add a mood', key: 'm', btn: 'mdbtn', empty: 'No moods match. Type one to add it.', all: () => [...new Set([...MOODS, ...ITEMS.flatMap(i => i.m).sort(byName)])], sync: () => MOODSYNC },
   season: { title: 'Season', ph: 'Search seasons', key: 'sn', btn: 'snbtn', empty: 'No seasons match.', fixed: true }, // outfits only
@@ -2517,11 +2524,13 @@ const MP = {
 let mp = MP.tags, tdraft = new Set(), torder = [], tclosing = 0;
 // New entries read like the others: single spaces, first letter capitalized, at most 40 characters
 const cleanTag = x => { const t = String(x).replace(/\s+/g, ' ').trim().slice(0, 40); return t.charAt(0).toUpperCase() + t.slice(1); };
+const PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 function tpRender() {
   const raw = $('tpQ').value, qq = raw.trim().toLowerCase();
   const list = torder.filter(t => !qq || t.toLowerCase().includes(qq));
   const exact = qq && torder.some(t => t.toLowerCase() === cleanTag(raw).toLowerCase());
-  let html = qq && !exact && !mp.fixed ? `<button type="button" class="cp-chip add-chip" data-add="1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add \u201c${esc(cleanTag(raw))}\u201d</button>` : '';
+  let html = qq && !exact && !mp.fixed ? `<button type="button" class="cp-chip add-chip" data-add="1">${PLUS}Add \u201c${esc(cleanTag(raw))}\u201d</button>`
+    : !qq && mp.add ? `<button type="button" class="cp-chip add-chip" data-name="1">${PLUS}${mp.add}</button>` : ''; // always in sight: starts a new entry in the search field
   html += list.map(t => `<button type="button" class="cp-chip" data-t="${esc(t)}" aria-pressed="${tdraft.has(t)}">${esc(t)}</button>`).join('');
   if (!html) html = `<p class="cp-empty">${mp.empty}</p>`;
   $('tpList').innerHTML = html;
@@ -2563,6 +2572,7 @@ $('tpQ').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDe
 $('tpList').addEventListener('click', e => {
   const b = e.target.closest('.cp-chip'); if (!b) return;
   if (b.dataset.add) { tpAdd(); return; }
+  if (b.dataset.name) { $('tpQ').placeholder = mp.name; $('tpQ').focus({ preventScroll: true }); return; }
   const t = b.dataset.t; tdraft.has(t) ? tdraft.delete(t) : tdraft.add(t);
   b.setAttribute('aria-pressed', tdraft.has(t));
   $('tpApply').textContent = tdraft.size ? `Apply (${tdraft.size})` : 'Apply';
