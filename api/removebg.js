@@ -79,14 +79,15 @@ Reply with JSON only: {"names":[],"o":[],"m":[],"sn":[],"t":[]}`;
 }
 
 // One text question to Gemini, answered in JSON; null when the answer can't be read
-async function askJson(prompt, gkey, temperature, more = []) { // more: pictures and words after the question
+async function askJson(prompt, gkey, temperature, more = [], note = {}) { // note.why: what went wrong
+  // more: pictures and words after the question
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gkey },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...more] }], generationConfig: { responseMimeType: 'application/json', temperature, thinkingConfig: { thinkingBudget: 0 } } }),
   });
-  if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); return null; }
+  if (!r.ok) { console.error('Gemini', r.status, (await r.text()).slice(0, 300)); note.why = `Gemini said ${r.status}`; return null; }
   const txt = (((await r.json()).candidates || [])[0]?.content?.parts || []).map(p => p.text || '').join('');
-  try { return JSON.parse(txt.replace(/^```(?:json)?|```$/g, '').trim()); } catch { return null; }
+  try { return JSON.parse(txt.replace(/^```(?:json)?|```$/g, '').trim()); } catch { console.error('Gemini answer', txt.length, txt.slice(-200)); note.why = `The answer was not JSON, ${txt.length} characters`; return null; }
 }
 const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
@@ -140,8 +141,8 @@ title: 2 to 6 words in sentence case, specific to the outfit, with no puns, no e
 why: one short plain sentence of at most 14 words about why these pieces work together, in the second person or with no person, for example "The brown leather warms up the cream pieces." Do not mention ids, rules or the weather.
 Reply with JSON only: {"recs":[[{"ids":[],"title":"","why":""}]]} with one inner list per numbered outfit, in the same order.`;
   if (q.show) return res.status(200).json({ ok: true, prompt, model: TEXT_MODEL }); // only the words, for the settings page
-  const s = await askJson(prompt, gkey, temp);
-  if (!s || !Array.isArray(s.recs)) return res.status(502).json({ ok: false, error: 'The stylist could not answer' });
+  const note = {}, s = await askJson(prompt, gkey, temp, [], note);
+  if (!s || !Array.isArray(s.recs)) return res.status(502).json({ ok: false, error: note.why || 'The answer had no recs' });
   return res.status(200).json({ ok: true, recs: slots.map((_, n) => (Array.isArray(s.recs[n]) ? s.recs[n] : []).slice(0, ideas).map(r => ({ ids: [...new Set(ids(r && r.ids, 10))], title: line(r && r.title, 60).replace(/["“”]/g, ''), why: line(r && r.why, 140) }))) });
 }
 

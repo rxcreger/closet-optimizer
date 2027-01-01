@@ -3809,8 +3809,10 @@ function stylistAsk(slots, cx, taken) {
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
-  const ask = () => inTime(rvApi('/api/removebg', { stylist: stylistAsk(slots, cx, taken) }), 25000).then(j => j.recs || [], () => []);
-  const ideas = await ask(); return ideas.some(l => l.length) ? ideas : ask(); // without the AI's ideas the recs are much weaker, so it gets a second try
+  const ask = () => inTime(rvApi('/api/removebg', { stylist: stylistAsk(slots, cx, taken) }), 25000).then(j => (j.recs || []).some(l => l.length) ? j.recs : Promise.reject(new Error('No ideas came back')));
+  const why = []; // without the AI's ideas the recs are much weaker, so it gets a second try. What went wrong is saved with the recs.
+  for (let n = 0; n < 2; n++) { const t = Date.now(); try { return await ask(); } catch (e) { why.push(`${e.message} after ${Math.round((Date.now() - t) / 1000)}s${document.hidden ? ', app in the background' : ''}`); } }
+  return Object.assign([], { failed: why.join('; ') });
 }
 let making = false, dailyTried = '';
 const newRecs = () => { const t = todayKey(), l = ST.recs.filter(r => !r.rt && itemsOf(r.lay).length === r.lay.length && (r.d === t || (r.k !== 'today' && r.d < t && Date.now() - dayOf(r.d) < cfg().days * 864e5))); return [...l.filter(r => r.d === t).reverse(), ...l.filter(r => r.d !== t)].slice(0, 20); };
@@ -3828,15 +3830,17 @@ function mendIdea(l, slot, cx, mind, busy) {
   return out;
 }
 // Which idea each rec uses, chosen together so that a good idea isn't broken up because another rec took one of its items.
-// null: none of its ideas fits as it is, so one gets an item swapped, which counts as a picture nobody checked.
+// null: none of its ideas fits as it is, so one gets an item swapped after the AI looked. That is the last resort, because nobody checked that picture.
 function planIdeas(all, once) {
   let ways = [{ s: 0, p: [], used: new Set() }];
   for (const l of all) {
-    const skip = l.length ? Math.max(...l.map(x => x.s)) + cfg().see * cfg().unseen / 100 : 0;
+    const skip = l.length ? -99 : 0; // only when every one of its ideas has an item that another rec needs
     ways = ways.flatMap(w => [{ s: w.s + skip, p: [...w.p, null], used: w.used }, ...l.filter(x => !once || !x.l.some(i => w.used.has(i.id))).map(x => ({ s: w.s + x.all, p: [...w.p, x], used: new Set([...w.used, ...x.l.map(i => i.id)]) }))]).sort((a, b) => b.s - a.s).slice(0, 200);
   }
   return ways[0].p;
 }
+// Whether the AI's words still fit after a swap: words about a swapped piece go
+const wordsFit = (idea, l, fit) => l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why);
 async function makeRecs(mix) {
   if (making || !owner) return 0;
   making = true; if (tab === 'home') renderHome();
@@ -3854,21 +3858,32 @@ async function makeRecs(mix) {
     const day0 = cx, looks = new Map(), asIs = slots.map(() => []); slots.forEach((slot, n) => { const cx = cxFor(slot, day0); (ideas[n] || []).forEach(idea => { // the pictures the AI judges: every idea that could be shown as it is
       const l = idea.ids.map(PIECE).filter(Boolean); if (l.length === idea.ids.length && (!slot.f || idea.ids.includes(slot.f)) && !l.some(i => i.id !== slot.f && (hold.has(i.id) || taken.has(i.id)))) { const v = recCheck(l, cx, mind, taken); if (v) { looks.set(lookKey(l), { l, cx }); asIs[n].push({ idea, l, s: taste(l, cx, mind) + v.score }); } }
     }); });
+    // Ideas for different recs often share the same shoes or jacket, and an item is used once. So each rec also gets a version with items of its own, and the AI judges that one too.
+    if (once) { const own = new Set(taken); slots.forEach((slot, n) => {
+      const cx = cxFor(slot, day0), busy = new Set([...own, ...[...hold].filter(f => f !== slot.f), ...asIs.flatMap((l, m) => m === n ? [] : l.filter(x => !x.idea.swapped).flatMap(x => x.l.map(i => i.id)))]); if (slot.f) busy.delete(slot.f); let best = null;
+      for (const idea of ideas[n] || []) {
+        const l = idea.ids.map(PIECE).filter(Boolean); if (l.length !== idea.ids.length || (slot.f && !idea.ids.includes(slot.f)) || !l.some(i => busy.has(i.id))) continue;
+        const fit = mendIdea(l, slot, cx, mind, busy), v = fit && recCheck(fit, cx, mind, busy); if (!v) continue;
+        const s = taste(fit, cx, mind) + v.score; if (!best || s > best.s) best = { idea: { ids: fit.map(i => i.id), title: idea.title, why: idea.why, swapped: true, mute: !wordsFit(idea, l, fit) }, l: fit, s };
+      }
+      if (best && !looks.has(lookKey(best.l))) { looks.set(lookKey(best.l), { l: best.l, cx }); asIs[n].push(best); best.l.forEach(i => own.add(i.id)); }
+    }); }
     const seen = await lookAtIdeas([...looks.values()], cx), likely = l => seen.has(lookKey(l)) ? seen.get(lookKey(l)) : null, seePts = l => cfg().see * (likely(l) ?? cfg().unseen) / 100;
-    const plan = planIdeas(asIs.map(l => l.map(x => ({ ...x, all: x.s + cfg().whole + seePts(x.l) }))), once);
+    const plan = planIdeas(asIs.map(l => l.map(x => ({ ...x, all: x.s + (x.idea.swapped ? 0 : cfg().whole) + seePts(x.l) }))), once);
     for (let n = 0; n < slots.length; n++) {
       const slot = slots[n], cx = cxFor(slot, day0), later = once ? plan.slice(n + 1).flatMap(x => x ? x.l.map(i => i.id) : []) : [], busy = new Set([...taken, ...later, ...[...hold].filter(f => f !== slot.f)]);
       let best = null;
       for (const idea of plan[n] ? [plan[n].idea] : ideas[n] || []) {
         const l = idea.ids.map(PIECE).filter(Boolean); if (l.length !== idea.ids.length || (slot.f && !idea.ids.includes(slot.f))) continue;
         const whole = !l.some(i => busy.has(i.id)), fit = whole ? l : mendIdea(l, slot, cx, mind, busy), v = fit && recCheck(fit, cx, mind, busy); if (!v) continue;
-        const s = taste(fit, cx, mind) + v.score + (whole ? cfg().whole : 0) + seePts(fit); if (!best || s > best.s) best = { l: fit, v, s, ck: likely(fit), idea: whole || (l.every((i, k) => i === fit[k] || i.g === 'shoes') && !/shoe|boot|heel|sandal|loafer|sneaker|mule|flats|leather/i.test(idea.title + ' ' + idea.why)) ? idea : null }; // words about a swapped piece go
+        const s = taste(fit, cx, mind) + v.score + (whole ? cfg().whole : 0) + seePts(fit); if (!best || s > best.s) best = { l: fit, v, s, ck: likely(fit), idea: !idea.mute && (whole || wordsFit(idea, l, fit)) ? idea : null };
       }
       best = best || localIdea(slot, cx, mind, busy); if (!best) continue;
       let lay; try { lay = await layFor(best.l.map(i => i.id)); } catch (e) { continue; }
       if (once) best.l.forEach(i => taken.add(i.id)); for (const s of [mind.sets, mind.today]) s.push(best.l.map(i => i.id)); best.l.forEach(i => mind.seen.add(i.id));
+      const rec = dressRec(slot, best.l, best.v, cx, best.idea); if (ideas.failed) rec.why.push('The AI didn’t answer, so the app picked this one by itself.');
       const id = 'r' + (at + n).toString(36) + Math.random().toString(36).slice(2, 5);
-      recs[id] = { id, d: day, a: new Date(at + n).toISOString(), k: slot.k, ...(slot.f ? { f: slot.f } : {}), ...dressRec(slot, best.l, best.v, cx, best.idea), ...(slot.k === 'today' && cx.t != null ? { wx: { t: cx.t, ic: cx.w.ic || '' } } : {}), lay, lv: 1, ...(best.ck != null ? { ck: best.ck } : {}) }; made++;
+      recs[id] = { id, d: day, a: new Date(at + n).toISOString(), k: slot.k, ...(slot.f ? { f: slot.f } : {}), ...rec, ...(ideas.failed ? { na: ideas.failed.slice(0, 160) } : {}), ...(slot.k === 'today' && cx.t != null ? { wx: { t: cx.t, ic: cx.w.ic || '' } } : {}), lay, lv: 1, ...(best.ck != null ? { ck: best.ck } : {}) }; made++;
     }
     if (oc.hidden) pics.clear();
     if (made && owner) stSave({ recs });
