@@ -1207,10 +1207,10 @@ try { MDS = JSON.parse(localStorage.getItem('wd-moods')) || {}; } catch (e) {}
 ITEMS.forEach(i => {
   i.t = noSexy(i.t);
   // until a value is picked, each field starts from the piece's matching tags
-  const from = (is, canon) => [...new Set(i.t.filter(is).map(canon))];
-  i.f = Array.isArray(FBS[i.id]) ? FBS[i.id].map(String) : from(isFab, canonFab);
-  i.o = Array.isArray(OCS[i.id]) ? OCS[i.id].map(String) : from(isOcc, canonOcc);
-  i.m = noSexy(Array.isArray(MDS[i.id]) ? MDS[i.id].map(String) : from(isMood, canonMood));
+  const from = (is, canon) => [...new Set(i.t.filter(is).map(canon))], own = (k, v) => i.u ? [...new Set([...(i[k] || []), ...v])] : v; // an uploaded item keeps what was picked when it was added
+  i.f = Array.isArray(FBS[i.id]) ? FBS[i.id].map(String) : own('f', from(isFab, canonFab));
+  i.o = Array.isArray(OCS[i.id]) ? OCS[i.id].map(String) : own('o', from(isOcc, canonOcc));
+  i.m = noSexy(Array.isArray(MDS[i.id]) ? MDS[i.id].map(String) : own('m', from(isMood, canonMood)));
   i.t = i.t.filter(t => !isField(t));
   i.h = hay(i);
 });
@@ -1874,6 +1874,8 @@ function pullItems() {
   return fetch('/api/items', { cache: 'no-store', headers: editKey() ? { Authorization: 'Bearer ' + editKey() } : {} }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     let changed = false;
     (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = noSexy(x.t); x.f = x.f || []; x.o = x.o || []; x.m = noSexy(x.m); x.h = hay(x); ITEMS.unshift(x); changed = true; } });
+    // uploaded items saved on this device without their materials, occasions or moods get them back, unless they were changed since
+    (j.items || []).forEach(x => { const i = x && x.u && ITEMS.find(i => i.id === x.id); if (i && i !== x) [['f', FBS], ['o', OCS], ['m', MDS]].forEach(([k, all]) => { const v = k === 'm' ? noSexy(x.m) : x[k] || []; if (!Array.isArray(all[i.id]) && v.length && v.join('|') !== i[k].join('|')) { i[k] = v.map(String); i.h = hay(i); changed = true; } }); });
     if (changed) rvSave();
     if (Array.isArray(j.photos) && pv === pver) { PHS = Object.fromEntries(j.photos.filter(x => x && x.id && x.u).map(({ id, ...x }) => [id, x])); savePhotos(); }
     if (Array.isArray(j.titles) && tv === tiver) { TIS = { ...Object.fromEntries(j.titles.filter(x => x && x.id && x.ti).map(x => [x.id, x.ti])), ...TIPENDING }; saveTitles(); }
@@ -3404,7 +3406,7 @@ const SETS = {
   cold: ['Cold weather', '', [['cOut', 'Has a jacket or coat', 2.5, 0, 10, .5, '+'], ['cWarm', 'It’s a winter one', 1, 0, 10, .5, '+'], ['cNone', 'No jacket or coat', 4, 0, 10, .5, '-'], ['cSand', 'Sandals', 4, 0, 10, .5, '-'], ['cShort', 'Shorts', 4, 0, 10, .5, '-'], ['cSkirt', 'Skirt or mini dress', 1, 0, 10, .5, '-'], ['cSwim', 'Swimwear', 15, 0, 20, 1, '-']]],
   mild: ['Mild weather', '', [['mSwim', 'Swimwear', 6, 0, 20, 1, '-']]],
   warm: ['Warm weather', '', [['wOut', 'Jacket or coat', 3, 0, 10, .5, '-'], ['wKnit', 'Sweater or hoodie', 3, 0, 10, .5, '-'], ['wBoot', 'Boots', 1, 0, 10, .5, '-']]],
-  seas: ['Season tags', 'For each item that has a season tag.', [['sYes', 'Tagged for this season', .6, 0, 5, .2, '+'], ['sNo', 'Tagged for other seasons', 1.4, 0, 5, .2, '-']]],
+  seas: ['Season tags', 'For each item that has a season tag. Clothes without one count as summer when they look like summer only in the photo.', [['sYes', 'Tagged for this season', .6, 0, 5, .2, '+'], ['sNo', 'Tagged for other seasons', 1.4, 0, 5, .2, '-'], ['mix', 'Summer item with a winter one', 3, 0, 10, .5, '-']]],
   look: ['Colors and prints', 'Tones come from the photos. Neutrals and denim go with everything, so they get no tone points. For strong colors, denim, navy, gold and silver don’t count either.', [['toneY', 'Top and bottom have matching color tones', 1, 0, 10, .5, '+'], ['toneN', 'Top and bottom have clashing color tones', 4, 0, 10, .5, '-'], ['colMax', 'Strong colors allowed', 2, 0, 6, 1, 'n'], ['colOver', 'Each strong color over that', 1.2, 0, 10, .2, '-'], ['prMax', 'Prints allowed', 1, 0, 4, 1, 'n'], ['prOver', 'Each print over that', 2, 0, 10, .5, '-']]],
   tags: ['Occasion and mood', 'For every two items that share a tag.', [['occ', 'Same occasion', .5, 0, 5, .1, '+'], ['mood', 'Same mood', .3, 0, 5, .1, '+']]],
   fresh: ['Unused items', 'For each item that isn’t in an outfit or another new rec yet, so more of your closet gets used.', [['fresh', 'Not in an outfit yet', 2, 0, 10, .5, '+']]],
@@ -3458,6 +3460,10 @@ function pullStylist() {
 const NEUTRAL = ['Black', 'White', 'Beige', 'Ecru', 'Brown', 'Gray', 'Nude', 'Black denim', 'No color'], itemText = i => (titleOf(i) + ' ' + i.h).toLowerCase();
 const isPrint = i => /\b(print|floral|plaid|stripes?|shapes|leopard|zebra|animal|polka|gingham|check(ed|ered)?|toile|paisley|camo|tie.dye|graphic)\b/.test(itemText(i));
 const has = (i, re) => re.test(itemText(i)), subIs = (i, re) => re.test((i.s || '').toLowerCase());
+// How warm an item looks in its photo, 1 (summer only) to 5 (deep winter); 0 when the photo wasn't read yet
+const warmthOf = i => +((/warmth (\d)/.exec(factOf(i)) || [])[1] || 0);
+// The seasons an item is tagged for. Clothes without one that look like summer only in the photo count as summer.
+const seasonTags = i => { const v = ((i || {}).o || []).filter(o => SEASONS.includes(o)); return v.length || !i || ['accessories', 'bags'].includes(i.g) || warmthOf(i) !== 1 ? v : ['Summer']; };
 const isWarmLayer = i => i.g === 'outerwear' && (subIs(i, /coat/) || has(i, /shearling|wool|puffer|fur|fleece|winter|leather|parka/));
 const NOUNS = [ // the first that fits; its words are then used up
   [/winter (jacket|coat)s?/, isWarmLayer], [/(summer )?sandals?/, i => i.g === 'shoes' && subIs(i, /sandal/)], [/boots?|booties/, i => i.g === 'shoes' && (subIs(i, /boot/) || has(i, /\bboot/))],
@@ -3619,8 +3625,9 @@ function taste(l, cx, mind) { // all the points are in SETS
   s = s / Math.sqrt(l.length); // so more items alone don't win
   s -= Math.max(0, colors.size - w.colMax) * w.colOver; s -= Math.max(0, l.filter(isPrint).length - w.prMax) * w.prOver;
   g('tops').forEach(a => g('bottoms').forEach(b => { const t = toneFit(a, b); s += t > 0 ? w.toneY : t < 0 ? -w.toneN : 0; }));
-  const seasons = i => (i.o || []).filter(o => SEASONS.includes(o)), cold = cx.band === 'cold', warm = cx.band === 'warm';
+  const seasons = seasonTags, cold = cx.band === 'cold', warm = cx.band === 'warm';
   l.forEach(i => { const v = seasons(i); if (v.length) s += v.includes(cx.season) ? w.sYes : -w.sNo; });
+  const heat = l.filter(i => !['accessories', 'bags'].includes(i.g)).map(warmthOf).filter(Boolean); if (heat.includes(1) && Math.max(...heat) > 3) s -= w.mix; // such as a linen shirt under a puffer
   if (cold) { s += g('outerwear').length ? w.cOut : -w.cNone; if (g('outerwear').some(isWarmLayer)) s += w.cWarm; if (g('shoes').some(i => subIs(i, /sandal/))) s -= w.cSand; if (g('bottoms').some(i => subIs(i, /short/))) s -= w.cShort; if (g('bottoms').some(i => subIs(i, /skirt/)) || g('dresses').some(i => subIs(i, /mini/))) s -= w.cSkirt; }
   if (warm) { s -= g('outerwear').length * w.wOut; if (g('shoes').some(i => subIs(i, /boot/))) s -= w.wBoot; if (g('tops').some(i => subIs(i, /sweater|hoodie/))) s -= w.wKnit; }
   if (!warm && g('swimwear').length) s -= cold ? w.cSwim : w.mSwim;
@@ -3649,7 +3656,7 @@ function localIdea(slot, cx, mind, taken, tries = 900) {
 // Unstyled pieces to build around, the ones that fit the season first
 // An unstyled item that is tagged for other seasons gets an outfit for the next one of those, not for today's weather
 function cxFor(slot, cx) {
-  const tags = ((slot.f && PIECE(slot.f) || {}).o || []).filter(o => SEASONS.includes(o)); if (!tags.length || tags.includes(cx.season)) return cx;
+  const tags = seasonTags(slot.f && PIECE(slot.f)); if (!tags.length || tags.includes(cx.season)) return cx;
   const year = ['Winter', 'Spring', 'Summer', 'Fall'], from = year.indexOf(cx.season), season = [1, 2, 3].map(n => year[(from + n) % 4]).find(x => tags.includes(x));
   return season ? { ...cx, season, t: null, band: { Winter: 'cold', Summer: 'warm' }[season] || 'mild', later: true } : cx;
 }
@@ -3668,7 +3675,7 @@ function slotsFor(mix, cx, held) {
 function freePicks(n, cx, taken) {
   const f = cfg(), used = usedPieces(), had = new Map(); ST.recs.forEach(r => { if (r.f) had.set(r.f, (had.get(r.f) || 0) + 1); });
   const l = usable().filter(i => !used.has(i.id) && !taken.has(i.id) && i.g !== 'accessories' && (i.g !== 'swimwear' || cxFor({ f: i.id }, cx).band === 'warm'));
-  const w = i => { const s = (i.o || []).filter(o => SEASONS.includes(o)); return (s.length ? (s.includes(cx.season) ? 0 : f.fSeas) : f.fNone) + (had.get(i.id) || 0) * f.fHad + (cx.band === 'cold' && subIs(i, /short|tank|sandal/) ? f.fCold : 0) - Math.random() * f.fRand; };
+  const w = i => { const s = seasonTags(i); return (s.length ? (s.includes(cx.season) ? 0 : f.fSeas) : f.fNone) + (had.get(i.id) || 0) * f.fHad + (cx.band === 'cold' && subIs(i, /short|tank|sandal/) ? f.fCold : 0) - Math.random() * f.fRand; };
   return l.map(i => [w(i), i]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
 }
 const TYPEW = { tops: 'top', dresses: 'dress', jumpsuits: 'jumpsuit', outerwear: 'outerwear', shoes: 'shoes', bags: 'bag', accessories: 'accessory', swimwear: 'swimwear' };
@@ -3800,8 +3807,8 @@ function stylistAsk(slots, cx, taken) {
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
-  const stop = new Promise(ok => setTimeout(() => ok({}), 25000));
-  try { return (await Promise.race([rvApi('/api/removebg', { stylist: stylistAsk(slots, cx, taken) }), stop])).recs || []; } catch (e) { return []; }
+  const ask = () => inTime(rvApi('/api/removebg', { stylist: stylistAsk(slots, cx, taken) }), 25000).then(j => j.recs || [], () => []);
+  const ideas = await ask(); return ideas.some(l => l.length) ? ideas : ask(); // without the AI's ideas the recs are much weaker, so it gets a second try
 }
 let making = false, dailyTried = '';
 const newRecs = () => { const t = todayKey(), l = ST.recs.filter(r => !r.rt && itemsOf(r.lay).length === r.lay.length && (r.d === t || (r.k !== 'today' && r.d < t && Date.now() - dayOf(r.d) < cfg().days * 864e5))); return [...l.filter(r => r.d === t).reverse(), ...l.filter(r => r.d !== t)].slice(0, 20); };
@@ -3833,8 +3840,8 @@ async function makeRecs(mix) {
   making = true; if (tab === 'home') renderHome();
   let made = 0;
   try {
+    await inTime(cfg().aiPic ? readFacts() : loadFacts(), 20000).catch(() => {}); // only new items and changed photos; first, because a photo can tell the season
     const cx = dayContext(), day = todayKey(), held = heldToday(mix.reduce((a, b) => a + b, 0)), mind = stylistMind(), once = cfg().once, taken = once ? held : new Set(), slots = slotsFor(mix, cx, held);
-    await inTime(cfg().aiPic ? readFacts() : loadFacts(), 20000).catch(() => {}); // only new items and changed photos
     const ideas = await askStylist(slots, cx, taken), at = Date.now(), recs = {}, given = new Set(taken);
     slots.forEach((slot, n) => (ideas[n] || []).forEach(idea => { // an idea without the shoes or jewelry a rule asks for gets the best match
       const c = cxFor(slot, cx), l = idea.ids.map(PIECE).filter(Boolean), needs = activeRules().filter(r => condHolds(r, l, { ...c, o: outfitOcc(l) })).flatMap(mustHave).filter(need => !l.some(i => need.includes(i.id)));
