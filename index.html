@@ -4193,7 +4193,7 @@ function renderIns() {
 const shortDay = d => d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 // The share of the closet in an outfit at the end of each day, from when each piece and outfit was added
 function pctDays() {
-  const end = k => +new Date(k + 'T23:59:59.999'), its = ITEMS.map(i => [i.id, +new Date(i.a || IMPORT_AT)]), outs = OUTFITS.map(o => [+new Date(o.a || IMPORT_AT), (o.lay || []).map(p => p.i)]), days = [];
+  const end = k => +new Date(k + 'T23:59:59.999'), off = offIds(), its = ITEMS.filter(i => !off.includes(i.id)).map(i => [i.id, +new Date(i.a || IMPORT_AT)]), outs = OUTFITS.map(o => [+new Date(o.a || IMPORT_AT), (o.lay || []).map(p => p.i)]), days = [];
   const d = dayOf(dayKey(new Date(Math.min(...its.map(x => x[1]))))), last = todayKey();
   for (let n = 0; n < 4000 && dayKey(d) <= last; n++, d.setDate(d.getDate() + 1)) days.push(dayKey(d));
   const step = Math.ceil(days.length / 60);
@@ -4307,7 +4307,7 @@ function settingsPage() {
       set(`${w.minr} ratings with the same pattern suggest a rule`, 'The AI reads your comments to find what didn’t go together. You approve a rule before it’s used', pen('when a rule is suggested', 'sugg')),
       ...LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), lock(r)))]);
     const off = offIds().map(PIECE).filter(Boolean);
-    if (off.length) h += box('Left out of outfit recs', 'These items stay in your closet, but they’re never picked for a rec or offered as a swap.', off.map(i => `<div class="rr sr" role="listitem"><a class="offi" href="#${i.id}"><img src="${imgOf(i)}" alt=""><span class="say">${esc(titleOf(i))}</span></a><button type="button" class="lk t44" data-do="offBack" data-v="${i.id}" aria-label="Use ${esc(titleOf(i))} in recs again">Use again</button></div>`));
+    if (off.length) h += box('Left out of outfit recs', 'These items stay in your closet, but they’re never picked for a rec or offered as a swap. They don’t count in your closet usage.', off.map(i => `<div class="rr sr" role="listitem"><a class="offi" href="#${i.id}"><img src="${imgOf(i)}" alt=""><span class="say">${esc(titleOf(i))}</span></a><button type="button" class="lk t44" data-do="offBack" data-v="${i.id}" aria-label="Use ${esc(titleOf(i))} in recs again">Use again</button></div>`));
     h += box('How the AI scores outfit recs', 'The scoring is trained on you: every rating and swap changes the points. Outfits that break a rule are dropped, and the highest score wins.', ['rate', 'pref', 'fresh', 'cold', 'mild', 'warm', 'seas', 'look', 'tags', 'free', 'luck'].map(pts));
     const n = k => ST.recs.filter(r => r.rt === k).length, said = ST.recs.filter(r => r.rt && ((r.rs || []).length || r.cm)).length, swaps = ST.recs.reduce((a, r) => a + (r.rt ? (r.sx || []).length : 0), 0), ai = (k, l, sub) => set(l, sub, flip(k, 'The AI reads: ' + l));
     h += box('What the AI reads', 'Gemini suggests the outfits, then looks at a picture of each idea to help pick the best one. It learns your style from what’s switched on below, including your newest ratings and comments. It also gets your closet, the weather and the rules that are on.', [
