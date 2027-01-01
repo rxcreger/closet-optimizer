@@ -3464,6 +3464,8 @@ const has = (i, re) => re.test(itemText(i)), subIs = (i, re) => re.test((i.s || 
 const warmthOf = i => +((/warmth (\d)/.exec(factOf(i)) || [])[1] || 0);
 // The seasons an item is tagged for. Clothes without one that look like summer only in the photo count as summer.
 const seasonTags = i => { const v = ((i || {}).o || []).filter(o => SEASONS.includes(o)); return v.length || !i || ['accessories', 'bags'].includes(i.g) || warmthOf(i) !== 1 ? v : ['Summer']; };
+// Clothes for real winter, by the photo or the kind of jacket. Boots don't count: they also go with a summer dress.
+const isWinter = i => !['accessories', 'bags', 'shoes'].includes(i.g) && (warmthOf(i) > 3 || (i.g === 'outerwear' && has(i, /shearling|puffer|fur|fleece|parka/)));
 const isWarmLayer = i => i.g === 'outerwear' && (subIs(i, /coat/) || has(i, /shearling|wool|puffer|fur|fleece|winter|leather|parka/));
 const NOUNS = [ // the first that fits; its words are then used up
   [/winter (jacket|coat)s?/, isWarmLayer], [/(summer )?sandals?/, i => i.g === 'shoes' && subIs(i, /sandal/)], [/boots?|booties/, i => i.g === 'shoes' && (subIs(i, /boot/) || has(i, /\bboot/))],
@@ -3627,7 +3629,7 @@ function taste(l, cx, mind) { // all the points are in SETS
   g('tops').forEach(a => g('bottoms').forEach(b => { const t = toneFit(a, b); s += t > 0 ? w.toneY : t < 0 ? -w.toneN : 0; }));
   const seasons = seasonTags, cold = cx.band === 'cold', warm = cx.band === 'warm';
   l.forEach(i => { const v = seasons(i); if (v.length) s += v.includes(cx.season) ? w.sYes : -w.sNo; });
-  const heat = l.filter(i => !['accessories', 'bags'].includes(i.g)).map(warmthOf).filter(Boolean); if (heat.includes(1) && Math.max(...heat) > 3) s -= w.mix; // such as a linen shirt under a puffer
+  if (l.some(i => !['accessories', 'bags'].includes(i.g) && warmthOf(i) === 1) && l.some(isWinter)) s -= w.mix; // such as a linen shirt under a puffer
   if (cold) { s += g('outerwear').length ? w.cOut : -w.cNone; if (g('outerwear').some(isWarmLayer)) s += w.cWarm; if (g('shoes').some(i => subIs(i, /sandal/))) s -= w.cSand; if (g('bottoms').some(i => subIs(i, /short/))) s -= w.cShort; if (g('bottoms').some(i => subIs(i, /skirt/)) || g('dresses').some(i => subIs(i, /mini/))) s -= w.cSkirt; }
   if (warm) { s -= g('outerwear').length * w.wOut; if (g('shoes').some(i => subIs(i, /boot/))) s -= w.wBoot; if (g('tops').some(i => subIs(i, /sweater|hoodie/))) s -= w.wKnit; }
   if (!warm && g('swimwear').length) s -= cold ? w.cSwim : w.mSwim;
