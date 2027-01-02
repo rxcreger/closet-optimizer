@@ -43,7 +43,7 @@ function cleanRule(raw) {
   return r;
 }
 const blank = () => ({ facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null, off: null });
-const cleanCfg = raw => Object.fromEntries(Object.entries(raw).filter(([k, v]) => /^[a-z][A-Za-z]{0,11}$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(0, 100).map(([k, v]) => [k, Math.min(100, Math.max(0, v))]));
+const cleanCfg = raw => Object.fromEntries(Object.entries(raw).filter(([k, v]) => /^[a-z][A-Za-z]{0,11}$/.test(k) && typeof v === 'number' && Number.isFinite(v)).slice(0, 200).map(([k, v]) => [k, Math.min(100, Math.max(0, v))]));
 
 // What visitors may see: no private comments, and no outfits hidden from them
 function forVisitors(s) {
