@@ -1000,19 +1000,21 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .pcp .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}.pcp .gl.z{border-top-style:solid}
 .pcp .gl span{position:absolute;right:calc(100% + 8px);top:-8px}
 .pcp svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
-.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ch-line);box-shadow:0 0 0 2px var(--card)}
 .pcp .end{position:absolute;left:calc(100% + 10px);margin-top:-10px;font-size:14px;line-height:20px;font-weight:500}
 .hit{position:absolute;top:0;bottom:0;z-index:2;padding:0;border:0;background:none;cursor:pointer}
-.ctip{position:absolute;z-index:3;padding:8px 12px;background:var(--ink);color:var(--card);font-size:12px;line-height:18px;white-space:nowrap;pointer-events:none}
+.ctip{position:absolute;z-index:3;width:max-content;padding:8px 12px;border-radius:4px;background:var(--pri);color:var(--onpri);font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none} /* max-content: near the card's edge it would shrink and its words would run into the numbers */
 .ctip[hidden],.cmark[hidden]{display:none}
-.ctip div{display:grid;grid-template-columns:auto auto auto;gap:0 12px}.ctip b{font-weight:600;text-align:right}.ctip i{font-style:normal;text-align:right}
+.ctip div{display:grid;grid-template-columns:auto auto auto;gap:2px 12px;margin-top:2px}.ctip p{margin:2px 0 0}.ctip b{font-weight:600;text-align:right}.ctip i{font-style:normal;text-align:right}
 .cmark{position:absolute;top:0;bottom:0;border-left:1px solid var(--strong);pointer-events:none}
 .bars{position:relative;display:flex;height:212px}
 .br{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .br>span:first-child{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
 .br .bs{display:flex;flex-direction:column;gap:2px;width:min(36px,80%)}
-.bs span{min-height:0;display:grid;place-items:center;overflow:hidden;font-size:12px;line-height:16px;font-weight:500}
-.bs .c{background:var(--stone)}.bs .b{background:var(--strong);color:#000}.bs .a{background:var(--ink);color:var(--card)}
+.bs span{min-height:0}
+/* chart colors: ratings are stone, dusty pink and oxblood, the usage line is rust; Who made your outfits stays neutral */
+:root{--ch-no:#DAD7CB;--ch-like:#CE9689;--ch-love:#5F302D;--ch-line:#973C2A;--ch-area:#F6E5DD}
+.bs .c{background:var(--ch-no)}.bs .b{background:var(--ch-like)}.bs .a{background:var(--ch-love)}
 .bars:hover .br:not(:hover) .bs{opacity:.45}
 .leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;line-height:20px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px}
@@ -4207,17 +4209,17 @@ function pctDays() {
   const step = Math.ceil(days.length / 60);
   return days.filter((_, n) => (days.length - 1 - n) % step === 0).map(k => { const t = end(k), have = its.filter(x => x[1] <= t).map(x => x[0]), used = new Set(outs.filter(o => o[0] <= t).flatMap(o => o[1])); return [shortDay(dayOf(k)), share(have.filter(id => used.has(id)).length, have.length)]; });
 }
-const side = f => f < .3 ? '0' : f > .7 ? '-100%' : '-50%';
+const beside = (x, gap) => x > 50 ? `right:calc(${100 - x}% + ${gap}px)` : `left:calc(${x}% + ${gap}px)`; // a chart tooltip goes next to its point, on the side with more room, so it never covers it
 function pctCard() {
-  const D = pctDays(), n = Math.max(1, D.length - 1), x = i => D.length > 1 ? i / n * 100 : 100, z = D[D.length - 1];
+  const D = pctDays(), n = Math.max(1, D.length - 1), x = i => D.length > 1 ? i / n * 100 : 100, z = D[D.length - 1], line = D.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${100 - r[1]}`).join(' ');
   return `<section class="cd" aria-label="Closet usage over time"><div class="cd-h"><h2>Closet usage over time</h2></div><p class="cd-n">${z[1]}%</p><p class="cd-s">Items in an outfit</p><div class="pcw"><div class="pcp" id="pcp">${[0, 50, 100].map(p => `<div class="gl${p ? '' : ' z'}" style="top:${100 - p}%"><span class="c12">${p}%</span></div>`).join('')}`
-    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${D.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${100 - r[1]}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="dot" style="left:100%;top:${100 - z[1]}%"></i><span class="end" style="top:${100 - z[1]}%">${z[1]}%</span>`
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${D.length > 1 ? `<path d="${line} L100 100 L0 100 Z" fill="var(--ch-area)"/>` : ''}<path d="${line}" fill="none" stroke="var(--ch-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="dot" style="left:100%;top:${100 - z[1]}%"></i><span class="end" style="top:${100 - z[1]}%">${z[1]}%</span>`
     + `<span class="cmark" hidden></span><i class="dot hv" hidden></i><div class="ctip" hidden></div>${D.map((r, i) => `<button type="button" class="hit" tabindex="${i === D.length - 1 ? 0 : -1}" data-i="${i}" data-l="${esc(r[0])}" data-p="${r[1]}" data-x="${x(i)}" aria-label="${esc(r[0])}: ${r[1]}% of items in an outfit" style="left:${x(i) - 50 / n}%;width:${100 / n}%"></button>`).join('')}</div><div class="c12" style="display:flex;justify-content:space-between;margin:8px -20px 0"><span>${esc(D[0][0])}</span><span>${esc(z[0])}</span></div></div></section>`;
 }
 function pctTip(b) {
   const box = $('pcp'); if (!box) return; const on = !!b, [m, dot, tip] = ['.cmark', '.dot.hv', '.ctip'].map(s => box.querySelector(s));
   m.hidden = tip.hidden = !on; dot.hidden = !on; dot.style.display = on ? '' : 'none'; if (!on) return;
-  const X = b.dataset.x, y = 100 - b.dataset.p; m.style.left = X + '%'; dot.style.cssText = `left:${X}%;top:${y}%`; tip.style.cssText = `left:${X}%;top:-24px;transform:translateX(${side(X / 100)})`; tip.innerHTML = `${esc(b.dataset.l)}<br><b>${b.dataset.p}%</b> of items in an outfit`;
+  const X = b.dataset.x, y = 100 - b.dataset.p; m.style.left = X + '%'; dot.style.cssText = `left:${X}%;top:${y}%`; tip.style.cssText = `top:-24px;${beside(X, 12)}`; tip.innerHTML = `${esc(b.dataset.l)}<p><b>${b.dataset.p}%</b> of items in an outfit</p>`;
 }
 function rateCard() {
   const rated = ST.recs.filter(r => r.rt && r.at), tot = rated.length, t0 = dayOf(todayKey()), dayB = (from, n) => { const s = new Set(); for (let k = 0; k < n; k++) { const d = new Date(from); d.setDate(d.getDate() + k); s.add(dayKey(d)); } return s; };
@@ -4229,14 +4231,14 @@ function rateCard() {
   const of = r => r[2] + r[3] + r[4], max = Math.max(1, ...B.map(of));
   const head = `<div class="cd-h"><h2>Ratings over time</h2>${tot ? `<div class="chs" role="group" aria-label="Show">${pressChip('rtView', 'week', 'By week', view === 'week')}${pressChip('rtView', 'day', 'By day', view === 'day')}</div>` : ''}</div><p class="cd-n">${tot}</p><p class="cd-s">Outfit rec ratings</p>`;
   if (!tot) return `<section class="cd" aria-label="Ratings over time">${head}<p class="none1" style="margin:auto">${owner ? 'Rate your first outfit recs on Home and they’ll show up here.' : 'No ratings yet.'}</p></section>`;
-  const seg = (c, v, t, lab) => v ? `<span class="${c}" style="flex:${v} 1 0">${lab ? (view === 'day' ? v : Math.round(v / t * 100) + '%') : ''}</span>` : '';
-  return `<section class="cd" aria-label="Ratings over time">${head}<div class="bars" id="rbars">${B.map((r, i) => { const t = of(r), lab = view === 'day' || i === 0 || i === B.length - 1; return `<button type="button" class="br" data-i="${i}" data-n="${esc(r[1])}|${r[2]}|${r[3]}|${r[4]}" data-x="${(i + .5) / B.length * 100}" aria-label="${esc(r[1])}: ${r[2]} Love it, ${r[3]} Like it, ${r[4]} Not for me"><span>${t ? `<span class="bs" style="height:${view === 'day' ? t / max * 100 : 100}%">${seg('c', r[4], t, lab)}${seg('b', r[3], t, lab)}${seg('a', r[2], t, lab)}</span>` : ''}</span><span class="c12">${esc(r[0])}</span></button>`; }).join('')}<div class="ctip" hidden></div></div>`
-    + `<div class="leg"><span><i style="background:var(--stone)"></i>${T18(IP.no)}Not for me</span><span><i style="background:var(--strong)"></i>${T18(IP.like)}Like it</span><span><i style="background:var(--ink)"></i>${T18(IP.love)}Love it</span></div></section>`;
+  const seg = (c, v) => v ? `<span class="${c}" style="flex:${v} 1 0"></span>` : ''; // no numbers in the bars; the tooltip has them
+  return `<section class="cd" aria-label="Ratings over time">${head}<div class="bars" id="rbars">${B.map((r, i) => { const t = of(r); return `<button type="button" class="br" data-i="${i}" data-n="${esc(r[1])}|${r[2]}|${r[3]}|${r[4]}" data-x="${(i + .5) / B.length * 100}" aria-label="${esc(r[1])}: ${r[2]} Love it, ${r[3]} Like it, ${r[4]} Not for me"><span>${t ? `<span class="bs" style="height:${view === 'day' ? t / max * 100 : 100}%">${seg('c', r[4])}${seg('b', r[3])}${seg('a', r[2])}</span>` : ''}</span><span class="c12">${esc(r[0])}</span></button>`; }).join('')}<div class="ctip" hidden></div></div>`
+    + `<div class="leg"><span><i style="background:var(--ch-no)"></i>${T18(IP.no)}Not for me</span><span><i style="background:var(--ch-like)"></i>${T18(IP.like)}Like it</span><span><i style="background:var(--ch-love)"></i>${T18(IP.love)}Love it</span></div></section>`;
 }
 function rateTip(b) {
   const tip = $('rbars') && $('rbars').querySelector('.ctip'); if (!tip) return; tip.hidden = !b; if (!b) return;
   const [d, a, l, c] = b.dataset.n.split('|'), t = +a + +l + +c, row = (w, v) => `<span>${w}</span><b>${v}</b><i>${t ? Math.round(v / t * 100) : 0}%</i>`;
-  tip.innerHTML = `${esc(d)}<div>${row('Not for me', c)}${row('Like it', l)}${row('Love it', a)}</div>`; tip.style.cssText = `left:${b.dataset.x}%;bottom:calc(100% - 4px);transform:translateX(${side(b.dataset.x / 100)})`;
+  tip.innerHTML = `${esc(d)}<div>${row('Not for me', c)}${row('Like it', l)}${row('Love it', a)}</div>`; tip.style.cssText = `top:0;${beside(b.dataset.x, 26)}`;
 }
 for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
   $('stats').addEventListener(on, e => { const h = e.target.closest('.hit'), b = e.target.closest('.br'); if (h) pctTip(h); if (b) rateTip(b); });
