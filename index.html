@@ -1011,10 +1011,10 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .br{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .br>span:first-child{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
 .br .bs{display:flex;flex-direction:column;gap:2px;width:min(36px,80%)}
-.bs span{min-height:0;display:grid;place-items:center;overflow:hidden;font-size:12px;line-height:16px;font-weight:500}
-/* chart colors: earthy brand palette (olive, dark yellow, rust); ratings are rust, blue and green with white numbers */
+.bs span{min-height:0}
+/* chart colors: earthy brand palette (olive, dark yellow, rust); ratings are rust, blue and green */
 :root{--ch-olive:#786F45;--ch-yellow:#C4922E;--ch-red:#973C2A;--ch-blue:#2871C5;--ch-green:#1B7A44;--ch-line:#973C2A;--ch-area:#F6E5DD}
-.bs span{color:#fff}.bs .c{background:var(--ch-red)}.bs .b{background:var(--ch-blue)}.bs .a{background:var(--ch-green)}
+.bs .c{background:var(--ch-red)}.bs .b{background:var(--ch-blue)}.bs .a{background:var(--ch-green)}
 .bars:hover .br:not(:hover) .bs{opacity:.45}
 .leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;line-height:20px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px}
@@ -4231,8 +4231,8 @@ function rateCard() {
   const of = r => r[2] + r[3] + r[4], max = Math.max(1, ...B.map(of));
   const head = `<div class="cd-h"><h2>Ratings over time</h2>${tot ? `<div class="chs" role="group" aria-label="Show">${pressChip('rtView', 'week', 'By week', view === 'week')}${pressChip('rtView', 'day', 'By day', view === 'day')}</div>` : ''}</div><p class="cd-n">${tot}</p><p class="cd-s">Outfit rec ratings</p>`;
   if (!tot) return `<section class="cd" aria-label="Ratings over time">${head}<p class="none1" style="margin:auto">${owner ? 'Rate your first outfit recs on Home and they’ll show up here.' : 'No ratings yet.'}</p></section>`;
-  const seg = (c, v, t, lab) => v ? `<span class="${c}" style="flex:${v} 1 0">${lab && v / (view === 'day' ? max : t) >= .1 ? ( /* a shorter block would cut its number off; the tooltip has it */view === 'day' ? v : Math.round(v / t * 100) + '%') : ''}</span>` : '';
-  return `<section class="cd" aria-label="Ratings over time">${head}<div class="bars" id="rbars">${B.map((r, i) => { const t = of(r), lab = view === 'day' || i === 0 || i === B.length - 1; return `<button type="button" class="br" data-i="${i}" data-n="${esc(r[1])}|${r[2]}|${r[3]}|${r[4]}" data-x="${(i + .5) / B.length * 100}" aria-label="${esc(r[1])}: ${r[2]} Love it, ${r[3]} Like it, ${r[4]} Not for me"><span>${t ? `<span class="bs" style="height:${view === 'day' ? t / max * 100 : 100}%">${seg('c', r[4], t, lab)}${seg('b', r[3], t, lab)}${seg('a', r[2], t, lab)}</span>` : ''}</span><span class="c12">${esc(r[0])}</span></button>`; }).join('')}<div class="ctip" hidden></div></div>`
+  const seg = (c, v) => v ? `<span class="${c}" style="flex:${v} 1 0"></span>` : ''; // no numbers in the bars; the tooltip has them
+  return `<section class="cd" aria-label="Ratings over time">${head}<div class="bars" id="rbars">${B.map((r, i) => { const t = of(r); return `<button type="button" class="br" data-i="${i}" data-n="${esc(r[1])}|${r[2]}|${r[3]}|${r[4]}" data-x="${(i + .5) / B.length * 100}" aria-label="${esc(r[1])}: ${r[2]} Love it, ${r[3]} Like it, ${r[4]} Not for me"><span>${t ? `<span class="bs" style="height:${view === 'day' ? t / max * 100 : 100}%">${seg('c', r[4])}${seg('b', r[3])}${seg('a', r[2])}</span>` : ''}</span><span class="c12">${esc(r[0])}</span></button>`; }).join('')}<div class="ctip" hidden></div></div>`
     + `<div class="leg"><span><i style="background:var(--ch-red)"></i>${T18(IP.no)}Not for me</span><span><i style="background:var(--ch-blue)"></i>${T18(IP.like)}Like it</span><span><i style="background:var(--ch-green)"></i>${T18(IP.love)}Love it</span></div></section>`;
 }
 function rateTip(b) {
