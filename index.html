@@ -821,6 +821,7 @@ html[data-tab=home] header.sub1,html[data-tab=stats] header.sub1,html[data-tab=s
 .titlebar .ptabs{align-self:flex-end;margin:0;border:0} /* the chosen tab's underline touches the line under the row */
 .titlebar .addbtn{height:36px;padding:0 16px;font-size:14px;margin-bottom:4px}
 #addmenu{top:calc(100% + 4px);width:220px}
+body:not(.desk) .addwrap{display:none} /* phones add with the + in the bottom bar */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:14;display:flex;align-items:flex-start;height:var(--navh);padding:0 4px;background:var(--nav);border-top:1px solid var(--line)}
 .nv{display:flex;align-items:center;border:0;background:none;color:var(--ink);font-family:var(--sans);cursor:pointer}
 .nv svg{flex:none;display:block}
@@ -1603,7 +1604,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.
 
 /* ---- Add menu (desktop): Upload Item opens the file picker ---- */
 const addbtn = $('addbtn'), addmenu = $('addmenu'), upfile = $('upfile');
-function closeAdd(refocus) { if (addmenu.hidden) return; addmenu.hidden = true; addbtn.setAttribute('aria-expanded', 'false'); if (refocus) addbtn.focus({ preventScroll: true }); }
+const focusAdd = () => (document.body.classList.contains('desk') ? addbtn : document.querySelector('.bn-plus')).focus({ preventScroll: true });
+function closeAdd(refocus) { if (addmenu.hidden) return; addmenu.hidden = true; addbtn.setAttribute('aria-expanded', 'false'); if (refocus) focusAdd(); }
 addbtn.addEventListener('click', () => { if (tab === 'wishlist') { openWishAdd(); return; } const open = addmenu.hidden; addmenu.hidden = !open; addbtn.setAttribute('aria-expanded', String(open)); if (open) $('a-up').focus({ preventScroll: true }); });
 $('a-up').addEventListener('click', () => { closeAdd(false); upfile.click(); });
 upfile.addEventListener('change', () => {
@@ -2825,7 +2827,7 @@ function closeWishAdd(refocus = true) {
   if (wm.hidden) return;
   wm.classList.remove('open'); wmbg.classList.remove('open'); document.body.style.overflow = '';
   wmclosing = setTimeout(() => { wm.hidden = wmbg.hidden = true; }, 280);
-  if (refocus) addbtn.focus({ preventScroll: true });
+  if (refocus) focusAdd();
 }
 $('wmx').addEventListener('click', () => closeWishAdd()); $('wmno').addEventListener('click', () => closeWishAdd()); wmbg.addEventListener('click', () => closeWishAdd());
 $('wdrop').addEventListener('click', () => $('wfile').click());
@@ -3208,7 +3210,7 @@ async function openCanvas(o) {
   ocBase = d && o === d ? '' : ocState();
 }
 async function ocBusy(text, fn) { $('ocscrt').textContent = text; $('ocscr').hidden = false; try { return await fn(); } finally { $('ocscr').hidden = true; } }
-function endCanvas() { askN++; nameAsk = 0; closeColors(); closeTags(); closeDiscard(); closePick(); oc.hidden = true; ocd = null; P = []; sel = null; undo = []; ocDraw(); store.set(DRAFT, null); lockPage(); fixOutfits(); if ($('detail').hidden) addbtn.focus({ preventScroll: true }); else if (cur && !cur.wish && !cur.outfit) $('mkout').focus({ preventScroll: true }); }
+function endCanvas() { askN++; nameAsk = 0; closeColors(); closeTags(); closeDiscard(); closePick(); oc.hidden = true; ocd = null; P = []; sel = null; undo = []; ocDraw(); store.set(DRAFT, null); lockPage(); fixOutfits(); if ($('detail').hidden) focusAdd(); else if (cur && !cur.wish && !cur.outfit) $('mkout').focus({ preventScroll: true }); }
 function closeCanvas() {
   if (oc.hidden || !$('ocscr').hidden) return;
   const asOpened = ocd.solo && !undo.length && !ocd.named && !ocd.tagged && !ocd.c; // only the piece it was opened with
