@@ -1000,7 +1000,7 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .pcp .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}.pcp .gl.z{border-top-style:solid}
 .pcp .gl span{position:absolute;right:calc(100% + 8px);top:-8px}
 .pcp svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
-.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ch-line);box-shadow:0 0 0 2px var(--card)}
 .pcp .end{position:absolute;left:calc(100% + 10px);margin-top:-10px;font-size:14px;line-height:20px;font-weight:500}
 .hit{position:absolute;top:0;bottom:0;z-index:2;padding:0;border:0;background:none;cursor:pointer}
 .ctip{position:absolute;z-index:3;width:max-content;padding:8px 12px;border-radius:4px;background:var(--pri);color:var(--onpri);font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none} /* max-content: near the card's edge it would shrink and its words would run into the numbers */
@@ -1012,7 +1012,9 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .br>span:first-child{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
 .br .bs{display:flex;flex-direction:column;gap:2px;width:min(36px,80%)}
 .bs span{min-height:0;display:grid;place-items:center;overflow:hidden;font-size:12px;line-height:16px;font-weight:500}
-.bs .c{background:var(--stone)}.bs .b{background:var(--strong);color:#000}.bs .a{background:var(--ink);color:var(--card)}
+/* chart colors: the same hues as the outfit tags (Made by me, AI Assisted, AI Created) and the rating icons, one step stronger */
+:root{--ch-yellow:#E4C170;--ch-blue:#82BEE8;--ch-green:#5EC285;--ch-red:#E49087;--ch-line:#1B7A44;--ch-area:#DDF4E6}
+.bs span{color:#262626}.bs .c{background:var(--ch-red)}.bs .b{background:var(--ch-blue)}.bs .a{background:var(--ch-green)}
 .bars:hover .br:not(:hover) .bs{opacity:.45}
 .leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;line-height:20px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px}
@@ -4209,9 +4211,9 @@ function pctDays() {
 }
 const beside = (x, gap) => x > 50 ? `right:calc(${100 - x}% + ${gap}px)` : `left:calc(${x}% + ${gap}px)`; // a chart tooltip goes next to its point, on the side with more room, so it never covers it
 function pctCard() {
-  const D = pctDays(), n = Math.max(1, D.length - 1), x = i => D.length > 1 ? i / n * 100 : 100, z = D[D.length - 1];
+  const D = pctDays(), n = Math.max(1, D.length - 1), x = i => D.length > 1 ? i / n * 100 : 100, z = D[D.length - 1], line = D.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${100 - r[1]}`).join(' ');
   return `<section class="cd" aria-label="Closet usage over time"><div class="cd-h"><h2>Closet usage over time</h2></div><p class="cd-n">${z[1]}%</p><p class="cd-s">Items in an outfit</p><div class="pcw"><div class="pcp" id="pcp">${[0, 50, 100].map(p => `<div class="gl${p ? '' : ' z'}" style="top:${100 - p}%"><span class="c12">${p}%</span></div>`).join('')}`
-    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${D.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${100 - r[1]}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="dot" style="left:100%;top:${100 - z[1]}%"></i><span class="end" style="top:${100 - z[1]}%">${z[1]}%</span>`
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${D.length > 1 ? `<path d="${line} L100 100 L0 100 Z" fill="var(--ch-area)"/>` : ''}<path d="${line}" fill="none" stroke="var(--ch-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><i class="dot" style="left:100%;top:${100 - z[1]}%"></i><span class="end" style="top:${100 - z[1]}%">${z[1]}%</span>`
     + `<span class="cmark" hidden></span><i class="dot hv" hidden></i><div class="ctip" hidden></div>${D.map((r, i) => `<button type="button" class="hit" tabindex="${i === D.length - 1 ? 0 : -1}" data-i="${i}" data-l="${esc(r[0])}" data-p="${r[1]}" data-x="${x(i)}" aria-label="${esc(r[0])}: ${r[1]}% of items in an outfit" style="left:${x(i) - 50 / n}%;width:${100 / n}%"></button>`).join('')}</div><div class="c12" style="display:flex;justify-content:space-between;margin:8px -20px 0"><span>${esc(D[0][0])}</span><span>${esc(z[0])}</span></div></div></section>`;
 }
 function pctTip(b) {
@@ -4231,7 +4233,7 @@ function rateCard() {
   if (!tot) return `<section class="cd" aria-label="Ratings over time">${head}<p class="none1" style="margin:auto">${owner ? 'Rate your first outfit recs on Home and they’ll show up here.' : 'No ratings yet.'}</p></section>`;
   const seg = (c, v, t, lab) => v ? `<span class="${c}" style="flex:${v} 1 0">${lab && v / (view === 'day' ? max : t) >= .1 ? ( /* a shorter block would cut its number off; the tooltip has it */view === 'day' ? v : Math.round(v / t * 100) + '%') : ''}</span>` : '';
   return `<section class="cd" aria-label="Ratings over time">${head}<div class="bars" id="rbars">${B.map((r, i) => { const t = of(r), lab = view === 'day' || i === 0 || i === B.length - 1; return `<button type="button" class="br" data-i="${i}" data-n="${esc(r[1])}|${r[2]}|${r[3]}|${r[4]}" data-x="${(i + .5) / B.length * 100}" aria-label="${esc(r[1])}: ${r[2]} Love it, ${r[3]} Like it, ${r[4]} Not for me"><span>${t ? `<span class="bs" style="height:${view === 'day' ? t / max * 100 : 100}%">${seg('c', r[4], t, lab)}${seg('b', r[3], t, lab)}${seg('a', r[2], t, lab)}</span>` : ''}</span><span class="c12">${esc(r[0])}</span></button>`; }).join('')}<div class="ctip" hidden></div></div>`
-    + `<div class="leg"><span><i style="background:var(--stone)"></i>${T18(IP.no)}Not for me</span><span><i style="background:var(--strong)"></i>${T18(IP.like)}Like it</span><span><i style="background:var(--ink)"></i>${T18(IP.love)}Love it</span></div></section>`;
+    + `<div class="leg"><span><i style="background:var(--ch-red)"></i>${T18(IP.no)}Not for me</span><span><i style="background:var(--ch-blue)"></i>${T18(IP.like)}Like it</span><span><i style="background:var(--ch-green)"></i>${T18(IP.love)}Love it</span></div></section>`;
 }
 function rateTip(b) {
   const tip = $('rbars') && $('rbars').querySelector('.ctip'); if (!tip) return; tip.hidden = !b; if (!b) return;
@@ -4248,7 +4250,7 @@ DO.rtView = v => { rtView = v; renderIns(); };
 const whoMade = () => { const by = OUTFITS.map(madeBy); return BY.map(k => by.filter(v => v === k).length); };
 const pctOf = (v, t) => v && v / t < .01 ? '<1%' : (v < t ? Math.min(99, Math.round(v / t * 100)) : 100) + '%'; // equal numbers always show the same %
 function whoCard() {
-  const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ink'], ['AI, changed by ' + me, 'strong'], ['AI, no changes', 'stone']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
+  const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ch-yellow'], ['AI, changed by ' + me, 'ch-blue'], ['AI, no changes', 'ch-green']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
   if (!OUTFITS.length) return wrap('<p class="none1">No outfits yet.</p>');
   if (!recsKnown()) return wrap(stLoaded ? '<p class="none1">This didn’t load. Refresh the page to try again.</p>' : '<div class="wbar" aria-busy="true"></div>');
   const n = whoMade();
