@@ -91,7 +91,7 @@ async function askJson(prompt, gkey, temperature, more = [], note = {}) { // not
 }
 const line = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1, what the AI saw in its photo]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f, need: the occasions it is for, out: [ids that don't fit] }], set: { ideas, temp, min, max, repeat, newPair, tones, reuse, fresh } } }
+// { stylist: { items: [[id, name, category, colors, tags, occasions, in an outfit 0/1, what the AI saw in its photo]], outfits: [[ids]], loved, liked, disliked: [{ ids, why }], rules: ["If..., then..."], weather, season, slots: [{ k, f, need: the occasions it is for, out: [ids that don't fit] }], set: { ideas, temp, min, max, repeat, newPair, passed: ["top|bottom"], tones, reuse, fresh } } }
 //   With show: 1 it only returns { ok, prompt, model }, without asking the AI.
 //   -> { ok, recs: [[{ ids, title, why }, ...], ...] }  a few ideas for each slot. The page checks every idea against the rules before showing it.
 async function stylistRecs(q, gkey, res) {
@@ -105,6 +105,7 @@ async function stylistRecs(q, gkey, res) {
   // The owner's settings (the Settings page)
   const whole = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
   const ideas = Math.round(whole(set.ideas, 1, 5, 3)), min = Math.round(whole(set.min, 2, 4, 3)), max = Math.round(whole(set.max, 4, 8, 6)), temp = whole(set.temp, 0, 2, 0.9);
+  const pairs = list(set.passed, 400).filter(x => /^w\d{1,5}\|w\d{1,5}$/.test(x)).map(x => x.replace('|', ' with ')); // tops and bottoms from recs they passed on
   const prompt = `You are a personal stylist with great taste. You put outfits together only from one person's own closet, in that person's own style.
 
 CLOSET (id | name | category | colors | tags | occasions | already in an outfit${photos ? ' | from its photo' : ''})
@@ -130,7 +131,7 @@ It is ${line(q.season, 10)} and the weather is ${line(q.weather, 80)}.
 Make ${ideas} different idea${ideas === 1 ? '' : 's'} for each of these:
 ${slots.join('\n')}
 
-Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps or a rule asks for it. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${set.newPair ? ' Never use a top with a bottom that are already together in one of the outfits they have, even with other shoes or a different jacket.' : ''}${set.tones ? ' Match the color tones of the top and bottom: two colors should be in the same or a nearby tone, or one of the two is a neutral. Never put two strong colors from different tones together, such as green with red.' : ''}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}${photos ? `
+Every idea is a complete outfit of ${min} to ${max} items: a top and a bottom, or a dress, jumpsuit or swimsuit, always with one pair of shoes, plus a jacket when the weather or season calls for it, and a bag or jewelry only when it helps or a rule asks for it. At most one item each of top, bottom, shoes and bag.${set.repeat ? '' : ' Never copy or nearly copy an outfit above.'}${pairs.length ? ` Never use these tops and bottoms together, they said no to them: ${pairs.join(', ')}.` : ''}${set.newPair ? ' Never use a top with a bottom that are already together in one of the outfits they have, even with other shoes or a different jacket.' : ''}${set.tones ? ' Match the color tones of the top and bottom: two colors should be in the same or a nearby tone, or one of the two is a neutral. Never put two strong colors from different tones together, such as green with red.' : ''}${set.reuse ? '' : ' Do not use an item in two different numbered outfits, except between ideas of the same number.'}${photos ? `
 ${FACTS} Use this to choose items that really go together, and never call a clash a balance:
 - How dressy: the ranges of the top, bottom, shoes and jacket should meet. One dressy item with casual ones works only when it is clearly on purpose, such as a corset with jeans.
 - Setting: do not mix festival, club or evening items with plain daytime or office ones.

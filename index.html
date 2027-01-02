@@ -1874,8 +1874,8 @@ let ofGot = false, ofWait = true; // the outfits from the server are in; until t
 function pullItems() {
   const v = wver, ov = over, pv = pver, tv = tiver;
   return fetch('/api/items', { cache: 'no-store', headers: editKey() ? { Authorization: 'Bearer ' + editKey() } : {} }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
-    let changed = false;
-    (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = noSexy(x.t); x.f = x.f || []; x.o = x.o || []; x.m = noSexy(x.m); x.h = hay(x); ITEMS.unshift(x); changed = true; } });
+    let changed = false, added = false;
+    (j.items || []).reverse().forEach(x => { if (x && x.id && x.u && !DEL.includes(x.id) && !ITEMS.some(i => i.id === x.id)) { x.c = x.c || []; x.t = noSexy(x.t); x.f = x.f || []; x.o = x.o || []; x.m = noSexy(x.m); x.h = hay(x); ITEMS.unshift(x); changed = added = true; } });
     // uploaded items saved on this device without their materials, occasions or moods get them back, unless they were changed since
     (j.items || []).forEach(x => { const i = x && x.u && ITEMS.find(i => i.id === x.id); if (i && i !== x) [['f', FBS], ['o', OCS], ['m', MDS]].forEach(([k, all]) => { const v = k === 'm' ? noSexy(x.m) : x[k] || []; if (!Array.isArray(all[i.id]) && v.length && v.join('|') !== i[k].join('|')) { i[k] = v.map(String); i.h = hay(i); changed = true; } }); });
     if (changed) rvSave();
@@ -1884,6 +1884,7 @@ function pullItems() {
     if (ITEMS.filter(applyTitle).length) { changed = true; if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) paintName(); }
     if (applyPhotos()) { changed = true; if (oc.hidden) pics.clear(); if (cur && !$('detail').hidden && !cur.wish && !cur.outfit) heroPhoto(PIECE(cur.id) || cur); }
     if (changed) render();
+    if (added) [TAGSYNC, FABSYNC, OCCSYNC, MOODSYNC, SIZESYNC].forEach(S => S.pull()); // what was changed after the upload is kept apart, and may have come in before these items did
     fillTags(); // here, so items added on another device are in too
     const same = ov === over; pullWish(j.wishlist, v); pullOutfits(j.outfits, ov);
     if (Array.isArray(j.outfits)) { if (same || ofGot) { ofGot = true; dailyRecs(); } else return pullItems(); } // an outfit changed here meanwhile: read them again
@@ -2383,7 +2384,7 @@ const SIZESYNC = mkSync('sizes', 'size', 'wd-sizes', SZS, v => v === '' || SIZES
 
 // Tags Becca approved in the Closet tag fixer: { item: [[occasions and seasons], [moods], [the occasions and moods these replace]] }. Saved once, the first time the closet opens signed in.
 // An item whose occasions or moods were changed on the site since then keeps those.
-const TAGFILL = { v: '3', items: {
+const TAGFILL = { v: '4', items: {
   w0: [["Casual", "Everyday", "Work", "Professional", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w1: [["Date night", "Semi formal", "Lounge", "Party", "Winter", "Spring", "Fall"], ["Romantic", "Sophisticated", "Playful", "Relaxed", "Adventurous"]],
   w10: [["Casual", "Winter", "Spring", "Summer", "Fall"], []],
@@ -2404,14 +2405,14 @@ const TAGFILL = { v: '3', items: {
   w124: [["Festival", "Party", "Club", "Dance", "Date night", "Night out", "Winter", "Spring", "Fall"], ["Playful"]],
   w126: [["Night out", "Date night", "Casual", "Work", "Party", "Dance", "Club", "Semi formal", "Eveningwear", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w127: [["Casual", "Everyday", "Date day", "Beach/swim", "Spring", "Summer"], ["Playful"]],
-  w128: [["Casual", "Club", "Formal", "Date night", "Night out", "Party", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy", "Sophisticated", "Romantic"]],
+  w128: [["Club", "Formal", "Date night", "Night out", "Party", "Eveningwear", "Winter", "Spring", "Summer", "Fall"], ["Playful", "Edgy", "Sophisticated", "Romantic"], [["Casual", "Club", "Formal", "Date night", "Night out", "Party", "Eveningwear", "Winter", "Spring", "Summer", "Fall"]]],
   w129: [["Casual", "Brunch", "Date day", "Work", "Professional", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w13: [["Casual", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
   w133: [["Casual", "Brunch", "Date day", "Beach/swim", "Everyday", "Spring", "Summer"], ["Sophisticated"]],
   w136: [["Club", "Winter", "Spring", "Fall"], ["Playful", "Edgy"]],
   w137: [["Casual", "Work", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Relaxed"]],
   w138: [["Club", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
-  w14: [["Casual", "Winter", "Spring", "Summer", "Fall"], ["Playful"]],
+  w14: [["Winter", "Spring", "Summer", "Fall"], ["Playful"], [["Casual", "Winter", "Spring", "Summer", "Fall"]]],
   w144: [["Brunch", "Date day", "Wedding", "Spring", "Summer"], ["Romantic", "Happy"]],
   w15: [["Festival", "Club", "Spring", "Summer"], []],
   w150: [["Casual", "Spring", "Summer"], ["Playful"]],
@@ -2436,7 +2437,7 @@ const TAGFILL = { v: '3', items: {
   w189: [["Casual", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Relaxed"]],
   w190: [["Night out", "Party", "Everyday", "Winter", "Spring", "Summer", "Fall"], ["Edgy", "Confident"]],
   w191: [["Everyday", "Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Confident", "Sophisticated"]],
-  w192: [["Festival", "Party", "Casual", "Winter", "Spring", "Summer", "Fall"], ["Creative", "Adventurous"]],
+  w192: [["Festival", "Party", "Winter", "Spring", "Summer", "Fall"], ["Creative", "Adventurous"], [["Festival", "Party", "Casual", "Winter", "Spring", "Summer", "Fall"]]],
   w193: [["Everyday", "Date night", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Romantic"]],
   w194: [["Eveningwear", "Night out", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
   w195: [["Night out", "Date night", "Party", "Winter", "Spring", "Summer", "Fall"], ["Sophisticated", "Confident"]],
@@ -2499,7 +2500,14 @@ const TAGFILL = { v: '3', items: {
   w92: [["Festival", "Everyday", "Dance", "Club", "Party", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Adventurous", "Edgy"]],
   w93: [["Casual", "Brunch", "Date day", "Party", "Spring", "Summer"], ["Playful"]],
   w97: [["Date day", "Brunch", "Date night", "Party", "Semi formal", "Formal", "Winter", "Spring", "Summer", "Fall"], ["Romantic", "Creative", "Sophisticated"]],
-  w99: [["Casual", "Lounge", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Sophisticated"]]
+  w99: [["Casual", "Lounge", "Night out", "Winter", "Spring", "Summer", "Fall"], ["Relaxed", "Sophisticated"]],
+  w185: [["Party", "Fall", "Eveningwear", "Date night", "Winter"], []],
+  w67: [["Club"], []],
+  w72: [["Festival"], []],
+  w91: [["Summer", "Club"], []],
+  w112: [["Club"], []],
+  w155: [["Club"], []],
+  w162: [[], [], [["Casual"]]]
 } };
 let filling = false;
 async function fillTags() {
@@ -2511,7 +2519,7 @@ async function fillTags() {
     for (const [id, vals] of Object.entries(TAGFILL.items)) {
       const i = ITEMS.find(x => x.id === id); if (!i) continue;
       [OCCSYNC, MOODSYNC].forEach((S, n) => {
-        if (!vals[n].length) return; // no moods were asked for this item
+        if (!vals[n].length && !(vals[2] && vals[2][n])) return; // no moods were asked for this item
         // tags saved on the server stay, unless they are still the ones Becca was shown when approving new ones (3rd entry)
         const was = vals[2] && vals[2][n];
         if (id in S.pend || (id in saved[n] && JSON.stringify(saved[n][id]) !== JSON.stringify(was))) return;
@@ -3396,6 +3404,7 @@ const LOCKED = [
   mkRule('b1', 'Only use items in my closet, never my wishlist', 'an item is on the wishlist', 'out', 'that item'),
   mkRule('b2', 'Never repeat an outfit I have or a rec I’ve had', 'an outfit is saved or was recommended before', 'out', 'that outfit'),
   mkRule('b4', 'Never repeat a top and bottom from an outfit I have', 'a top and bottom are together in one of my outfits', 'out', 'that pair'),
+  mkRule('b5', 'Never repeat a top and bottom I passed on', 'a top and bottom were together in a rec I rated Not for me (unless I liked or loved them together in another rec)', 'out', 'that pair'),
   mkRule('b3', 'Use an item once a day at most', 'an item is already in one of today’s recs that I didn’t pass on (shoes and jewelry can repeat when few are left)', 'out', 'that item'),
 ].map(r => ({ ...r, lock: true }));
 const VERB = { in: 'include', out: 'leave out', pre: 'prefer' };
@@ -3432,7 +3441,7 @@ const SETS = {
   idea: ['AI ideas', 'Creativity goes from 0 (plays it safe) to 2 (most surprising).', [['ideas', 'Ideas for each rec', 3, 1, 5, 1, 'n'], ['temp', 'Creativity', .9, 0, 2, .1, 'n'], ['whole', 'Idea used with no swaps', 1, 0, 5, .5, '+'], ['see', 'AI likes the finished picture, up to', 6, 0, 20, 1, '+'], ['unseen', 'Picture not checked counts as', 35, 0, 100, 5, '%']]],
   back: ['When no AI idea fits', 'How often the app adds these when it puts an outfit together by itself.', [['bDress', 'Dress or jumpsuit', 20, 0, 100, 5, '%'], ['bCold', 'Jacket when it’s cold', 95, 0, 100, 5, '%'], ['bMild', 'Jacket when it’s mild', 55, 0, 100, 5, '%'], ['bWarm', 'Jacket when it’s warm', 8, 0, 100, 5, '%'], ['bAcc', 'Accessory', 45, 0, 100, 5, '%'], ['bBag', 'Bag, if no accessory', 40, 0, 100, 5, '%']]],
   luck: ['Luck', 'Only for outfits the app puts together by itself, so they aren’t always the same.', [['luck', 'Random points, up to', .8, 0, 5, .2, '+']]],
-  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['newPair', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
+  on: ['', '', [['norep', '', 1, 0, 1, 1, '1'], ['newPair', '', 1, 0, 1, 1, '1'], ['noPair', '', 1, 0, 1, 1, '1'], ['once', '', 1, 0, 1, 1, '1'], ['aiPic', '', 1, 0, 1, 1, '1'], ['aiOwn', '', 1, 0, 1, 1, '1'], ['aiLove', '', 1, 0, 1, 1, '1'], ['aiLike', '', 1, 0, 1, 1, '1'], ['aiNo', '', 1, 0, 1, 1, '1'], ['aiSwap', '', 1, 0, 1, 1, '1'], ['aiSay', '', 1, 0, 1, 1, '1']]],
 };
 const SETOF = Object.fromEntries(Object.values(SETS).flatMap(g => g[2]).map(s => [s[0], s]));
 let cfgFor = null, cfgNow = null;
@@ -3611,7 +3620,7 @@ function stylistMind() {
   const sets = [...OUTFITS.map(o => (o.lay || []).map(p => p.i)), ...ST.recs.map(r => r.lay.map(p => p.i)), ...rated.flatMap(r => (r.sx || []).length ? [r.lay.map(p => (r.sx.find(x => x[1] === p.i) || [p.i])[0])] : [])];
   const up = Math.max(w.own, w.love, w.like), down = Math.max(w.no, w.swap); // how far one pair can count, so a few pairs never decide everything
   const seen = new Set([...usedPieces(), ...newRecs().flatMap(r => r.lay.map(p => p.i))]); // in an outfit, or in a rec that still waits for a rating
-  return { pair, subs, k2, sets, seen, worn: ownPairs(), today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
+  return { pair, subs, k2, sets, seen, worn: ownPairs(), passed: passedPairs(), today: ST.recs.filter(r => r.d === day).map(r => r.lay.map(p => p.i)), cap: { p: [-2 * down, .6 * up], s: [-down * 2 / 3, .6 * up], c: [-down / 3, .25 * up] }, nos: rated.filter(r => r.rt === 'no').map(r => r.lay.map(p => p.i)) };
 }
 const mainOf = l => l.filter(i => !['accessories', 'bags'].includes(i.g)).map(i => i.id);
 const seenBefore = (l, sets) => { const m = mainOf(l); return sets.some(s => { const same = m.filter(id => s.includes(id)).length; return same >= Math.max(2, m.length - (m.length > 3 ? 1 : 0)); }); };
@@ -3619,7 +3628,9 @@ const usable = () => ITEMS.filter(i => !i.p && !DEL.includes(i.id) && i.g !== 'o
 // A top and bottom that are already together in one of the outfits
 const topBottoms = l => l.filter(i => i.g === 'tops').flatMap(a => l.filter(i => i.g === 'bottoms').map(b => a.id + '|' + b.id));
 const ownPairs = () => new Set(OUTFITS.flatMap(o => topBottoms(piecesOf(o))));
-const pairWorn = (l, mind) => !!cfg().newPair && topBottoms(l).some(k => mind.worn.has(k));
+// A top and bottom from a rec that was passed on, unless the same two were liked or loved in another rec
+const passedPairs = () => { const of = no => new Set(ST.recs.filter(r => no ? r.rt === 'no' : r.rt === 'like' || r.rt === 'love').flatMap(r => topBottoms(itemsOf(r.lay)))), good = of(false); return new Set([...of(true)].filter(k => !good.has(k))); };
+const pairWorn = (l, mind) => topBottoms(l).some(k => (cfg().newPair && mind.worn.has(k)) || (cfg().noPair && mind.passed.has(k)));
 function recCheck(l, cx, mind, taken) {
   if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p || !fits(i, cx.k))) return null;
   const c = { ...cx, o: outfitOcc(l) };
@@ -3830,7 +3841,7 @@ function stylistAsk(slots, cx, taken) {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0, ...(w.aiPic && factOf(i) ? [factOf(i)] : [])]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
     rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots: slots.map(s => { const out = usable().filter(i => !taken.has(i.id) && !fits(i, s.k)).map(i => i.id); return out.length ? { ...s, need: needOf(s.k).join(', '), out } : s; }),
-    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, tones: w.toneY > 0 || w.toneN > 0, reuse: !w.once, fresh: w.fresh > 0 } };
+    set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, ...(w.noPair ? { passed: [...passedPairs()] } : {}), tones: w.toneY > 0 || w.toneN > 0, reuse: !w.once, fresh: w.fresh > 0 } };
 }
 async function askStylist(slots, cx, taken) {
   if (!editKey()) return [];
@@ -4318,7 +4329,7 @@ function settingsPage() {
     const w = cfg(), mixSay = m => [['Today’s Outfit', 'Today’s Outfits'], ['Unstyled Item', 'Unstyled Items'], ['new combo', 'new combos']].map((x, i) => m[i] ? m[i] + ' ' + x[m[i] === 1 ? 0 : 1] : '').filter(Boolean).join(', ');
     const pen = (l, k) => penBtn('cfOpen', 'Edit ' + l, k, 'aria-haspopup="dialog"'), flip = (k, l) => `<button type="button" class="rv-tgl" role="switch" data-do="cfFlip" data-v="${k}" aria-label="${esc(l)}" aria-checked="${!!w[k]}"></button>`;
     const pts = k => set(SETS[k][0], SETS[k][2].map(s => `<span class="pval">${s[1]} <b>${cfgSay(s, w[s[0]])}</b></span>`).join(' '), pen(SETS[k][0], k)), box = (title, note, rows) => `<section><div class="r-h"><h2 class="h-sec">${title}</h2></div>${note ? `<p class="lin r-n">${note}</p>` : ''}<div class="tb" role="list" aria-label="${title}">${rows.join('')}</div></section>`;
-    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip({ b2: 'norep', b4: 'newPair' }[r.id] || 'once', r.say), more = moreMix(), days = w.days;
+    const lock = r => r.id === 'b1' ? `<span class="lockd" role="img" aria-label="Always on" title="Always on">${T18(IP.lock)}</span>` : flip({ b2: 'norep', b4: 'newPair', b5: 'noPair' }[r.id] || 'once', r.say), more = moreMix(), days = w.days;
     h += box('Outfit Rec Settings', '', [
       set(`${plural(sum, 'new rec')} per day`, mixSay(ST.mix), penBtn('pkOpen', 'Edit new recs per day', 'mix', 'aria-haspopup="dialog"')),
       set(`“Get ${more[0] + more[1] + more[2]} more” button`, mixSay(more), pen('the Get more button', 'more')),
