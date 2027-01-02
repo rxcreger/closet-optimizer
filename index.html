@@ -3911,7 +3911,7 @@ function dailyRecs() {
   makeRecs(m);
 }
 
-/* rules suggested by ratings: 3 (a setting) that share a pattern make a suggestion, once the day's recs are reviewed.
+/* rules suggested by ratings: 3 (a setting) that share a pattern make a suggestion, also while there are recs left to rate.
    Counting finds swaps, colors and pairs that were loved. What didn't work is read from the comments by the AI (readComments): an item that was in several passed outfits isn't a reason by itself. */
 function ratedPatterns() {
   const rated = ST.recs.filter(r => r.rt), out = [], n = (m, k, r) => m.set(k, [...(m.get(k) || []), r]);
@@ -3928,15 +3928,14 @@ function ratedPatterns() {
   top(goods).slice(0, 1).forEach(([k, r]) => { const [a, b] = k.split('|'); if (a !== b) out.push(mkRule('p-lo-' + slug(k), `Pair ${a} with ${b}`, `an outfit has ${a}`, 'pre', b, `You loved ${r.length} outfits with both.`)); });
   return out.map(r => ({ ...r, fresh: true }));
 }
-const dayReviewed = () => !newRecs().some(r => r.d === todayKey());
-function suggestions() { const have = new Set([...(ST.rules || RULES0).map(r => r.id), ...ST.gone]); return (dayReviewed() ? [...((ST.sug && ST.sug.l) || []).map(r => ({ ...r, fresh: true })), ...ratedPatterns()] : []).filter(r => !have.has(r.id)); }
+function suggestions() { const have = new Set([...(ST.rules || RULES0).map(r => r.id), ...ST.gone]); return [...((ST.sug && ST.sug.l) || []).map(r => ({ ...r, fresh: true })), ...ratedPatterns()].filter(r => !have.has(r.id)); }
 // Settings asks the AI to read the comments: one request, only when a comment was added or changed since the last time
 const commented = () => ST.recs.filter(r => r.rt && r.cm).slice(0, 60);
 const commentKey = () => { let h = 7; for (const c of cfg().minr + '|' + commented().map(r => r.id + r.rt + r.cm).join('|')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 let reading = false, readTried = '';
 async function readComments() {
   const k = commentKey();
-  if (reading || !owner || !stGot || !cfg().aiSay || !dayReviewed() || readTried === k || (ST.sug && ST.sug.k === k) || commented().length < cfg().minr) return;
+  if (reading || !owner || !stGot || !cfg().aiSay || readTried === k || (ST.sug && ST.sug.k === k) || commented().length < cfg().minr) return;
   reading = true; readTried = k; if (tab === 'settings') renderSet();
   try {
     const l = commented(), brief = i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o];
