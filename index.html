@@ -3370,6 +3370,13 @@ function cfg() { // the values in use
   if (cfgFor !== ST.cfg || !cfgNow) { cfgFor = ST.cfg; const c = ST.cfg || {}; cfgNow = Object.fromEntries(Object.values(SETOF).map(([k, , d, lo, hi]) => [k, Number.isFinite(c[k]) ? Math.min(hi, Math.max(lo, c[k])) : d])); }
   return cfgNow;
 }
+// Rules Becca asked for in chat. Each is added once, when the closet is open signed in; a deleted one doesn't come back, because its id is in ST.gone then.
+const ASKED = [{ id: 'c-dont-pair-linen-pants-with-boots-or-dressy-coats', say: 'Don’t pair linen pants with boots or dressy coats', cond: 'an outfit has linen pants', verb: 'out', what: 'boots and trench or wrap coats', on: true }];
+function askedRules() {
+  if (!owner || !stGot) return;
+  const l = ownRules(), add = ASKED.filter(r => !ST.gone.includes(r.id) && !l.some(x => x.id === r.id || x.say === r.say));
+  if (add.length) stSave({ set: { rules: [...add, ...l].map(strip) } });
+}
 const cfgWith = o => Object.fromEntries(Object.entries({ ...cfg(), ...o }).filter(([k, v]) => v !== SETOF[k][2]));
 let ST = { ...ST0 }, stPend = { recs: {}, set: {} }, stLoaded = false, stGot = false, stOff = false, stSending = false;
 try { ST = { ...ST0, ...JSON.parse(store.get('wd-stylist') || '{}') }; ST.rules = withShoes(ST.rules); stPend = { recs: {}, set: {}, ...JSON.parse(store.get('wd-stylist-pending') || '{}') }; } catch (e) {}
@@ -3401,7 +3408,7 @@ function pullStylist() {
     const s = j.stylist; if (!s || !Array.isArray(s.recs) || key !== editKey()) return;
     const m = new Map(s.recs.map(r => [r.id, r])); for (const id in stPend.recs) { if (stPend.recs[id]) m.set(id, stPend.recs[id]); else m.delete(id); }
     ST = { ...ST0, ...s, ...stPend.set, recs: [...m.values()].sort((a, b) => a.a < b.a ? 1 : -1) }; ST.rules = withShoes(ST.rules); stGot = true; stKeep();
-  }).catch(() => {}).then(() => { stLoaded = true; stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); tidyRecs(); });
+  }).catch(() => {}).then(() => { stLoaded = true; askedRules(); stSend(); if (['home', 'stats', 'settings'].includes(tab)) { if (shOpen !== 'rate' && shOpen !== 'rated') render(); } else if (tab === 'outfits') { render(); if (!fpanel.hidden) fRender(); } dailyRecs(); tidyRecs(); });
 }
 
 /* what a rule's words cover: "black boots", "a winter jacket", "full-length pants or jeans" -> the pieces in the closet */
