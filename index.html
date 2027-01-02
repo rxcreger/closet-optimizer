@@ -3626,7 +3626,7 @@ function stylistMind() {
 }
 const mainOf = l => l.filter(i => !['accessories', 'bags'].includes(i.g)).map(i => i.id);
 const seenBefore = (l, sets) => { const m = mainOf(l); return sets.some(s => { const same = m.filter(id => s.includes(id)).length; return same >= Math.max(2, m.length - (m.length > 3 ? 1 : 0)); }); };
-const usable = () => ITEMS.filter(i => !i.p && !DEL.includes(i.id) && i.g !== 'other' && !offIds().includes(i.id)); // photos that still have their background would sit in the picture as a box
+const usable = () => ITEMS.filter(i => !DEL.includes(i.id) && i.g !== 'other' && !offIds().includes(i.id)); // also photos that still have their background: a plain one is cleared for the picture (clearBackdrop), a busy one shows
 // A top and bottom that are already together in one of the outfits
 const topBottoms = l => l.filter(i => i.g === 'tops').flatMap(a => l.filter(i => i.g === 'bottoms').map(b => a.id + '|' + b.id));
 const ownPairs = () => new Set(OUTFITS.flatMap(o => topBottoms(piecesOf(o))));
@@ -3634,7 +3634,7 @@ const ownPairs = () => new Set(OUTFITS.flatMap(o => topBottoms(piecesOf(o))));
 const passedPairs = () => { const of = no => new Set(ST.recs.filter(r => no ? r.rt === 'no' : r.rt === 'like' || r.rt === 'love').flatMap(r => topBottoms(itemsOf(r.lay)))), good = of(false); return new Set([...of(true)].filter(k => !good.has(k))); };
 const pairWorn = (l, mind) => topBottoms(l).some(k => (cfg().newPair && mind.worn.has(k)) || (cfg().noPair && mind.passed.has(k)));
 function recCheck(l, cx, mind, taken) {
-  if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || i.p || !fits(i, cx.k))) return null;
+  if (l.length < cfg().iMin || l.length > cfg().iMax || new Set(l.map(i => i.id)).size !== l.length || l.some(i => taken.has(i.id) || !fits(i, cx.k))) return null;
   const c = { ...cx, o: outfitOcc(l) };
   if (!wholeOutfit(l, c) || seenBefore(l, cfg().norep ? mind.sets : mind.today) || pairWorn(l, mind)) return null;
   const v = ruleCheck(l, c); return v.ok ? v : null;
