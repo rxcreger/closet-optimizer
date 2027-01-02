@@ -1062,6 +1062,7 @@ body:not(.desk) .pgb,body:not(.desk) .a-f .gap{display:none}
 .rr.v{grid-template-columns:minmax(0,1fr)}
 .desk .rr{gap:24px;padding:14px 20px}
 .rr + .rr{border-top:1px solid var(--line)}
+.ndc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .rr.hd{padding-top:10px;padding-bottom:10px}
 .say{font-size:16px;line-height:22px;font-weight:500;text-wrap:pretty;overflow-wrap:anywhere}
 .lin{margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}
@@ -3403,22 +3404,21 @@ const ruleParts = r => r.also ? [r, { ...r.also, id: r.id, say: r.say, on: r.on 
 const ruleDo = p => p.verb === 'opt' ? `${p.what} is optional` : `${VERB[p.verb]} ${p.what}`;
 const ruleLine = r => r.also && r.also.cond === r.cond ? endDot(`If ${r.cond}, then ${ruleDo(r)} and ${ruleDo(r.also)}`) : ruleParts(r).map(p => endDot(`If ${p.cond}, then ${ruleDo(p)}`)).join(' ').replace(/(\. If) an outfit has/, '$1 it has');
 
-const ST0 = { facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null, off: null, trial: false };
+const ST0 = { facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null, off: null, need: null, trial: false };
 const OFF0 = ['w154', 'w150']; // items left out of outfit recs until the list is changed in Settings, then ST.off is used. They stay in the closet and in outfits
 const offIds = () => ST.off || OFF0;
-// What every item in each type of rec has to be: how dressy at most, and where you'd wear it
-const DRESSY = ['', 'Gym or lounge', 'Casual', 'Smart casual', 'Dressy', 'Formal'], PLACES = [['Day', 'Daytime', 'daytime'], ['Office', 'Office', 'office'], ['Eve', 'Evening', 'evening'], ['Club', 'Club', 'club'], ['Fest', 'Festival', 'festival'], ['Beach', 'Beach', 'beach']], NEEDS = { today: ['t', 'reqToday'], free: ['u', 'reqFree'], combo: ['n', 'reqCombo'] };
-const needSet = (k, name, v) => [name + ' requirements', 'Every item has to fit. The AI reads from its photo how dressy it is and where you’d wear it. Your tags count too: Everyday means daytime, Work means office, and clothes tagged only Club, Party or Festival are for going out.', [[k + 'Max', 'Dressiest allowed', v[0], 1, 5, 1, 'd'], ...PLACES.map((x, n) => [k + x[0], x[1], v[n + 1], 0, 1, 1, '1'])]];
+// The occasions each type of rec is for. Settings edits them, and only the changed ones are saved (ST.need). An empty list is any occasion
+const NEED0 = { today: ['Everyday', 'Casual', 'Brunch', 'Date day', 'Work', 'Professional'], free: [], combo: [] }, NEEDNAME = { today: 'Today’s Outfit', free: 'Unstyled Item', combo: 'New combo' };
+const needOf = k => (ST.need || {})[k] || NEED0[k] || [];
+// What a photo says about an item that has no occasion tags
+const PHOTO_OCC = { daytime: ['Everyday', 'Casual', 'Brunch', 'Date day'], office: ['Work', 'Professional', 'Interview'], evening: ['Date night', 'Night out', 'Party', 'Eveningwear', 'Semi formal', 'Formal', 'Black tie', 'Wedding'], club: ['Club', 'Night out', 'Dance', 'Party'], festival: ['Festival'], beach: ['Beach/swim'] };
 // Every other number the stylist uses, by group: [key, label, starting value, lowest, highest, step, kind]. Settings shows and edits them all, so nothing about picking is hidden in the code.
-// Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch, d how dressy. Only what was changed is saved (ST.cfg).
+// Kinds: + adds points, - takes them away, n is a plain number, % a chance, 1 an on/off switch. Only what was changed is saved (ST.cfg).
 const SETS = {
   more: ['“Get more” button', '', [['mToday', 'Today’s outfit', 0, 0, 5, 1, 'n'], ['mFree', 'Unstyled item', 5, 0, 5, 1, 'n'], ['mCombo', 'New combo', 0, 0, 5, 1, 'n']]],
   size: ['Items per outfit', '', [['iMin', 'At least', 3, 2, 4, 1, 'n'], ['iMax', 'At most', 6, 4, 8, 1, 'n']]],
   keep: ['Unrated recs', 'Today’s Outfit is only for that day, so it always leaves the next day.', [['days', 'Days on Home', 15, 1, 30, 1, 'n']]],
   sugg: ['Suggested rules', 'How many ratings need the same pattern before it becomes a suggested rule.', [['minr', 'Ratings', 3, 2, 10, 1, 'n']]],
-  reqToday: needSet('t', 'Today’s Outfit', [3, 1, 1, 0, 0, 0, 0]),
-  reqFree: needSet('u', 'Unstyled Item', [5, 1, 1, 1, 1, 1, 1]),
-  reqCombo: needSet('n', 'New combo', [5, 1, 1, 1, 1, 1, 1]),
   rate: ['Your ratings', 'For every two items worn together. Similar types and colors get a smaller share. One pair can add at most 60% of the highest plus below, so a few pairs never decide everything.', [['love', 'Love it', 2, 0, 5, .5, '+'], ['own', 'Outfit you made', 1, 0, 5, .5, '+'], ['like', 'Like it', .7, 0, 5, .5, '+'], ['no', 'Not for me', 1.5, 0, 5, .5, '-'], ['swap', 'Item you swapped out', 1, 0, 5, .5, '-'], ['nope', 'Shares 2 or more items with a rec you passed on', 3, 0, 10, .5, '-']]],
   pref: ['“Prefer” rules', 'Rules that say include or leave out are always followed, so they have no points.', [['preY', 'Rule followed', 2, 0, 10, .5, '+'], ['preN', 'Rule not followed', 1, 0, 10, .5, '-']]],
   cold: ['Cold weather', '', [['cOut', 'Has a jacket or coat', 2.5, 0, 10, .5, '+'], ['cWarm', 'It’s a winter one', 1, 0, 10, .5, '+'], ['cNone', 'No jacket or coat', 4, 0, 10, .5, '-'], ['cSand', 'Sandals', 4, 0, 10, .5, '-'], ['cShort', 'Shorts', 4, 0, 10, .5, '-'], ['cSkirt', 'Skirt or mini dress', 1, 0, 10, .5, '-'], ['cSwim', 'Swimwear', 15, 0, 20, 1, '-']]],
@@ -3479,22 +3479,12 @@ const NEUTRAL = ['Black', 'White', 'Beige', 'Ecru', 'Brown', 'Gray', 'Nude', 'Bl
 const isPrint = i => /\b(print|floral|plaid|stripes?|shapes|leopard|zebra|animal|polka|gingham|check(ed|ered)?|toile|paisley|camo|tie.dye|graphic)\b/.test(itemText(i));
 const has = (i, re) => re.test(itemText(i)), subIs = (i, re) => re.test((i.s || '').toLowerCase());
 // How warm an item looks in its photo, 1 (summer only) to 5 (deep winter); 0 when the photo wasn't read yet
-const placesOf = i => { // where an item is worn: from its photo, or from its tags when the photo wasn't read yet or when clothes are tagged only for going out, such as Club. [] goes anywhere
-  const o = i.o || [], tag = re => o.some(x => re.test(x)), day = tag(/^(everyday|brunch|date day)$/i), work = tag(/^(work|professional|interview)$/i), f = factOf(i), at = (/; for (\w+)/.exec(f) || [])[1];
-  const out = [tag(/^(night out|date night|party|eveningwear|formal|semi formal|black tie|wedding|dance)$/i) && 'evening', tag(/^club$/i) && 'club', tag(/^festival$/i) && 'festival', tag(/^beach/i) && 'beach'].filter(Boolean);
-  const only = out.length && ['tops', 'bottoms', 'dresses', 'jumpsuits'].includes(i.g) && !o.some(x => !SEASONS.includes(x) && !/^(night out|date night|party|eveningwear|formal|semi formal|black tie|wedding|dance|club|festival|beach.*)$/i.test(x));
-  if (f && !only) return at ? [at, day && 'daytime', work && 'office'].filter(Boolean) : [];
-  return [...out, (day || tag(/^casual$/i)) && 'daytime', work && 'office'].filter(Boolean);
-};
-const dressyOf = i => { const m = /dressy (\d)-(\d)/.exec(factOf(i)); return m ? (+m[1] + +m[2]) / 2 : 0; }; // the middle of its range, 0 when unknown
-// Whether an item meets the requirements of a type of rec (today, free or combo)
-function fits(i, kind, w = cfg()) {
-  const k = (NEEDS[kind] || [])[0]; if (!k) return true;
-  const at = placesOf(i); return dressyOf(i) <= w[k + 'Max'] + .5 && (!at.length || PLACES.some(x => w[k + x[0]] && at.includes(x[2])));
-}
-function needSay(kind) { // the requirements in words
-  const k = NEEDS[kind][0], w = cfg(), on = PLACES.filter(x => w[k + x[0]]).map(x => x[1].toLowerCase()), max = w[k + 'Max'];
-  return `${on.length === PLACES.length ? 'Any place' : upper1(on.length > 1 ? on.slice(0, -1).join(', ') + ' or ' + on[on.length - 1] : on[0] || 'no place') + ' only'}, ${max > 4 ? 'as dressy as you like' : `no dressier than ${DRESSY[max].toLowerCase()}`}`;
+const sameOcc = x => String(x).toLowerCase().replace(/[^a-z]/g, ''); // "Semiformal" is "Semi formal"
+// Whether an item meets the requirements of a type of rec (today, free or combo): it has one of the occasions. Without occasion tags its photo decides
+function fits(i, kind, need = needOf(kind)) {
+  if (!need.length) return true;
+  const tags = (i.o || []).filter(x => !SEASONS.includes(x)), at = tags.length ? tags : PHOTO_OCC[(/; for (\w+)/.exec(factOf(i)) || [])[1]] || [], want = new Set(need.map(sameOcc));
+  return !at.length || at.some(x => want.has(sameOcc(x)));
 }
 const warmthOf = i => +((/warmth (\d)/.exec(factOf(i)) || [])[1] || 0);
 // The seasons an item is tagged for. Clothes without one that look like summer only in the photo count as summer.
@@ -3839,7 +3829,7 @@ function stylistAsk(slots, cx, taken) {
   return {
     items: usable().filter(i => !taken.has(i.id)).map(i => [i.id, titleOf(i), LABEL[i.g] + (i.s ? ' > ' + i.s : ''), i.c, [...i.t.slice(0, 5), ...(i.f || [])], i.o, used.has(i.id) ? 1 : 0, ...(w.aiPic && factOf(i) ? [factOf(i)] : [])]),
     outfits: w.aiOwn ? OUTFITS.map(o => (o.lay || []).map(p => p.i)) : [], loved: looks('love', w.aiLove), liked: looks('like', w.aiLike), disliked: looks('no', w.aiNo),
-    rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots: slots.map(s => { const out = usable().filter(i => !taken.has(i.id) && !fits(i, s.k)).map(i => i.id); return out.length ? { ...s, need: needSay(s.k), out } : s; }),
+    rules: activeRules().map(ruleLine), season: cx.season, weather: cx.t == null ? cx.band : `${cx.band}, high of ${cx.t}°F, low of ${cx.w.lo}°F${cx.w.rain > 50 ? ', rain likely' : ''}`, slots: slots.map(s => { const out = usable().filter(i => !taken.has(i.id) && !fits(i, s.k)).map(i => i.id); return out.length ? { ...s, need: needOf(s.k).join(', '), out } : s; }),
     set: { ideas: w.ideas, temp: w.temp, min: w.iMin, max: w.iMax, repeat: !w.norep, newPair: !!w.newPair, tones: w.toneY > 0 || w.toneN > 0, reuse: !w.once, fresh: w.fresh > 0 } };
 }
 async function askStylist(slots, cx, taken) {
@@ -4337,7 +4327,7 @@ function settingsPage() {
       set(`Unrated recs stay on Home for ${plural(days, 'day')}`, 'Today’s Outfit leaves the next day', pen('how long unrated recs stay', 'keep')),
       set(`${w.minr} ratings with the same pattern suggest a rule`, 'The AI reads your comments to find what didn’t go together. You approve a rule before it’s used', pen('when a rule is suggested', 'sugg')),
       ...LOCKED.map(r => set(esc(r.say), esc(ruleLine(r)), lock(r)))]);
-    h += box('What each type of rec needs', 'Every item in the outfit has to meet these, on top of your rules.', [['today', 'Today’s Outfit', 'Picked for the day’s weather'], ['free', 'Unstyled Item', 'Built around an item that isn’t in an outfit yet'], ['combo', 'New combo', 'Items you already wear, in a new mix']].map(([k, l, sub]) => set(l, `${esc(needSay(k))}<br>${sub}`, pen(l + ' requirements', NEEDS[k][1]))));
+    h += box('What each type of rec needs', 'Every item in the outfit needs one of these occasions, on top of your rules.', Object.keys(NEED0).map(k => set(NEEDNAME[k], `<span class="ndc">${needOf(k).length ? chips(needOf(k)) : chips(['Any occasion'])}</span>${{ today: 'Picked for the day’s weather', free: 'Built around an item that isn’t in an outfit yet', combo: 'Items you already wear, in a new mix' }[k]}`, penBtn('ndOpen', `Edit occasions for ${NEEDNAME[k]}`, k, 'aria-haspopup="dialog"'))));
     const off = offIds().map(PIECE).filter(Boolean);
     if (off.length) h += box('Left out of outfit recs', 'These items stay in your closet, but they’re never picked for a rec or offered as a swap. They don’t count in your closet usage.', off.map(i => `<div class="rr sr" role="listitem"><a class="offi" href="#${i.id}"><img src="${imgOf(i)}" alt=""><span class="say">${esc(titleOf(i))}</span></a><button type="button" class="lk t44" data-do="offBack" data-v="${i.id}" aria-label="Use ${esc(titleOf(i))} in recs again">Use again</button></div>`));
     h += box('How the AI scores outfit recs', 'The scoring is trained on you: every rating and swap changes the points. Outfits that break a rule are dropped, and the highest score wins.', ['rate', 'pref', 'fresh', 'cold', 'mild', 'warm', 'seas', 'look', 'tags', 'free', 'luck'].map(pts));
@@ -4458,20 +4448,18 @@ DO.revSave = () => {
 };
 
 /* the other settings: numbers in a sheet, switches on the page. Every change can be undone. */
-const cfgSay = (s, v) => s[6] === 'd' ? DRESSY[v] : s[6] === '%' ? v + '%' : (s[6] === '+' && v ? '+' : s[6] === '-' && v ? '−' : '') + v;
+const cfgSay = (s, v) => s[6] === '%' ? v + '%' : (s[6] === '+' && v ? '+' : s[6] === '-' && v ? '−' : '') + v;
 let CF = null; // { k: the group, v: { key: value } }
-DO.cfOpen = k => { CF = { k, v: Object.fromEntries(SETS[k][2].map(s => [s[0], cfg()[s[0]]])) }; openSt('cfg', 'mid sm', drawCfg); if (/^req/.test(k) && !FACTS) loadFacts().then(() => { if (CF && CF.k === k && shOpen === 'cfg') drawSt(); }).catch(() => {}); };
+DO.cfOpen = k => { CF = { k, v: Object.fromEntries(SETS[k][2].map(s => [s[0], cfg()[s[0]]])) }; openSt('cfg', 'mid sm', drawCfg); };
 function drawCfg() {
   const [title, note, l] = SETS[CF.k], v = CF.v, more = CF.k === 'more', sum = more ? l.reduce((a, s) => a + v[s[0]], 0) : 1, same = l.every(s => v[s[0]] === cfg()[s[0]]), first = l.every(s => v[s[0]] === s[2]);
-  const kind = (Object.entries(NEEDS).find(x => x[1][1] === CF.k) || [])[0], none = kind && !l.some(s => s[6] === '1' && v[s[0]]), fit = kind ? usable().filter(i => fits(i, kind, v)) : [], per = [['tops', 'top'], ['bottoms', 'bottom'], ['dresses', 'dress', 'dresses'], ['outerwear', 'jacket'], ['shoes', 'pair of shoes', 'pairs of shoes']].map(([g, a, b]) => { const n = fit.filter(i => i.g === g).length; return n === 1 ? '1 ' + a : `${n || 'no'} ${b || a + 's'}`; });
-  const step = s => { const [k, name, , lo, hi] = s; if (s[6] === '1') return `<div class="vl st"><span>${name}</span><button type="button" class="rv-tgl" role="switch" data-do="cfTurn" data-v="${k}" aria-label="${name}" aria-checked="${!!v[k]}"></button></div>`; return `<div class="vl st"><span>${name}</span><div class="stp"><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|-1" aria-label="Lower: ${name}"${v[k] <= lo ? ' disabled' : ''}>${T18(IP.minus)}</button><span aria-live="polite">${cfgSay(s, v[k])}</span><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|1" aria-label="Raise: ${name}"${v[k] >= hi ? ' disabled' : ''}>${T18(IP.plus)}</button></div></div>`; };
-  return { title, body: `${note ? `<p class="lin" style="margin:0">${note}</p>` : ''}<div>${l.map(step).join('')}${more ? `<div class="vl sum"><span>Total</span><span aria-live="polite">${sum}</span></div>` : ''}</div>${kind ? `<p class="lin" style="margin:0" aria-live="polite">${none ? 'Turn on at least one place.' : `${fit.length} of your ${usable().length} items fit: ${per.join(', ')}.`}</p>` : ''}`, foot: `<button type="button" class="sb pri big full" data-do="cfSave"${same || !sum || none ? ' disabled' : ''}>Save</button><button type="button" class="lk t44" data-do="cfReset"${first ? ' disabled' : ''}>Use the original ${kind ? 'settings' : 'numbers'}</button>` };
+  const step = s => { const [k, name, , lo, hi] = s; return `<div class="vl st"><span>${name}</span><div class="stp"><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|-1" aria-label="Lower: ${name}"${v[k] <= lo ? ' disabled' : ''}>${T18(IP.minus)}</button><span aria-live="polite">${cfgSay(s, v[k])}</span><button type="button" class="ib x44" data-do="cfStep" data-v="${k}|1" aria-label="Raise: ${name}"${v[k] >= hi ? ' disabled' : ''}>${T18(IP.plus)}</button></div></div>`; };
+  return { title, body: `${note ? `<p class="lin" style="margin:0">${note}</p>` : ''}<div>${l.map(step).join('')}${more ? `<div class="vl sum"><span>Total</span><span aria-live="polite">${sum}</span></div>` : ''}</div>`, foot: `<button type="button" class="sb pri big full" data-do="cfSave"${same || !sum ? ' disabled' : ''}>Save</button><button type="button" class="lk t44" data-do="cfReset"${first ? ' disabled' : ''}>Use the original numbers</button>` };
 }
 DO.cfStep = x => { // to the next round step, so 0.7 goes to 1 or 0.5
   const [k, by] = x.split('|'), [, , , lo, hi, st] = SETOF[k], at = CF.v[k] / st, n = +by > 0 ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1;
   CF.v[k] = Math.max(lo, Math.min(hi, +(n * st).toFixed(2))); drawSt();
 };
-DO.cfTurn = k => { CF.v[k] = CF.v[k] ? 0 : 1; drawSt(); };
 DO.cfReset = () => { SETS[CF.k][2].forEach(s => { CF.v[s[0]] = s[2]; }); drawSt(); };
 function setCfg(o, title) { const was = ST.cfg || {}; stSave({ set: { cfg: cfgWith(o) } }); renderSet(); rvToast(title, '', false, () => { stSave({ set: { cfg: was } }); renderSet(); }); }
 DO.cfSave = () => { const { k, v } = CF; closeSt(); setCfg(v, SETS[k][0] + ' saved'); };
@@ -4488,6 +4476,21 @@ DO.aiShow = async () => {
   } catch (e) { me.err = 'This didn’t load. ' + (e.message || 'Try again.'); }
   if (AIS === me && shOpen === 'ai') drawSt();
 };
+
+/* the occasions a type of rec is for */
+let ND = null; // { k: today | free | combo, on: [occasions] }
+const OCC_ORDER = ['Everyday', 'Casual', 'Brunch', 'Date day', 'Work', 'Professional', 'Interview', 'Lounge', 'Gym', 'Sporty', 'Beach/swim', 'Festival', 'Date night', 'Night out', 'Party', 'Club', 'Dance', 'Eveningwear', 'Semi formal', 'Formal', 'Black tie', 'Wedding', 'Funeral'];
+const occList = () => { const seen = new Set(); return [...OCC_ORDER, ...OCCASIONS, ...ITEMS.flatMap(i => i.o || [])].filter(x => !SEASONS.includes(x) && !seen.has(sameOcc(x)) && seen.add(sameOcc(x))); };
+DO.ndOpen = k => { const me = ND = { k, on: [...needOf(k)] }; openSt('need', 'mid sm', drawNeed); if (!FACTS) loadFacts().then(() => { if (ND === me && shOpen === 'need') drawSt(); }).catch(() => {}); };
+function drawNeed() {
+  const { k, on } = ND, all = usable(), fit = all.filter(i => fits(i, k, on)), same = (a, b) => [...a].sort().join('|') === [...b].sort().join('|');
+  const per = [['tops', 'top'], ['bottoms', 'bottom'], ['dresses', 'dress', 'dresses'], ['outerwear', 'jacket'], ['shoes', 'pair of shoes', 'pairs of shoes']].map(([g, a, b]) => { const n = fit.filter(i => i.g === g).length; return n === 1 ? '1 ' + a : `${n || 'no'} ${b || a + 's'}`; });
+  return { title: NEEDNAME[k], body: `<div><h3 class="lab">Occasion</h3><div class="chs" role="group" aria-label="Occasion">${occList().map(x => pressChip('ndPick', x, x, on.includes(x))).join('')}</div></div><p class="lin" style="margin:0" aria-live="polite">${on.length ? '' : 'Nothing selected means any occasion. '}${fit.length} of your ${all.length} items fit: ${per.join(', ')}.</p><p class="lin" style="margin:0">An item fits when it has one of the selected tags. Items without an occasion tag go by their photo.</p>`,
+    foot: `<button type="button" class="sb pri big full" data-do="ndSave"${same(on, needOf(k)) ? ' disabled' : ''}>Save</button><button type="button" class="lk t44" data-do="ndReset"${same(on, NEED0[k]) ? ' disabled' : ''}>Use the original tags</button>` };
+}
+DO.ndPick = x => { ND.on = ND.on.includes(x) ? ND.on.filter(y => y !== x) : occList().filter(y => y === x || ND.on.includes(y)); drawSt(); };
+DO.ndReset = () => { ND.on = [...NEED0[ND.k]]; drawSt(); };
+DO.ndSave = () => { const { k, on } = ND, was = ST.need || null; closeSt(); stSave({ set: { need: { ...was, [k]: on } } }); renderSet(); rvToast(NEEDNAME[k] + ' saved', '', false, () => { stSave({ set: { need: was } }); renderSet(); }); };
 
 /* how many recs a day, and what's cold or warm */
 let PK = null;
