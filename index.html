@@ -1012,9 +1012,9 @@ body:not(.desk) .pt1 .rtag{font-size:12px;height:26px}
 .br>span:first-child{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
 .br .bs{display:flex;flex-direction:column;gap:2px;width:min(36px,80%)}
 .bs span{min-height:0;display:grid;place-items:center;overflow:hidden;font-size:12px;line-height:16px;font-weight:500}
-/* chart colors: the same hues as the outfit tags (Made by me, AI Assisted, AI Created) and the rating icons, one step stronger */
-:root{--ch-yellow:#E4C170;--ch-blue:#82BEE8;--ch-green:#5EC285;--ch-red:#E49087;--ch-line:#1B7A44;--ch-area:#DDF4E6}
-.bs span{color:#262626}.bs .c{background:var(--ch-red)}.bs .b{background:var(--ch-blue)}.bs .a{background:var(--ch-green)}
+/* chart colors: earthy brand palette (olive, dark yellow, rust); ratings are rust, blue and green with white numbers */
+:root{--ch-olive:#786F45;--ch-yellow:#C4922E;--ch-red:#973C2A;--ch-blue:#2871C5;--ch-green:#1B7A44;--ch-line:#973C2A;--ch-area:#F6E5DD}
+.bs span{color:#fff}.bs .c{background:var(--ch-red)}.bs .b{background:var(--ch-blue)}.bs .a{background:var(--ch-green)}
 .bars:hover .br:not(:hover) .bs{opacity:.45}
 .leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px;line-height:20px}
 .leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px}
@@ -4250,7 +4250,7 @@ DO.rtView = v => { rtView = v; renderIns(); };
 const whoMade = () => { const by = OUTFITS.map(madeBy); return BY.map(k => by.filter(v => v === k).length); };
 const pctOf = (v, t) => v && v / t < .01 ? '<1%' : (v < t ? Math.min(99, Math.round(v / t * 100)) : 100) + '%'; // equal numbers always show the same %
 function whoCard() {
-  const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ch-yellow'], ['AI, changed by ' + me, 'ch-blue'], ['AI, no changes', 'ch-green']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
+  const me = owner ? 'you' : 'Becca', title = owner ? 'Who made your outfits' : 'Who made the outfits', L = [['Made by ' + me, 'ch-olive'], ['AI, changed by ' + me, 'ch-yellow'], ['AI, no changes', 'ch-red']], wrap = b => `<section class="cd who" aria-label="${title}"><div class="cd-h"><h2>${title}</h2></div>${b}</section>`;
   if (!OUTFITS.length) return wrap('<p class="none1">No outfits yet.</p>');
   if (!recsKnown()) return wrap(stLoaded ? '<p class="none1">This didn’t load. Refresh the page to try again.</p>' : '<div class="wbar" aria-busy="true"></div>');
   const n = whoMade();
