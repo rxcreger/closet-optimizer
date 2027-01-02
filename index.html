@@ -3416,7 +3416,7 @@ const ruleDo = p => p.verb === 'opt' ? `${p.what} is optional` : `${VERB[p.verb]
 const ruleLine = r => r.also && r.also.cond === r.cond ? endDot(`If ${r.cond}, then ${ruleDo(r)} and ${ruleDo(r.also)}`) : ruleParts(r).map(p => endDot(`If ${p.cond}, then ${ruleDo(p)}`)).join(' ').replace(/(\. If) an outfit has/, '$1 it has');
 
 const ST0 = { facts: {}, recs: [], rules: null, gone: [], mix: [1, 3, 1], cold: 60, warm: 75, cfg: {}, sug: null, off: null, need: null, trial: false };
-const OFF0 = ['w154', 'w150', 'w22', 'w173']; // items left out of outfit recs until the list is changed in Settings, then ST.off is used. They stay in the closet and in outfits
+const OFF0 = ['w154', 'w150', 'w22', 'w173', 'w52', 'w165']; // items left out of outfit recs until the list is changed in Settings, then ST.off is used. They stay in the closet and in outfits
 const offIds = () => ST.off || OFF0;
 // The occasions each type of rec is for. Settings edits them, and only the changed ones are saved (ST.need). An empty list is any occasion
 const NEED0 = { today: ['Everyday', 'Casual', 'Brunch', 'Date day', 'Work', 'Professional'], free: [], combo: [] }, NEEDNAME = { today: 'Today’s Outfit', free: 'Unstyled Item', combo: 'New combo' };
