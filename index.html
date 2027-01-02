@@ -879,7 +879,7 @@ body:not(.desk) .hm-rec .bnr{order:-1}
 .desk .hm-d .h-lg{font-size:32px;line-height:38px}
 .h-sec{margin:0;font:400 24px/30px var(--serif)}
 .bnr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 6px 6px 16px;border-radius:4px;background:var(--stone);font-size:14px;line-height:20px;font-weight:500}
-.bnr p{flex:1;margin:0;padding:4px 0}
+.bnr p{flex:1;display:flex;align-items:center;gap:8px;margin:0;padding:4px 0}.bnr p svg{flex:none}
 .bnr-p{flex:none;display:flex;align-items:center;gap:4px;font-weight:400;color:var(--ink2);font-variant-numeric:tabular-nums}
 .bnr-p span{min-width:40px;text-align:center;white-space:nowrap}
 .ib{position:relative;flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
@@ -921,7 +921,7 @@ div.whys h3{margin:0 0 6px;font:500 14px/20px var(--sans)}
 /* phones: the rating buttons stick above the bottom bar while the outfit rec is on screen, then scroll away with it */
 body:not(.desk) .stick{position:sticky;bottom:var(--navh);z-index:4;margin:0 -16px;padding:12px 16px 28px;background:var(--page);border-top:1px solid var(--line)}
 .making{display:flex;flex-direction:column;gap:20px}
-.caught .bnr{padding-right:10px}.caught .bnr p{display:flex;align-items:center;gap:8px}.caught .bnr svg{flex:none}
+.caught .bnr{padding-right:10px}
 .making{gap:16px}.making>p,.note{margin:0;font-size:14px;line-height:20px;color:var(--ink2)}
 .mk-box{display:grid;place-items:center;aspect-ratio:3/4;background:#fff}.desk .mk-box{max-width:480px;width:100%}
 .past{display:flex;flex-direction:column;gap:20px}
@@ -4010,7 +4010,7 @@ function renderHome() {
   else if (r) {
     hmId = r.id;
     const msg = owner ? `${l.length} new outfit ${l.length === 1 ? 'rec' : 'recs'} to review` : `${l.length} new outfit ${l.length === 1 ? 'rec' : 'recs'}`;
-    top = `<section class="hm-rec" aria-label="New outfit recs">${recPic({ ...r, lay: swapLay(r) }, true)}<div class="hm-d"><div class="bnr"><p>${msg}</p>${l.length > 1 ? `<div class="bnr-p">${iconBtn('recGo', 'Previous outfit rec', IP.back, !n, 'data-v="-1"')}<span aria-live="polite">${n + 1} of ${l.length}</span>${iconBtn('recGo', 'Next outfit rec', IP.fwd, n === l.length - 1, 'data-v="1"')}</div>` : ''}</div>`
+    top = `<section class="hm-rec" aria-label="New outfit recs">${recPic({ ...r, lay: swapLay(r) }, true)}<div class="hm-d"><div class="bnr"><p>${T18(IP.ai)}<span>${msg}</span></p>${l.length > 1 ? `<div class="bnr-p">${iconBtn('recGo', 'Previous outfit rec', IP.back, !n, 'data-v="-1"')}<span aria-live="polite">${n + 1} of ${l.length}</span>${iconBtn('recGo', 'Next outfit rec', IP.fwd, n === l.length - 1, 'data-v="1"')}</div>` : ''}</div>`
       + `<h2 class="h-lg">${esc(r.ti)}</h2>${recTags(r)}${recWhy(r)}${owner && !document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}${owner ? `<div class="stick">${rateButtons('', 'rate')}</div>` : ''}${owner && document.body.classList.contains('desk') && l.length > 1 ? '<button type="button" class="lk t44 hm-skip" data-do="recSkip">Skip for now</button>' : ''}</div></section>`;
   } else if (owner) {
     const done = ST.recs.filter(x => x.rt && recDay(x) === t).length;
