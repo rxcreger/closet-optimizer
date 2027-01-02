@@ -41,7 +41,7 @@ Home shows outfit recs to rate: Not for me, Like it or Love it. Signed in, new o
 
 Every number behind the picks is in Settings when signed in: how many recs, items per outfit, the points each rating, weather, color and tag gives, and what the AI reads. They are listed in `SETS` in `index.html`; add new ones there rather than in the code that uses them. "See what the AI gets" shows the exact text of the next request.
 
-Loved outfits are saved to Outfits; liked ones only when saved. Ratings that share a pattern 3 times (a setting) become suggested rules, once the day's recs are rated. An outfit can be hidden from visitors (`hd`).
+Loved outfits are saved to Outfits; liked ones only when saved. Ratings that share a pattern 3 times (a setting) become suggested rules. An outfit can be hidden from visitors (`hd`).
 
 Recs, ratings and rules are kept by `/api/items?stylist=1` (see `api/_stylist.js`) in a private bucket, `closet-stylist`, which is made the first time. Visitors see recs, ratings and the rules that are on, including their comments (except ones marked private before that toggle was removed). Preview deployments use their own file, and outfits saved from recs on a preview stay on that device, so trying things out never changes the live closet.
 
